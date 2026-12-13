@@ -75,3 +75,6 @@
 .tabs{height:auto;background:transparent;padding:0;border-radius:0;gap:5px}.tabs [role=tab]{height:auto;border-radius:0;background:transparent;box-shadow:none}.tabs [role=tab][data-state=active]{color:var(--text);border-bottom:2px solid var(--accent)}
 
 .profile-tabs{height:auto;background:transparent;padding:0;border-radius:0;gap:25px}.profile-tabs [role=tab]{height:auto;padding:13px 0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted)}.profile-tabs [role=tab][data-state=active]{color:var(--accent);border-bottom:2px solid var(--accent)}
+
+/* Keep right-side CRM sheets aligned correctly with shadcn Dialog's individual translate utilities. */
+.crm-sheet{position:fixed!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;translate:none!important;transform:none!important}
