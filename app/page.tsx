@@ -10,6 +10,7 @@ import {Table,TableHeader,TableBody,TableRow,TableHead,TableCell} from "@/compon
 import {Card} from "@/components/ui/card";
 import {Dialog,DialogContent} from "@/components/ui/dialog";
 import {Tabs,TabsList,TabsTrigger} from "@/components/ui/tabs";
+import {toast as sonnerToast} from "sonner";
 
 type Stage = "New" | "Contacted" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "Lost";
 type Company = {id:string;name:string;website:string;phone:string;industry:string;city:string;description:string};
@@ -65,7 +66,7 @@ function App(){
  const [db,setDb]=useState<DB>(emptyDB),[ready,setReady]=useState(false),[page,setPage]=useState("Pipelines"),[query,setQuery]=useState(""),[modal,setModal]=useState<{type:string;item?:any}|null>(null),[activePipeline,setActivePipeline]=useState("Bot X"),[taskFilter,setTaskFilter]=useState("All tasks"),[selectedCompany,setSelectedCompany]=useState<string|null>(null),[selectedDeal,setSelectedDeal]=useState<string|null>(null),[toast,setToast]=useState(""),[mobileNav,setMobileNav]=useState(false);
  useEffect(()=>{try{const raw=localStorage.getItem("crmx-data");if(raw){const saved=JSON.parse(raw);const merged={...emptyDB(),...saved};if(!Array.isArray(saved.pipelines)||!saved.pipelines.length)merged.pipelines=[{id:"pl-botx",name:"Bot X",stages:[...stages]}];merged.deals=(merged.deals||[]).map((d:Deal)=>({...d,pipelineId:d.pipelineId||(merged.pipelines[0]?.id||"pl-botx")}));setDb(merged);const storedPipeline=localStorage.getItem("crmx-active-pipeline");if(storedPipeline)setActivePipeline(storedPipeline);}}catch{}setReady(true)},[]);
  useEffect(()=>{if(ready){localStorage.setItem("crmx-data",JSON.stringify(db));localStorage.setItem("crmx-active-pipeline",activePipeline);}},[db,ready,activePipeline]);
- useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(""),2600);return()=>clearTimeout(t)},[toast]);
+ useEffect(()=>{if(!toast)return;sonnerToast.success(toast);const t=setTimeout(()=>setToast(""),100);return()=>clearTimeout(t)},[toast]);
  const update=<K extends keyof DB>(key:K,items:DB[K])=>setDb(d=>{
   const next={...d,[key]:items} as DB;
   const entityByKey:any={deals:"Deal",tasks:"Task",contacts:"Contact",companies:"Company",products:"Product",pipelines:"Pipeline"};
@@ -133,7 +134,7 @@ function App(){
   </div>
   {selected&&<DealDrawer deal={selected} db={db} onClose={()=>setSelectedDeal(null)} onEdit={()=>setModal({type:"Deal",item:selected})} onDelete={()=>remove("Deal",selected.id)} onMove={dir=>{const idx=stages.indexOf(selected.stage);const next=stages[idx+dir];if(next)update("deals",db.deals.map(d=>d.id===selected.id?{...d,stage:next}:d))}}/>}
   {modal&&<Modal type={modal.type} item={modal.item} db={db} onClose={()=>setModal(null)} onSave={save} onDelete={remove} onCreate={openCreate}/>}
-  {toast&&<div className="toast">✓ {toast}</div>}
+  
  </div>
 }
 function CompanyDetail({id,db,onBack,onTask,onDeal,onEdit}:{id:string;db:DB;onBack:()=>void;onTask:()=>void;onDeal:(id:string)=>void;onEdit:(c:Company)=>void}){
