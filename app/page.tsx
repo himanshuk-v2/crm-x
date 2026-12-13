@@ -166,7 +166,7 @@ function exportManagementReport(db:DB,mode:"full"|"weekly"){
  const events=(db.auditLog||[]).filter(e=>{const t=new Date(e.at).getTime();return Number.isFinite(t)&&t>=since.getTime()&&t<=now.getTime()}).sort((a,b)=>a.at.localeCompare(b.at));
  const dateStamp=now.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
  const section=(title:string,body:string)=>'<h2>'+reportEscape(title)+'</h2>'+body;
- const table=(headers:string[],rows:any[][])=>'<table><thead><tr>'+headers.map(h=>'<th>'+reportEscape(h)+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.map(row=>'<tr>'+row.map(cell=>'<td>'+reportEscape(cell)||'—'+'</td>').join("")+'</tr>').join(""):'<tr><td colspan="'+headers.length+'" class="empty">No records to display</td></tr>')+'</tbody></table>';
+ const table=(headers:string[],rows:any[][])=>'<table><thead><tr>'+headers.map(h=>'<th>'+reportEscape(h)+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.map(row=>'<tr>'+row.map(cell=>'<td>'+reportEscape(cell===null||cell===undefined||cell===''?'—':cell)+'</td>').join("")+'</tr>').join(""):'<tr><td colspan="'+headers.length+'" class="empty">No records to display</td></tr>')+'</tbody></table>';
  let content="";
  if(mode==="full"){
   const openDeals=db.deals.filter(d=>!["Won","Lost"].includes(d.stage));
