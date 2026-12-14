@@ -90,3 +90,10 @@
 /* Contact creation follows the right-side Zoho Bigin-style sheet, never a centered dialog. */
 [data-radix-dialog-content].crm-sheet.contact-sheet{position:fixed!important;inset:0 0 0 auto!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;margin:0!important;translate:0 0!important;transform:none!important;width:min(520px,100vw)!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;padding:0!important;border:0!important;border-radius:0!important;display:block!important;overflow:hidden!important}
 [data-radix-dialog-content].crm-sheet.contact-sheet>.drawer{width:100%!important;height:100%!important;max-height:100%!important;min-width:0!important;overflow:hidden!important}
+
+
+/* Deal create/edit form: pin the sheet to the viewport and keep its form body scrollable. */
+[data-radix-dialog-content].crm-sheet.deal-sheet{position:fixed!important;inset:0 0 0 auto!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;margin:0!important;translate:0 0!important;transform:none!important;animation:none!important;box-sizing:border-box!important;width:min(520px,100vw)!important;min-width:0!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100vh!important;max-height:100dvh!important;padding:0!important;border:0!important;border-radius:0!important;display:block!important;overflow:hidden!important;gap:0!important}
+[data-radix-dialog-content].crm-sheet.deal-sheet>.drawer{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+[data-radix-dialog-content].crm-sheet.deal-sheet .drawer-content{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+[data-radix-dialog-content].crm-sheet.deal-sheet .drawer-top,[data-radix-dialog-content].crm-sheet.deal-sheet .drawer-footer{flex-shrink:0!important}
