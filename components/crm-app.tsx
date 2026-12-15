@@ -214,7 +214,7 @@ function exportManagementReport(db:DB,mode:"full"|"weekly"|"today",selectedPipel
   content+=section("Other workspace activity logs",table(["Date","Record type","Record","Activity","Details"],workspaceEvents(db.auditLog||[]).map(e=>[reportDate(e.at),e.entity,e.title,e.action,e.details])));
  }else if(mode==="today"){
   const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12,0,0,0);
-  const events=(db.auditLog||[]).filter(e=>{const t=new Date(e.at).getTime();return Number.isFinite(t)&&t>=start.getTime()&&t<=now.getTime()}).sort((a,b)=>a.at.localeCompare(b.at));
+  const events=filterPipelineEvents((db.auditLog||[]).filter(e=>{const t=new Date(e.at).getTime();return Number.isFinite(t)&&t>=start.getTime()&&t<=now.getTime()}).sort((a,b)=>a.at.localeCompare(b.at)));
   const startLabel=start.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
   const endLabel=now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
   const eventTime=(value:string)=>{const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"})};
