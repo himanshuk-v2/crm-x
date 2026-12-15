@@ -248,3 +248,36 @@
 :root.dark [data-radix-select-content] { background:var(--popover); color:var(--popover-foreground); }
 :root.dark [data-radix-select-item]:focus { background:var(--accent-ui); color:var(--accent-ui-foreground); }
 :root.dark [data-sonner-toaster] { color-scheme:dark; }
+
+
+/* Give every Radix dialog and popover an opaque surface in both themes.
+   Dialog portals render under <body>, outside the .app theme container. */
+:root [data-radix-dialog-content],
+:root [data-radix-popover-content],
+:root [data-radix-dropdown-menu-content],
+:root [data-radix-context-menu-content],
+:root [data-radix-select-content],
+:root .modal {
+  background-color: var(--popover, #fff) !important;
+  color: var(--popover-foreground, #202b27) !important;
+  border-color: var(--border, #e2e9e4) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+}
+:root.dark [data-radix-dialog-content],
+:root.dark [data-radix-popover-content],
+:root.dark [data-radix-dropdown-menu-content],
+:root.dark [data-radix-context-menu-content],
+:root.dark [data-radix-select-content],
+:root.dark .modal {
+  background-color: #1d2622 !important;
+  color: #e9f0ec !important;
+  border-color: #303b35 !important;
+}
+:root.dark [data-radix-dialog-content] *,
+:root.dark [data-radix-popover-content] *,
+:root.dark [data-radix-dropdown-menu-content] *,
+:root.dark [data-radix-context-menu-content] *,
+:root.dark [data-radix-select-content] * {
+  color: inherit;
+}
