@@ -130,3 +130,11 @@
 .report-pipeline-modal .report-pipeline-actions{display:flex;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
 .report-pipeline-modal .report-pipeline-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);cursor:pointer;font-weight:500}
 .report-pipeline-modal .report-pipeline-option input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+
+
+/* Pipeline rename and destructive-confirmation dialogs. */
+.pipeline-action-modal,.pipeline-delete-modal{width:min(480px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;gap:18px!important}
+.pipeline-action-modal .modal-head,.pipeline-delete-modal .modal-head{align-items:flex-start}
+.pipeline-action-modal .drawer-footer,.pipeline-delete-modal .drawer-footer{margin-top:8px}
+.pipeline-delete-modal .danger{background:#b42318!important;color:#fff!important}
+.pipeline-delete-modal .danger:disabled{opacity:.45!important;cursor:not-allowed!important}
