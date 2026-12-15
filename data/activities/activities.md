@@ -23,7 +23,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "id": "t2",
     "title": "Share revised technical proposal",
     "dueDate": "2026-12-12",
-    "status": "In progress",
+    "status": "Completed",
     "priority": "Normal",
     "companyId": "c3",
     "contactIds": [
