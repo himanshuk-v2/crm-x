@@ -56,7 +56,7 @@ const safeId = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0,
  */
 async function commitSnapshot(files: Map<string, string>, deletions: Set<string>) {
   let lastError: unknown;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 7; attempt++) {
     const ref = await github(`git/ref/heads/${encodeURIComponent(branch)}`);
     const parentSha = ref.object.sha as string;
     const parent = await github(`git/commits/${parentSha}`);
@@ -83,8 +83,13 @@ async function commitSnapshot(files: Map<string, string>, deletions: Set<string>
       return commit.sha as string;
     } catch (error) {
       lastError = error;
-      // A non-fast-forward ref update means another save landed first.
-      if (attempt === 3) break;
+      // GitHub may reject the ref update when another save advances the branch
+      // after we read its head. Rebuild from the new head after a short backoff.
+      const message = error instanceof Error ? error.message : String(error);
+      const isRefRace = message.includes("GitHub API 409") ||
+        (message.includes("GitHub API 422") && message.includes("Reference cannot be updated"));
+      if (!isRefRace || attempt === 6) break;
+      await new Promise(resolve => setTimeout(resolve, 200 * Math.pow(2, attempt)));
     }
   }
   throw new Error(`Could not commit CRM data after concurrent updates. Please retry. ${lastError instanceof Error ? lastError.message : ""}`);
