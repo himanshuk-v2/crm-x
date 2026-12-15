@@ -8,7 +8,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "id": "t1",
     "title": "Send Welspun reference report",
     "dueDate": "2026-12-15",
-    "status": "Completed",
+    "status": "Deferred",
     "priority": "High",
     "companyId": "c1",
     "contactIds": [
