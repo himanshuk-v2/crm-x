@@ -182,27 +182,36 @@ function Modal({type,item,db,onClose,onSave,onDelete,onCreate}:{type:string;item
 
 function reportEscape(value:any){return String(value??"—").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function reportDate(value:string){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
-function exportManagementReport(db:DB,mode:"full"|"weekly"|"today"){
+function exportManagementReport(db:DB,mode:"full"|"weekly"|"today",selectedPipelineIds:string[]){
  const now=new Date();const since=new Date(now.getTime()-7*24*60*60*1000);
  const moneyText=(n:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n||0);
  const companyName=(id:string)=>db.companies.find(c=>c.id===id)?.name||"—";
  const pipelineName=(id:string)=>db.pipelines.find(p=>p.id===id)?.name||"—";
- const events=(db.auditLog||[]).filter(e=>{const t=new Date(e.at).getTime();return Number.isFinite(t)&&t>=since.getTime()&&t<=now.getTime()}).sort((a,b)=>a.at.localeCompare(b.at));
+ const selectedPipelines=db.pipelines.filter(p=>selectedPipelineIds.includes(p.id));
+ const pipelineIdForEvent=(e:AuditEvent)=>String(e.after?.pipelineId||e.before?.pipelineId||db.deals.find(d=>d.id===e.recordId)?.pipelineId||(e.entity==="Pipeline"?e.recordId:""));
+ const filterPipelineEvents=(items:AuditEvent[])=>items.filter(e=>e.entity==="Deal"?selectedPipelineIds.includes(pipelineIdForEvent(e)):e.entity==="Pipeline"?selectedPipelineIds.includes(e.recordId):true);
+ const events=filterPipelineEvents((db.auditLog||[]).filter(e=>{const t=new Date(e.at).getTime();return Number.isFinite(t)&&t>=since.getTime()&&t<=now.getTime()}).sort((a,b)=>a.at.localeCompare(b.at)));
+ const groupedPipelineEvents=(items:AuditEvent[])=>selectedPipelines.map(p=>({pipeline:p,events:items.filter(e=>(e.entity==="Deal"||e.entity==="Pipeline")&&pipelineIdForEvent(e)===p.id)}));
+ const workspaceEvents=(items:AuditEvent[])=>items.filter(e=>e.entity!=="Deal"&&e.entity!=="Pipeline");
  const dateStamp=now.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
  const section=(title:string,body:string)=>'<h2>'+reportEscape(title)+'</h2>'+body;
  const table=(headers:string[],rows:any[][])=>'<table><thead><tr>'+headers.map(h=>'<th>'+reportEscape(h)+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.map(row=>'<tr>'+row.map(cell=>'<td>'+reportEscape(cell===null||cell===undefined||cell===''?'—':cell)+'</td>').join("")+'</tr>').join(""):'<tr><td colspan="'+headers.length+'" class="empty">No records to display</td></tr>')+'</tbody></table>';
  let content="";
  if(mode==="full"){
-  const openDeals=db.deals.filter(d=>!["Won","Lost"].includes(d.stage));
+  const reportDeals=db.deals.filter(d=>selectedPipelineIds.includes(d.pipelineId));
+  const openDeals=reportDeals.filter(d=>!["Won","Lost"].includes(d.stage));
   const overdue=db.tasks.filter(t=>t.status!=="Completed"&&t.dueDate<today);
-  content+='<div class="summary-grid"><div><span>Companies</span><b>'+db.companies.length+'</b></div><div><span>Contacts</span><b>'+db.contacts.length+'</b></div><div><span>Total deals</span><b>'+db.deals.length+'</b></div><div><span>Open pipeline value</span><b>'+reportEscape(moneyText(openDeals.reduce((n,d)=>n+d.value,0)))+'</b></div><div><span>Open tasks</span><b>'+db.tasks.filter(t=>t.status!=="Completed").length+'</b></div><div><span>Overdue tasks</span><b>'+overdue.length+'</b></div></div>';
+  content+='<div class="summary-grid"><div><span>Companies</span><b>'+db.companies.length+'</b></div><div><span>Contacts</span><b>'+db.contacts.length+'</b></div><div><span>Total deals</span><b>'+reportDeals.length+'</b></div><div><span>Open pipeline value</span><b>'+reportEscape(moneyText(openDeals.reduce((n,d)=>n+d.value,0)))+'</b></div><div><span>Open tasks</span><b>'+db.tasks.filter(t=>t.status!=="Completed").length+'</b></div><div><span>Overdue tasks</span><b>'+overdue.length+'</b></div></div>';
   content+=section("Executive overview",'<p>This report presents the current CRM-X sales workspace status as of '+reportEscape(dateStamp)+'. It includes all saved pipelines, deals, accounts, contacts, products and tasks.</p>');
-  content+=section("Pipeline summary",table(["Pipeline","Deals","Open value","Won","Lost"],db.pipelines.map(p=>{const ds=db.deals.filter(d=>d.pipelineId===p.id);return [p.name,ds.length,moneyText(ds.filter(d=>!["Won","Lost"].includes(d.stage)).reduce((n,d)=>n+d.value,0)),ds.filter(d=>d.stage==="Won").length,ds.filter(d=>d.stage==="Lost").length]})));
-  db.pipelines.forEach(p=>{const ds=db.deals.filter(d=>d.pipelineId===p.id);content+=section("Deals — "+p.name,table(["Deal","Company","Stage","Value","Expected close","Owner"],ds.map(d=>[d.name,companyName(d.companyId),d.stage,moneyText(d.value),reportDate(d.closingDate),d.owner||"—"])));});
+  content+=section("Pipeline summary",table(["Pipeline","Deals","Open value","Won","Lost"],selectedPipelines.map(p=>{const ds=reportDeals.filter(d=>d.pipelineId===p.id);return [p.name,ds.length,moneyText(ds.filter(d=>!["Won","Lost"].includes(d.stage)).reduce((n,d)=>n+d.value,0)),ds.filter(d=>d.stage==="Won").length,ds.filter(d=>d.stage==="Lost").length]})));
+  selectedPipelines.forEach(p=>{const ds=reportDeals.filter(d=>d.pipelineId===p.id);content+=section("Deals — "+p.name,table(["Deal","Company","Stage","Value","Expected close","Owner"],ds.map(d=>[d.name,companyName(d.companyId),d.stage,moneyText(d.value),reportDate(d.closingDate),d.owner||"—"])));});
   content+=section("Companies",table(["Company","Industry","Location","Phone","Website"],db.companies.map(c=>[c.name,c.industry,c.city,c.phone,c.website])));
   content+=section("Contacts",table(["Contact","Company","Job title","Email","Phone"],db.contacts.map(c=>[[c.firstName,c.lastName].filter(Boolean).join(" "),companyName(c.companyId),c.title,c.email,c.phone])));
   content+=section("Products and solutions",table(["Product","Code","Price","Description"],db.products.map(p=>[p.name,p.code,moneyText(p.price),p.description])));
   content+=section("Tasks and activities",table(["Task","Due date","Status","Priority","Company"],db.tasks.map(t=>[t.title,reportDate(t.dueDate),t.status,t.priority,companyName(t.companyId)])));
+  content+=section("Pipeline activity logs",'<p>Recorded activity is separated by selected pipeline.</p>');
+  groupedPipelineEvents(db.auditLog||[]).forEach(({pipeline,events:items})=>{content+=section("Activity — "+pipeline.name,table(["Date","Record","Activity","Details"],items.map(e=>[reportDate(e.at),e.title,e.action,e.details])));});
+  content+=section("Other workspace activity logs",table(["Date","Record type","Record","Activity","Details"],workspaceEvents(db.auditLog||[]).map(e=>[reportDate(e.at),e.entity,e.title,e.action,e.details])));
  }else if(mode==="today"){
   const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12,0,0,0);
   const events=(db.auditLog||[]).filter(e=>{const t=new Date(e.at).getTime();return Number.isFinite(t)&&t>=start.getTime()&&t<=now.getTime()}).sort((a,b)=>a.at.localeCompare(b.at));
@@ -212,8 +221,9 @@ function exportManagementReport(db:DB,mode:"full"|"weekly"|"today"){
   const countFor=(entity:string)=>events.filter(e=>e.entity===entity).length;
   content+='<p class="period">Reporting period: '+reportEscape(dateStamp)+' · '+reportEscape(startLabel)+' to '+reportEscape(endLabel)+' (local time)</p>';
   content+='<div class="summary-grid"><div><span>Total activities and logs</span><b>'+events.length+'</b></div><div><span>Deals</span><b>'+countFor("Deal")+'</b></div><div><span>Tasks</span><b>'+countFor("Task")+'</b></div><div><span>Contacts</span><b>'+countFor("Contact")+'</b></div><div><span>Companies</span><b>'+countFor("Company")+'</b></div><div><span>Products and pipelines</span><b>'+(countFor("Product")+countFor("Pipeline"))+'</b></div></div>';
-  content+=section("Today's activity and audit log",'<p>All activity recorded by CRM-X from 12:00 noon until '+reportEscape(endLabel)+' today. This includes every recorded creation, update, deletion, deal stage change and task status change across all record types.</p>');
-  content+=section("Complete activity log",table(["Time","Record type","Record","Activity","Details"],events.map(e=>[eventTime(e.at),e.entity,e.title,e.action==="stage_changed"?"Stage changed":e.action==="status_changed"?"Status changed":e.action.charAt(0).toUpperCase()+e.action.slice(1),e.details])));
+  content+=section("Today's activity and audit log",'<p>All activity recorded by CRM-X from 12:00 noon until '+reportEscape(endLabel)+' today. Pipeline activities are separated below; all other workspace activity remains included.</p>');
+  groupedPipelineEvents(events).forEach(({pipeline,events:items})=>{content+=section("Pipeline activity — "+pipeline.name,table(["Time","Record","Activity","Details"],items.map(e=>[eventTime(e.at),e.title,e.action==="stage_changed"?"Stage changed":e.action,e.details])));});
+  content+=section("Other workspace activity",table(["Time","Record type","Record","Activity","Details"],workspaceEvents(events).map(e=>[eventTime(e.at),e.entity,e.title,e.action==="status_changed"?"Status changed":e.action,e.details])));
   if(!events.length)content+='<p class="empty-note">No CRM activity has been recorded today since 12:00 noon.</p>';
  }else{
   content+='<p class="period">Reporting period: '+reportEscape(reportDate(since.toISOString()))+' to '+reportEscape(dateStamp)+'</p>';
@@ -224,9 +234,9 @@ function exportManagementReport(db:DB,mode:"full"|"weekly"|"today"){
   content+=section("Weekly activity summary",'<p>This report lists CRM activity recorded during the last seven days. Only changes captured by CRM-X are included.</p>');
   content+=section("New companies",table(["Company","Industry","Location","Recorded"],added("Company").map(e=>{const c=db.companies.find(x=>x.id===e.recordId);return [e.title,c?.industry||"—",c?.city||"—",reportDate(e.at)]})));
   content+=section("New contacts",table(["Contact","Company","Job title","Recorded"],added("Contact").map(e=>{const c=db.contacts.find(x=>x.id===e.recordId);return [e.title,c?companyName(c.companyId):"—",c?.title||"—",reportDate(e.at)]})));
-  content+=section("New deals and pipeline changes",table(["Deal","Pipeline","Activity","Details","Date"],events.filter(e=>e.entity==="Deal"||e.entity==="Pipeline").map(e=>[e.title,e.entity==="Pipeline"?e.title:pipelineName(db.deals.find(d=>d.id===e.recordId)?.pipelineId||""),e.action==="created"?"New deal":e.action==="stage_changed"?"Stage changed":e.action==="updated"?"Deal updated":e.action,e.details,reportDate(e.at)])));
+  groupedPipelineEvents(events).forEach(({pipeline,events:items})=>{content+=section("Pipeline activity — "+pipeline.name,table(["Deal / record","Activity","Details","Date"],items.map(e=>[e.title,e.action==="created"?"Created":e.action==="stage_changed"?"Stage changed":e.action,e.details,reportDate(e.at)])));});
   content+=section("Tasks and activities",table(["Task","Activity","Details","Date"],taskEvents.map(e=>[e.title,e.action==="created"?"Task created":e.action==="status_changed"?"Status changed":e.action,e.details,reportDate(e.at)])));
-  content+=section("Other recorded activity",table(["Record type","Record","Activity","Details","Date"],events.filter(e=>!["Deal","Pipeline","Task"].includes(e.entity)&&e.action!=="created").map(e=>[e.entity,e.title,e.action,e.details,reportDate(e.at)])));
+  content+=section("Other recorded activity",table(["Record type","Record","Activity","Details","Date"],workspaceEvents(events).filter(e=>e.entity!=="Task").map(e=>[e.entity,e.title,e.action,e.details,reportDate(e.at)])));
   if(!events.length)content+='<p class="empty-note">No CRM changes have been recorded in this reporting period. Activity tracking starts when changes are made after this feature is deployed.</p>';
  }
  const title=mode==="full"?"CRM-X — Full Management Report":mode==="today"?"CRM-X — Today's Activity Report":"CRM-X — Last 7 Days Activity Report";
