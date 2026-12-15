@@ -46,19 +46,49 @@ async function readFile(path: string, fallback: any) {
     throw error;
   }
 }
-async function writeFile(path: string, content: string) {
-  let sha: string | undefined;
-  try { const current = await github(`contents/${path}?ref=${branch}`); sha = current.sha; }
-  catch (error: any) { if (!String(error.message).includes("GitHub API 404")) throw error; }
-  await github(`contents/${path}`, {
-    method: "PUT",
-    body: JSON.stringify({ message: `CRM-X: update ${path}`, content: Buffer.from(content, "utf8").toString("base64"), branch, ...(sha ? { sha } : {}) })
-  });
-}
-async function deleteFile(path: string, sha: string) {
-  await github(`contents/${path}`, { method: "DELETE", body: JSON.stringify({ message: `CRM-X: remove ${path}`, sha, branch }) });
-}
 const safeId = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 90) || "record";
+
+/**
+ * Commit the complete CRM snapshot as one Git commit. This avoids the Contents
+ * API's per-file SHA race and prevents partially-written CRM snapshots.
+ * If another writer advances the branch during the commit, rebuild on the
+ * latest head and retry a bounded number of times.
+ */
+async function commitSnapshot(files: Map<string, string>, deletions: Set<string>) {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const ref = await github(`git/ref/heads/${encodeURIComponent(branch)}`);
+    const parentSha = ref.object.sha as string;
+    const parent = await github(`git/commits/${parentSha}`);
+    const entries: AnyRecord[] = [];
+    for (const [path, content] of files) {
+      entries.push({ path, mode: "100644", type: "blob", content });
+    }
+    for (const path of deletions) {
+      entries.push({ path, mode: "100644", type: "blob", sha: null });
+    }
+    const tree = await github("git/trees", {
+      method: "POST",
+      body: JSON.stringify({ base_tree: parent.tree.sha, tree: entries })
+    });
+    const commit = await github("git/commits", {
+      method: "POST",
+      body: JSON.stringify({ message: "CRM-X: save workspace data", tree: tree.sha, parents: [parentSha] })
+    });
+    try {
+      await github(`git/refs/heads/${encodeURIComponent(branch)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ sha: commit.sha, force: false })
+      });
+      return commit.sha as string;
+    } catch (error) {
+      lastError = error;
+      // A non-fast-forward ref update means another save landed first.
+      if (attempt === 3) break;
+    }
+  }
+  throw new Error(`Could not commit CRM data after concurrent updates. Please retry. ${lastError instanceof Error ? lastError.message : ""}`);
+}
 
 export async function GET() {
   try {
@@ -90,40 +120,53 @@ export async function PUT(request: NextRequest) {
     if (!Array.isArray(db.pipelines) || !Array.isArray(db.deals) || !Array.isArray(db.companies) || !Array.isArray(db.contacts) || !Array.isArray(db.products) || !Array.isArray(db.tasks) || !Array.isArray(db.auditLog)) {
       return NextResponse.json({ error: "Invalid CRM data payload." }, { status: 400 });
     }
-    const existingPipelineFiles = await listFiles("data/pipelines");
+
+    const files = new Map<string, string>();
     const desiredPipelinePaths = new Set<string>();
     for (const pipeline of db.pipelines) {
-      const path = `data/pipelines/${safeId(pipeline.id)}.md`;
+      const path = `data/pipelines/${safeId(String(pipeline.id))}.md`;
       desiredPipelinePaths.add(path);
       const payload = { pipeline, deals: db.deals.filter((deal: AnyRecord) => deal.pipelineId === pipeline.id) };
-      await writeFile(path, markdown(payload, `Pipeline: ${pipeline.name}`));
+      files.set(path, markdown(payload, `Pipeline: ${pipeline.name}`));
     }
-    for (const file of existingPipelineFiles) {
-      const path = `data/pipelines/${file.name}`;
-      if (!desiredPipelinePaths.has(path)) await deleteFile(path, file.sha);
-    }
-    await writeFile("data/companies/companies.md", markdown(db.companies, "Companies"));
-    await writeFile("data/contacts/contacts.md", markdown(db.contacts, "Contacts"));
-    await writeFile("data/products/products.md", markdown(db.products, "Products"));
-    await writeFile("data/activities/activities.md", markdown(db.tasks, "Activities and tasks"));
+    files.set("data/companies/companies.md", markdown(db.companies, "Companies"));
+    files.set("data/contacts/contacts.md", markdown(db.contacts, "Contacts"));
+    files.set("data/products/products.md", markdown(db.products, "Products"));
+    files.set("data/activities/activities.md", markdown(db.tasks, "Activities and tasks"));
+
     const grouped = new Map<string, AnyRecord[]>();
     for (const event of db.auditLog) {
       const day = String(event.at || "").slice(0, 10) || "undated";
       grouped.set(day, [...(grouped.get(day) || []), event]);
     }
-    const existingLogs = await listFiles("data/logs");
     const desiredLogPaths = new Set<string>();
     for (const [day, events] of grouped) {
       const path = `data/logs/${safeId(day)}.md`;
       desiredLogPaths.add(path);
-      await writeFile(path, markdown(events, `Audit log: ${day}`));
+      files.set(path, markdown(events, `Audit log: ${day}`));
+    }
+    files.set("data/settings/workspace.md", markdown({
+      brand: db.brand || "CRM-X",
+      theme: db.theme || "light",
+      accent: db.accent || "#16a36a"
+    }, "Workspace settings"));
+
+    const [existingPipelineFiles, existingLogs] = await Promise.all([
+      listFiles("data/pipelines"),
+      listFiles("data/logs")
+    ]);
+    const deletions = new Set<string>();
+    for (const file of existingPipelineFiles) {
+      const path = `data/pipelines/${file.name}`;
+      if (!desiredPipelinePaths.has(path)) deletions.add(path);
     }
     for (const file of existingLogs) {
       const path = `data/logs/${file.name}`;
-      if (!desiredLogPaths.has(path)) await deleteFile(path, file.sha);
+      if (!desiredLogPaths.has(path)) deletions.add(path);
     }
-    await writeFile("data/settings/workspace.md", markdown({ brand: db.brand || "CRM-X", theme: db.theme || "light", accent: db.accent || "#16a36a" }, "Workspace settings"));
-    return NextResponse.json({ success: true, savedAt: new Date().toISOString() });
+
+    const commitSha = await commitSnapshot(files, deletions);
+    return NextResponse.json({ success: true, commitSha, savedAt: new Date().toISOString() });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || "Unable to save CRM data to GitHub." }, { status: 500 });
   }
