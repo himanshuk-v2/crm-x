@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import { PanelsTopLeft, ContactRound, Building2, ShoppingCart, CalendarCheck, ChartNoAxesCombined, ListChecks, Settings2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -107,7 +108,7 @@ function App({initialPage="Pipelines"}:{initialPage?:string}){
   setModal(null);setToast(type+" saved");
  };
  const remove=(type:string,id:string)=>{const key=({Company:"companies",Contact:"contacts",Product:"products",Deal:"deals",Task:"tasks"} as any)[type] as keyof DB;update(key,((db as any)[key] as any[]).filter(x=>x.id!==id));setModal(null);setSelectedDeal(null);setToast(type+" deleted")};
- const nav=[["Pipelines","▥"],["Contacts","♙"],["Companies","▦"],["Products","◇"],["Activities","✓"],["All logs","☷"]];
+ const nav=[["Pipelines",<PanelsTopLeft size={29} strokeWidth={1.8}/>],["Contacts",<ContactRound size={29} strokeWidth={1.8}/>],["Companies",<Building2 size={29} strokeWidth={1.8}/>],["Products",<ShoppingCart size={29} strokeWidth={1.8}/>],["Activities",<CalendarCheck size={29} strokeWidth={1.8}/>],["All logs",<ChartNoAxesCombined size={29} strokeWidth={1.8}/>]] as const;
  const currentPipeline=db.pipelines.find(p=>p.name===activePipeline)||db.pipelines[0];
  const pipelineDeals=db.deals.filter(d=>d.pipelineId===currentPipeline?.id);
  const totalValue=pipelineDeals.filter(x=>!["Won","Lost"].includes(x.stage)).reduce((s,x)=>s+x.value,0);
@@ -127,7 +128,7 @@ function App({initialPage="Pipelines"}:{initialPage?:string}){
    <div className="top-actions"><Button className="icon-btn" title="Notifications" onClick={()=>setModal({type:"Notifications"})}>♧{dueTasks>0&&<i/>}</Button><Button className="add-button" onClick={()=>openCreate("Quick create")}>＋ <span>Create</span></Button><Button className="avatar" onClick={()=>navigate("Settings")}>H</Button></div>
   </header>
   <div className="workspace">
-   <aside className={`sidebar ${mobileNav?"show":""}`}><div className="side-label">WORKSPACE</div>{nav.map(([n,ic])=><Button key={n} className={page===n?"navitem active":"navitem"} onClick={()=>{navigate(n);setMobileNav(false);setSelectedCompany(null);setSelectedDeal(null)}}><span>{ic}</span>{n}{n==="Activities"&&dueTasks>0&&<em>{dueTasks}</em>}</Button>)}<div className="side-bottom"><Button className={page==="Settings"?"navitem active":"navitem"} onClick={()=>{navigate("Settings");setMobileNav(false)}}><span>⚙</span>Settings</Button><div className="user-mini"><div className="avatar">H</div><span><b>Himanshu</b><small>Sales workspace</small></span><span className="muted">•••</span></div></div></aside>
+   <aside className={`sidebar ${mobileNav?"show":""}`}><div className="side-label">WORKSPACE</div>{nav.map(([n,ic])=><Button key={n} className={page===n?"navitem active":"navitem"} onClick={()=>{navigate(n);setMobileNav(false);setSelectedCompany(null);setSelectedDeal(null)}}><span className="nav-icon">{ic}</span><span className="nav-label">{n}</span>{n==="Activities"&&dueTasks>0&&<em>{dueTasks}</em>}</Button>)}<div className="side-bottom"><Button className={page==="Settings"?"navitem active":"navitem"} onClick={()=>{navigate("Settings");setMobileNav(false)}}><span className="nav-icon"><Settings2 size={27} strokeWidth={1.8}/></span><span className="nav-label">Settings</span></Button><div className="user-mini"><div className="avatar">H</div><span><b>Himanshu</b><small>Sales workspace</small></span><span className="muted">•••</span></div></div></aside>
    <main className="main">
     {page==="Pipelines"&&<><div className="page-head"><div><div className="eyebrow">SALES WORKSPACE</div><h1>Pipelines</h1><p>Track deals and keep every opportunity moving.</p></div><Button className="primary" onClick={()=>openCreate("Deal")}>＋ Add deal</Button></div>
      <div className="stats"><Card><span>Open pipeline value</span><b>{money(totalValue)}</b><small>Across active deals</small></Card><Card><span>Open deals</span><b>{pipelineDeals.filter(x=>!["Won","Lost"].includes(x.stage)).length}</b><small>In progress</small></Card><Card><span>Won deals</span><b>{pipelineDeals.filter(x=>x.stage==="Won").length}</b><small>Closed successfully</small></Card><Card><span>Overdue tasks</span><b>{dueTasks}</b><small>Need attention</small></Card></div>
