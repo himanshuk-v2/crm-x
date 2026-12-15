@@ -121,3 +121,12 @@
 .sidebar .user-mini{display:none!important}
 @media(max-width:1100px){.sidebar{width:132px!important;min-width:132px!important;max-width:132px!important}}
 @media(max-width:720px){.sidebar{width:132px!important;min-width:132px!important;max-width:132px!important;top:58px!important}.sidebar.show{display:flex!important}}
+
+
+/* Pipeline selection dialog shown before exporting reports. */
+.report-pipeline-modal{width:min(480px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:min(80vh,720px)!important;overflow:auto!important}
+.report-pipeline-modal .modal-head{align-items:flex-start}
+.report-pipeline-modal .report-pipeline-options{display:flex;flex-direction:column;gap:8px;padding:12px 0}
+.report-pipeline-modal .report-pipeline-actions{display:flex;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.report-pipeline-modal .report-pipeline-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);cursor:pointer;font-weight:500}
+.report-pipeline-modal .report-pipeline-option input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
