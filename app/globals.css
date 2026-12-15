@@ -138,3 +138,113 @@
 .pipeline-action-modal .drawer-footer,.pipeline-delete-modal .drawer-footer{margin-top:8px}
 .pipeline-delete-modal .danger{background:#b42318!important;color:#fff!important}
 .pipeline-delete-modal .danger:disabled{opacity:.45!important;cursor:not-allowed!important}
+
+
+/* Application-wide theme and selected accent colour. */
+:root {
+  color-scheme: light;
+  --primary: #16a36a;
+  --ring: #16a36a;
+}
+:root.dark {
+  color-scheme: dark;
+  --background: #141a18;
+  --foreground: #e9f0ec;
+  --card: #1d2622;
+  --card-foreground: #e9f0ec;
+  --popover: #1d2622;
+  --popover-foreground: #e9f0ec;
+  --secondary: #26312b;
+  --secondary-foreground: #e9f0ec;
+  --muted: #26312b;
+  --muted-foreground: #9aa9a1;
+  --accent-ui: #26312b;
+  --accent-ui-foreground: #e9f0ec;
+  --border: #303b35;
+  --input: #3a4940;
+}
+.app {
+  --primary: var(--accent);
+  --ring: var(--accent);
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+}
+.app .sidebar { background: var(--surface)!important; border-color:var(--line)!important; }
+.app .sidebar>.navitem { color:var(--muted)!important; }
+.app .sidebar>.navitem.active {
+  background: color-mix(in srgb,var(--accent) 13%,transparent)!important;
+  color:var(--accent)!important;
+}
+.app .sidebar>.navitem:hover:not(.active) { background:var(--soft)!important; color:var(--text)!important; }
+.app .sidebar .side-bottom { border-color:var(--line)!important; }
+.app .tabs [role=tab][data-state=active],
+.app .profile-tabs [role=tab][data-state=active] { color:var(--accent)!important; border-color:var(--accent)!important; }
+.app .tab-add,.app .inline-create,.app .product-icon,.app .profile-tabs .active { color:var(--accent)!important; }
+.app .navitem em { background:color-mix(in srgb,#e45e55 16%,var(--surface)); }
+.app .avatar,.app .deal-contacts span,.app .person-avatar,.app .company-avatar {
+  background:color-mix(in srgb,var(--accent) 14%,var(--surface));
+  color:var(--accent);
+}
+.app .status-select { background:var(--soft); color:var(--text); }
+.app .status-select.completed { background:color-mix(in srgb,#2eaa70 17%,var(--surface)); color:#39b879; }
+.app .status-select.in-progress { background:color-mix(in srgb,#df9c45 17%,var(--surface)); color:#dba34f; }
+.app .theme-options button.chosen { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.app .settings-card input[type=color] { padding:3px; background:var(--surface); }
+.app .primary,.app .add-button { background:var(--accent); border-color:var(--accent); color:#fff; }
+.app .loading { color:var(--accent); }
+:root.dark body { background:#141a18; color:#e9f0ec; }
+:root.dark .app { background:var(--bg); color:var(--text); }
+:root.dark .app .sidebar { background:var(--surface)!important; border-color:var(--line)!important; }
+:root.dark .app .sidebar>.navitem.active { background:color-mix(in srgb,var(--accent) 18%,transparent)!important; color:var(--accent)!important; }
+:root.dark .app .global-search,
+:root.dark .app .stage-col,
+:root.dark .app th,
+:root.dark .app .list-toolbar input,
+:root.dark .app .list-toolbar select,
+:root.dark .app .settings-card input,
+:root.dark .app .drawer-content input,
+:root.dark .app .drawer-content select,
+:root.dark .app .drawer-content textarea {
+  background:var(--soft); color:var(--text); border-color:var(--line);
+}
+:root.dark .app .global-search input { background:transparent; color:var(--text); }
+:root.dark .app .search-results,
+:root.dark .app .deal-card,
+:root.dark .app .stats>div,
+:root.dark .app .table-wrap,
+:root.dark .app .company-card,
+:root.dark .app .product-card,
+:root.dark .app .settings-card,
+:root.dark .app .task-stats button,
+:root.dark .app .drawer,
+:root.dark .app .modal,
+:root.dark [data-radix-dialog-content],
+:root.dark [data-radix-select-content] {
+  background:var(--surface); color:var(--text); border-color:var(--line);
+}
+:root.dark .app tbody tr:hover,
+:root.dark .app .search-results button:hover,
+:root.dark .app .quick-item:hover { background:var(--soft); }
+:root.dark .app .outline,
+:root.dark .app .navitem,
+:root.dark .app .icon-btn,
+:root.dark .app .deal-row { color:var(--text); }
+:root.dark .app .outline { background:var(--surface); border-color:var(--line); }
+:root.dark .app .stage-value,
+:root.dark .app .company-meta,
+:root.dark .app .deal-card-foot,
+:root.dark .app .detail-grid,
+:root.dark .app .profile-tabs,
+:root.dark .app .drawer-top,
+:root.dark .app .drawer-footer,
+:root.dark .app .modal-head { border-color:var(--line); }
+:root.dark .app .toast { background:var(--surface); color:var(--text); border:1px solid var(--line); }
+:root.dark .app .theme-options button { background:var(--soft); color:var(--text); border-color:var(--line); }
+:root.dark .app .theme-options button.chosen { border-color:var(--accent); }
+:root.dark [data-radix-select-content] { background:var(--popover); color:var(--popover-foreground); }
+:root.dark [data-radix-select-item]:focus { background:var(--accent-ui); color:var(--accent-ui-foreground); }
+:root.dark [data-sonner-toaster] { color-scheme:dark; }
