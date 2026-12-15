@@ -331,3 +331,9 @@
 .accent-swatch.selected small{color:var(--text);font-weight:700}
 .accent-swatch-check{position:absolute;top:5px;right:7px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(max-width:520px){.accent-swatches{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Company activity attachments inside All Logs detail */
+.log-note-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 18px}
+.log-note-images a{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:11px;text-decoration:none}
+.log-note-images img{width:100%;height:150px;object-fit:contain;background:var(--soft);border:1px solid var(--line)}
+.log-note-images span{overflow-wrap:anywhere}
