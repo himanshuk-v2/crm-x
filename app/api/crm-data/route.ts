@@ -97,9 +97,10 @@ async function commitSnapshot(files: Map<string, string>, deletions: Set<string>
 
 export async function GET() {
   try {
-    const [pipelineFiles, companies, contacts, products, activities, logFiles, settings] = await Promise.all([
+    const [pipelineFiles, companies, companyNotes, contacts, products, activities, logFiles, settings] = await Promise.all([
       listFiles("data/pipelines"),
       readFile("data/companies/companies.md", []),
+      readFile("data/company-notes/company-notes.md", []),
       readFile("data/contacts/contacts.md", []),
       readFile("data/products/products.md", []),
       readFile("data/activities/activities.md", []),
@@ -111,7 +112,7 @@ export async function GET() {
     const validPipelines = pipelines.filter(Boolean);
     const deals = validPipelines.flatMap((item: any) => item.deals || []);
     return NextResponse.json({
-      db: { pipelines: validPipelines.map((item: any) => item.pipeline), deals, companies, contacts, products, tasks: activities, auditLog: auditGroups.flat(), ...settings },
+      db: { pipelines: validPipelines.map((item: any) => item.pipeline), deals, companies, companyNotes, contacts, products, tasks: activities, auditLog: auditGroups.flat(), ...settings },
       source: "github"
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error: any) {
@@ -135,6 +136,7 @@ export async function PUT(request: NextRequest) {
       files.set(path, markdown(payload, `Pipeline: ${pipeline.name}`));
     }
     files.set("data/companies/companies.md", markdown(db.companies, "Companies"));
+    files.set("data/company-notes/company-notes.md", markdown(Array.isArray(db.companyNotes) ? db.companyNotes : [], "Company activity notes"));
     files.set("data/contacts/contacts.md", markdown(db.contacts, "Contacts"));
     files.set("data/products/products.md", markdown(db.products, "Products"));
     files.set("data/activities/activities.md", markdown(db.tasks, "Activities and tasks"));
