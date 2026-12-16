@@ -5,6 +5,20 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
+    "status": "Not started",
+    "priority": "High",
+    "contactIds": [
+      "p4"
+    ],
+    "productIds": [
+      "r1"
+    ],
+    "dueDate": "2026-12-16",
+    "companyId": "c1",
+    "title": "tftf",
+    "id": "jmvgin1m"
+  },
+  {
     "id": "t1",
     "title": "Send Welspun reference report",
     "dueDate": "2026-12-15",
