@@ -28,7 +28,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "lastName": "Mehta",
     "email": "pankaj@welspun.com",
     "phone": "+91 98200 11111",
-    "companyId": "c2",
+    "companyId": "c1",
     "title": "Purchase Manager"
   },
   {
