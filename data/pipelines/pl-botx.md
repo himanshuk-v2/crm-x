@@ -19,23 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "stage": "New",
-      "value": 0,
-      "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
-      ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
-    },
-    {
       "id": "d5",
       "name": "Storage system",
       "companyId": "c2",
@@ -73,24 +56,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "16 lines, 416 workstations."
     },
     {
-      "id": "d3",
-      "name": "Mixer spare parts",
-      "companyId": "c1",
-      "contactIds": [
-        "p3"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "Himanshu",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review."
-    },
-    {
       "id": "d1",
       "name": "Bath rug material handling",
       "companyId": "c1",
@@ -107,6 +72,41 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "Referral",
       "notes": "Share reference report and confirm plant layout."
+    },
+    {
+      "stage": "New",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
+    },
+    {
+      "id": "d3",
+      "name": "Mixer spare parts",
+      "companyId": "c1",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "Himanshu",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review."
     }
   ]
 }
