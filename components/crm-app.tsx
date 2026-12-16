@@ -91,7 +91,7 @@ function App({initialPage="Pipelines"}:{initialPage?:string}){
   if(!entity||!Array.isArray(items))return next;
   const before=(d as any)[key] as any[];const after=items as any[];const events:AuditEvent[]=[];
   const titleOf=(x:any)=>x.name||x.title||[x.firstName,x.lastName].filter(Boolean).join(" ")||"Untitled record";
-  const log=(action:AuditEvent["action"],record:any,details:string,before?:any,after?:any)=>events.push({id:uid(),at:new Date().toISOString(),entity,action,recordId:record.id,title:titleOf(record),details,...(before?{before:{...before}}:{}),...(after?{after:{...after}}:{})});
+  const log=(action:AuditEvent["action"],record:any,details:string,before?:any,after?:any)=>{const linkedCompany=entity==="Deal"?d.companies.find((c:Company)=>c.id===record.companyId):null;const activityDetails=entity==="Deal"?details+" · Company: "+(linkedCompany?.name||"No company linked"):details;events.push({id:uid(),at:new Date().toISOString(),entity,action,recordId:record.id,title:titleOf(record),details:activityDetails,...(before?{before:{...before}}:{}),...(after?{after:{...after}}:{})});};
   before.forEach(old=>{const fresh=after.find(x=>x.id===old.id);if(!fresh){log("deleted",old,entity+" deleted",old);return}
    if(entity==="Deal"&&old.stage!==fresh.stage)log("stage_changed",fresh,"Stage changed from "+old.stage+" to "+fresh.stage,old,fresh);
    else if(entity==="Task"&&old.status!==fresh.status)log("status_changed",fresh,"Task status changed from "+old.status+" to "+fresh.status,old,fresh);
