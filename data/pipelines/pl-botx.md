@@ -92,7 +92,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Share reference report and confirm plant layout."
     },
     {
-      "stage": "Qualified",
+      "stage": "Contacted",
       "value": 0,
       "contactIds": [
         "p2",
