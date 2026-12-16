@@ -81,7 +81,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "id": "t4",
     "title": "Call operations team",
     "dueDate": "2026-12-08",
-    "status": "Completed",
+    "status": "Not started",
     "priority": "Low",
     "companyId": "c4",
     "contactIds": [
