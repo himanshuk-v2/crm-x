@@ -17,6 +17,97 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "Lost"
     ]
   },
-  "deals": []
+  "deals": [
+    {
+      "id": "d5",
+      "name": "Storage system",
+      "companyId": "c2",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Negotiation",
+      "value": 6800000,
+      "closingDate": "2026-11-28",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Order confirmed."
+    },
+    {
+      "id": "d2",
+      "name": "Garment line automation",
+      "companyId": "c3",
+      "contactIds": [
+        "p2"
+      ],
+      "productIds": [
+        "r1",
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Qualified",
+      "value": 22000000,
+      "closingDate": "2027-03-20",
+      "owner": "Himanshu",
+      "source": "ITME 2026",
+      "notes": "16 lines, 416 workstations."
+    },
+    {
+      "id": "d1",
+      "name": "Bath rug material handling",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "value": 18500000,
+      "closingDate": "2027-02-15",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Share reference report and confirm plant layout."
+    },
+    {
+      "id": "d3",
+      "name": "Mixer spare parts",
+      "companyId": "c1",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "Himanshu",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review."
+    },
+    {
+      "stage": "Contacted",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
+    }
+  ]
 }
 ```
