@@ -5,10 +5,38 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
+    "status": "Not started",
+    "priority": "High",
+    "contactIds": [
+      "p2"
+    ],
+    "productIds": [
+      "r2"
+    ],
+    "dueDate": "2026-12-17",
+    "title": "Need to Z&Z tomorrow",
+    "companyId": "c1",
+    "id": "c76b6zuy"
+  },
+  {
+    "status": "Not started",
+    "priority": "High",
+    "contactIds": [
+      "p4"
+    ],
+    "productIds": [
+      "r1"
+    ],
+    "dueDate": "2026-12-16",
+    "companyId": "c1",
+    "title": "tftf",
+    "id": "jmvgin1m"
+  },
+  {
     "id": "t1",
     "title": "Send Welspun reference report",
-    "dueDate": "2026-12-15",
-    "status": "Not started",
+    "dueDate": "2026-12-02",
+    "status": "Deferred",
     "priority": "High",
     "companyId": "c1",
     "contactIds": [
@@ -23,7 +51,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "id": "t2",
     "title": "Share revised technical proposal",
     "dueDate": "2026-12-12",
-    "status": "In progress",
+    "status": "Not started",
     "priority": "Normal",
     "companyId": "c3",
     "contactIds": [
@@ -37,8 +65,8 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   {
     "id": "t3",
     "title": "Review packing and documentation charges",
-    "dueDate": "2026-12-10",
-    "status": "Completed",
+    "dueDate": "2026-11-29",
+    "status": "Not started",
     "priority": "Normal",
     "companyId": "c2",
     "contactIds": [

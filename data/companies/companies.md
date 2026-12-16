@@ -5,13 +5,41 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
+    "production": [],
+    "machines": [],
+    "name": "Asian Fabricx Private Limited",
+    "phone": "09943099916",
+    "city": "Karur",
+    "id": "y8yj2i6d"
+  },
+  {
     "id": "c1",
     "name": "Devgiri Exports",
     "website": "devgiriexports.com",
     "phone": "+91 98100 11001",
     "industry": "Home textiles",
     "city": "Panipat, India",
-    "description": "Manufacturer and exporter of bath rugs and home textiles."
+    "description": "Manufacturer and exporter of bath rugs and home textiles.",
+    "production": [
+      {
+        "id": "twf8uju8",
+        "product": "T shirts",
+        "quantity": "123123123",
+        "period": "day"
+      }
+    ],
+    "machines": [
+      {
+        "id": "ywovkbcc",
+        "name": "Single needle machine",
+        "quantity": ""
+      },
+      {
+        "id": "o8lsvo3r",
+        "name": "asdfasdf",
+        "quantity": "33"
+      }
+    ]
   },
   {
     "id": "c2",
