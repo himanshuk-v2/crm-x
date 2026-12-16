@@ -158,7 +158,7 @@ function App({initialPage="Pipelines"}:{initialPage?:string}){
  const currentPipeline=db.pipelines.find(p=>p.name===activePipeline)||db.pipelines[0];
  const pipelineDeals=db.deals.filter(d=>d.pipelineId===currentPipeline?.id);
  const totalValue=pipelineDeals.filter(x=>!["Won","Lost"].includes(x.stage)).reduce((s,x)=>s+x.value,0);
- const dueTasks=db.tasks.filter(x=>x.status!=="Completed"&&x.dueDate<today).length;
+ const dueTasks=db.tasks.filter(x=>x.status!=="Completed"&&x.dueDate<=today).length;
  const sortedLogs=[...(db.auditLog||[])].sort((a,b)=>new Date(b.at).getTime()-new Date(a.at).getTime());
  const logsTotalPages=Math.max(1,Math.ceil(sortedLogs.length/Number(logsPageSize)));
  const currentLogsPage=Math.min(logsPage,logsTotalPages);
