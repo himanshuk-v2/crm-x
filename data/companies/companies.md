@@ -12,7 +12,14 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "industry": "Home textiles",
     "city": "Panipat, India",
     "description": "Manufacturer and exporter of bath rugs and home textiles.",
-    "production": [],
+    "production": [
+      {
+        "id": "twf8uju8",
+        "product": "T shirts",
+        "quantity": "123123123",
+        "period": "day"
+      }
+    ],
     "machines": [
       {
         "id": "ywovkbcc",
