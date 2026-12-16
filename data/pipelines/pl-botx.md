@@ -19,22 +19,22 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d5",
-      "name": "Storage system",
-      "companyId": "c2",
+      "id": "d1",
+      "name": "Bath rug material handling",
+      "companyId": "c1",
       "contactIds": [
-        "p3"
+        "p1"
       ],
       "productIds": [
-        "r3"
+        "r1"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Negotiation",
-      "value": 6800000,
-      "closingDate": "2026-11-28",
+      "stage": "Proposal",
+      "value": 18500000,
+      "closingDate": "2027-02-15",
       "owner": "Himanshu",
       "source": "Referral",
-      "notes": "Order confirmed."
+      "notes": "Share reference report and confirm plant layout."
     },
     {
       "id": "d2",
@@ -56,27 +56,9 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "16 lines, 416 workstations."
     },
     {
-      "id": "d1",
-      "name": "Bath rug material handling",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 18500000,
-      "closingDate": "2027-02-15",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Share reference report and confirm plant layout."
-    },
-    {
       "id": "d3",
       "name": "Mixer spare parts",
-      "companyId": "c1",
+      "companyId": "c2",
       "contactIds": [
         "p3"
       ],
@@ -84,7 +66,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
+      "stage": "Negotiation",
       "value": 2450000,
       "closingDate": "2027-01-30",
       "owner": "Himanshu",
@@ -92,21 +74,22 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Commercial terms under review."
     },
     {
-      "stage": "Contacted",
-      "value": 0,
+      "id": "d5",
+      "name": "Storage system",
+      "companyId": "c2",
       "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
+        "p3"
       ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
+      "productIds": [
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Won",
+      "value": 6800000,
+      "closingDate": "2026-11-28",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Order confirmed."
     }
   ]
 }

@@ -11,7 +11,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "email": "sandeep@devgiriexports.com",
     "phone": "+91 98100 11001",
     "companyId": "c1",
-    "title": "Director Head"
+    "title": "Director"
   },
   {
     "id": "p2",
@@ -19,7 +19,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "lastName": "Islam",
     "email": "rashidul@zztextiles.com",
     "phone": "+880 1711 000000",
-    "companyId": "c1",
+    "companyId": "c3",
     "title": "Managing Director"
   },
   {
@@ -28,7 +28,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "lastName": "Mehta",
     "email": "pankaj@welspun.com",
     "phone": "+91 98200 11111",
-    "companyId": "c1",
+    "companyId": "c2",
     "title": "Purchase Manager"
   },
   {
@@ -37,7 +37,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "lastName": "Rao",
     "email": "anita@asterfabrics.example",
     "phone": "+91 98765 43210",
-    "companyId": "c1",
+    "companyId": "c4",
     "title": "Operations Head"
   }
 ]
