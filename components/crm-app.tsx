@@ -97,9 +97,25 @@ function App({initialPage="Pipelines"}:{initialPage?:string}){
    else if(entity==="Task"&&old.status!==fresh.status)log("status_changed",fresh,"Task status changed from "+old.status+" to "+fresh.status,old,fresh);
    else if(JSON.stringify(old)!==JSON.stringify(fresh)){
     if(entity==="Company"){
-     const labels:Record<string,string>={name:"Company name",website:"Website",phone:"Phone",industry:"Industry",city:"Location",description:"Description",production:"Production",machines:"Present machines"};
-     const changed=Object.keys({...old,...fresh}).filter(key=>JSON.stringify(old[key])!==JSON.stringify(fresh[key])).map(key=>labels[key]||key);
-     log("updated",fresh,"Factory updated: "+changed.join(", "),old,fresh);
+     const labels:Record<string,string>={name:"Company name",website:"Website",phone:"Phone",industry:"Industry",city:"Location",description:"Description"};
+     const scalarKeys=Object.keys({...old,...fresh}).filter(key=>!["id","production","machines"].includes(key)&&JSON.stringify(old[key])!==JSON.stringify(fresh[key]));
+     if(scalarKeys.length){
+      const beforeChanged:any={};const afterChanged:any={};
+      scalarKeys.forEach(key=>{beforeChanged[key]=old[key];afterChanged[key]=fresh[key]});
+      log("updated",fresh,"Factory details updated: "+scalarKeys.map(key=>labels[key]||key).join(", "),beforeChanged,afterChanged);
+     }
+     const compareRows=(kind:"production"|"machines",rowsBefore:any[]=[],rowsAfter:any[]=[])=>{
+      const rowName=(row:any)=>kind==="production"?(row.product||"Unnamed product"):(row.name||"Unnamed machine");
+      const rowInfo=(row:any)=>kind==="production"?rowName(row)+" — "+(row.quantity??"—")+" per "+(row.period||"day"):rowName(row)+" — quantity "+(row.quantity??"—");
+      rowsAfter.forEach(row=>{
+       const prior=rowsBefore.find(x=>x.id===row.id);
+       if(!prior)log("updated",fresh,(kind==="production"?"Production added: ":"Machine added: ")+rowInfo(row));
+       else if(JSON.stringify(prior)!==JSON.stringify(row))log("updated",fresh,(kind==="production"?"Production updated: ":"Machine updated: ")+rowInfo(row));
+      });
+      rowsBefore.forEach(row=>{if(!rowsAfter.some(x=>x.id===row.id))log("updated",fresh,(kind==="production"?"Production removed: ":"Machine removed: ")+rowInfo(row))});
+     };
+     compareRows("production",Array.isArray(old.production)?old.production:[],Array.isArray(fresh.production)?fresh.production:[]);
+     compareRows("machines",Array.isArray(old.machines)?old.machines:[],Array.isArray(fresh.machines)?fresh.machines:[]);
     }else log("updated",fresh,entity+" details updated",old,fresh);
    }
   });
