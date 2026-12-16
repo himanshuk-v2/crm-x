@@ -56,6 +56,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "16 lines, 416 workstations."
     },
     {
+      "stage": "Contacted",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
+    },
+    {
       "id": "d3",
       "name": "Mixer spare parts",
       "companyId": "c1",
@@ -84,29 +101,12 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r1"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
+      "stage": "New",
       "value": 18500000,
       "closingDate": "2027-02-15",
       "owner": "Himanshu",
       "source": "Referral",
       "notes": "Share reference report and confirm plant layout."
-    },
-    {
-      "stage": "Contacted",
-      "value": 0,
-      "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
-      ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
     }
   ]
 }
