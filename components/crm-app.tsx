@@ -95,9 +95,15 @@ function App({initialPage="Pipelines"}:{initialPage?:string}){
   before.forEach(old=>{const fresh=after.find(x=>x.id===old.id);if(!fresh){log("deleted",old,entity+" deleted",old);return}
    if(entity==="Deal"&&old.stage!==fresh.stage)log("stage_changed",fresh,"Stage changed from "+old.stage+" to "+fresh.stage,old,fresh);
    else if(entity==="Task"&&old.status!==fresh.status)log("status_changed",fresh,"Task status changed from "+old.status+" to "+fresh.status,old,fresh);
-   else if(JSON.stringify(old)!==JSON.stringify(fresh))log("updated",fresh,entity+" details updated",old,fresh);
+   else if(JSON.stringify(old)!==JSON.stringify(fresh)){
+    if(entity==="Company"){
+     const labels:Record<string,string>={name:"Company name",website:"Website",phone:"Phone",industry:"Industry",city:"Location",description:"Description",production:"Production",machines:"Present machines"};
+     const changed=Object.keys({...old,...fresh}).filter(key=>JSON.stringify(old[key])!==JSON.stringify(fresh[key])).map(key=>labels[key]||key);
+     log("updated",fresh,"Factory updated: "+changed.join(", "),old,fresh);
+    }else log("updated",fresh,entity+" details updated",old,fresh);
+   }
   });
-  after.forEach(fresh=>{if(!before.some(old=>old.id===fresh.id))log("created",fresh,entity+" created",undefined,fresh)});
+  after.forEach(fresh=>{if(!before.some(old=>old.id===fresh.id))log("created",fresh,entity==="Company"?"Factory created":" "+entity+" created",undefined,fresh)});
   return events.length?{...next,auditLog:[...(d.auditLog||[]),...events]}:next;
  });
  const beginDealDrag=(e:React.DragEvent<HTMLElement>,deal:Deal)=>{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("deal",deal.id);setDragPreview({dealId:deal.id,pipelineId:deal.pipelineId,stage:deal.stage,index:0});};
