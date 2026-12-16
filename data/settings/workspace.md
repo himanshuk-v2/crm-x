@@ -6,6 +6,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 {
   "brand": "TTL",
   "theme": "light",
-  "accent": "#f43f5e"
+  "accent": "#22c55e"
 }
 ```
