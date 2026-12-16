@@ -18,12 +18,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "product": "T shirts",
         "quantity": "123123123",
         "period": "day"
-      },
-      {
-        "id": "jgg412f1",
-        "product": "",
-        "quantity": "",
-        "period": "day"
       }
     ],
     "machines": [
@@ -36,11 +30,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "id": "o8lsvo3r",
         "name": "asdfasdf",
         "quantity": "33"
-      },
-      {
-        "id": "qpyyrj63",
-        "name": "",
-        "quantity": ""
       }
     ]
   },
