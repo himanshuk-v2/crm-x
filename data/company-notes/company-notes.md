@@ -5,13 +5,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
-    "id": "szbjzr6z",
-    "companyId": "y8yj2i6d",
-    "text": "klhkljh",
-    "at": "2026-12-16T18:41:11.565Z",
-    "images": []
-  },
-  {
     "id": "vpfi78dp",
     "companyId": "c1",
     "text": "bjkhbk",
