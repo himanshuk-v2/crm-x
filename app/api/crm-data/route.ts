@@ -152,7 +152,12 @@ export async function PUT(request: NextRequest) {
       desiredLogPaths.add(path);
       files.set(path, markdown(events, `Audit log: ${day}`));
     }
+    // Preserve additional top-level workspace fields so future modules and
+    // preferences survive GitHub saves and are included in full backups.
+    const coreKeys = new Set(["pipelines", "deals", "companies", "companyNotes", "contacts", "products", "tasks", "auditLog", "brand", "theme", "accent"]);
+    const extensionData = Object.fromEntries(Object.entries(db).filter(([key]) => !coreKeys.has(key)));
     files.set("data/settings/workspace.md", markdown({
+      ...extensionData,
       brand: db.brand || "CRM-X",
       theme: db.theme || "light",
       accent: db.accent || "#16a36a"
