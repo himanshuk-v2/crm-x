@@ -337,3 +337,17 @@
 .log-note-images a{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:11px;text-decoration:none}
 .log-note-images img{width:100%;height:150px;object-fit:contain;background:var(--soft);border:1px solid var(--line)}
 .log-note-images span{overflow-wrap:anywhere}
+
+
+/* Searchable company selector in contact forms */
+.company-combobox{position:relative;width:100%}
+.company-combobox-trigger{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:space-between;text-align:left;font:inherit;font-size:13px}
+.company-combobox-placeholder{color:var(--muted)}
+.company-combobox-menu{position:absolute;z-index:70;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 28px #0002;max-height:280px;display:flex;flex-direction:column}
+.company-combobox-search{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line);color:var(--muted)}
+.company-combobox-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:var(--text)!important;padding:3px!important;font:inherit;font-size:12px}
+.company-combobox-options{overflow-y:auto;max-height:220px;padding:4px}
+.company-combobox-option{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:0;background:transparent;color:var(--text);text-align:left;font-size:12px;cursor:pointer}
+.company-combobox-option:hover,.company-combobox-option.selected{background:var(--soft)}
+.company-combobox-option.selected{color:var(--accent)}
+.company-combobox-empty{padding:12px;margin:0;color:var(--muted);font-size:12px}
