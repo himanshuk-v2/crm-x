@@ -66,7 +66,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "id": "t3",
     "title": "Review packing and documentation charges",
     "dueDate": "2026-11-29",
-    "status": "Completed",
+    "status": "Not started",
     "priority": "Normal",
     "companyId": "c2",
     "contactIds": [
