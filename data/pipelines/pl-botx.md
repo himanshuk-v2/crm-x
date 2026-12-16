@@ -37,42 +37,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Order confirmed."
     },
     {
-      "id": "d1",
-      "name": "Bath rug material handling",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "value": 18500000,
-      "closingDate": "2027-02-15",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Share reference report and confirm plant layout."
-    },
-    {
-      "id": "d3",
-      "name": "Mixer spare parts",
-      "companyId": "c1",
-      "contactIds": [
-        "p3"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "Himanshu",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review."
-    },
-    {
       "stage": "Qualified",
       "value": 0,
       "contactIds": [
@@ -107,6 +71,42 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "ITME 2026",
       "notes": "16 lines, 416 workstations."
+    },
+    {
+      "id": "d1",
+      "name": "Bath rug material handling",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 18500000,
+      "closingDate": "2027-02-15",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Share reference report and confirm plant layout."
+    },
+    {
+      "id": "d3",
+      "name": "Mixer spare parts",
+      "companyId": "c1",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "Himanshu",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review."
     }
   ]
 }
