@@ -24,12 +24,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "product": "Rugs",
         "quantity": "",
         "period": "day"
-      },
-      {
-        "id": "v9tgiyu5",
-        "product": "Carpets",
-        "quantity": "1",
-        "period": "month"
       }
     ],
     "machines": [
