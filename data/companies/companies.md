@@ -11,7 +11,39 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "phone": "+91 98100 11001",
     "industry": "Home textiles",
     "city": "Panipat, India",
-    "description": "Manufacturer and exporter of bath rugs and home textiles."
+    "description": "Manufacturer and exporter of bath rugs and home textiles.",
+    "production": [
+      {
+        "id": "rrnrkewf",
+        "product": "T shirts",
+        "quantity": "100",
+        "period": "day"
+      },
+      {
+        "id": "9wcbnfjm",
+        "product": "Rugs",
+        "quantity": "",
+        "period": "day"
+      },
+      {
+        "id": "v9tgiyu5",
+        "product": "Carpets",
+        "quantity": "1",
+        "period": "month"
+      }
+    ],
+    "machines": [
+      {
+        "id": "ywovkbcc",
+        "name": "Single needle machine",
+        "quantity": ""
+      },
+      {
+        "id": "o8lsvo3r",
+        "name": "asdfasdf",
+        "quantity": "33"
+      }
+    ]
   },
   {
     "id": "c2",
