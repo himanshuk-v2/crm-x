@@ -19,41 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d3",
-      "name": "Mixer spare parts",
-      "companyId": "c1",
-      "contactIds": [
-        "p3"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "Himanshu",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review."
-    },
-    {
-      "stage": "New",
-      "value": 0,
-      "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
-      ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
-    },
-    {
       "id": "d1",
       "name": "Bath rug material handling",
       "companyId": "c1",
@@ -90,6 +55,41 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Order confirmed."
     },
     {
+      "id": "d3",
+      "name": "Mixer spare parts",
+      "companyId": "c1",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "Himanshu",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review."
+    },
+    {
+      "stage": "New",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
+    },
+    {
       "id": "d2",
       "name": "Garment line automation",
       "companyId": "c3",
@@ -101,7 +101,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r3"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Qualified",
+      "stage": "New",
       "value": 22000000,
       "closingDate": "2027-03-20",
       "owner": "Himanshu",
