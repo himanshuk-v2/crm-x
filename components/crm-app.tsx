@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { PanelsTopLeft, ContactRound, Building2, ShoppingCart, CalendarCheck, ChartNoAxesCombined, ListChecks, Settings2, Paperclip, Image as ImageIcon, X } from "lucide-react";
+import { PanelsTopLeft, ContactRound, Building2, ShoppingCart, CalendarCheck, ChartNoAxesCombined, ListChecks, Settings2, Paperclip, Image as ImageIcon, X, Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -166,7 +166,7 @@ function App({initialPage="Pipelines"}:{initialPage?:string}){
    <div className="global-search"><span>⌕</span><Input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search records..." />{query&&<Button onClick={()=>setQuery("")}>×</Button>}
     {query&&<div className="search-results">{allSearch.length?allSearch.map(r=><Button key={r.type+r.id} onClick={()=>{setQuery("");if(r.type==="Deal"){navigate("Pipelines");setSelectedDeal(r.id)}else if(r.type==="Task")navigate("Activities");else if(r.type==="Company"){navigate("Companies");setSelectedCompany(r.id)}else navigate(r.type==="Contact"?"Contacts":"Products")}}><span className="result-type">{r.type}</span><span><b>{r.name}</b><small>{r.sub}</small></span><span>↗</span></Button>):<p>No matching records</p>}</div>}
    </div>
-   <div className="top-actions"><Button className="icon-btn" title="Notifications" onClick={()=>setModal({type:"Notifications"})}>♧{dueTasks>0&&<i/>}</Button><Button className="add-button" onClick={()=>openCreate("Quick create")}>＋ <span>Create</span></Button><Button className="avatar" onClick={()=>navigate("Settings")}>H</Button></div>
+   <div className="top-actions"><Button className="icon-btn notification-button" title="Notifications" aria-label={`Notifications${dueTasks>0?`, ${dueTasks} due`:""}`} onClick={()=>setModal({type:"Notifications"})}><Bell size={20} strokeWidth={1.9}/>{dueTasks>0&&<sup className="notification-count">{dueTasks>99?"99+":dueTasks}</sup>}</Button><Button className="add-button" onClick={()=>openCreate("Quick create")}>＋ <span>Create</span></Button><Button className="avatar" onClick={()=>navigate("Settings")}>H</Button></div>
   </header>
   <div className="workspace">
    <aside className={`sidebar ${mobileNav?"show":""}`}><div className="side-label">WORKSPACE</div>{nav.map(([n,ic])=><Button key={n} className={page===n?"navitem active":"navitem"} onClick={()=>{navigate(n);setMobileNav(false);setSelectedCompany(null);setSelectedDeal(null)}}><span className="nav-icon">{ic}</span><span className="nav-label">{n}</span>{n==="Activities"&&dueTasks>0&&<em>{dueTasks}</em>}</Button>)}<div className="side-bottom"><Button className={page==="Settings"?"navitem active":"navitem"} onClick={()=>{navigate("Settings");setMobileNav(false)}}><span className="nav-icon"><Settings2 size={27} strokeWidth={1.8}/></span><span className="nav-label">Settings</span></Button><div className="user-mini"><div className="avatar">H</div><span><b>Himanshu</b><small>Sales workspace</small></span><span className="muted">•••</span></div></div></aside>
