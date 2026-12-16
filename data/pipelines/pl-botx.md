@@ -57,7 +57,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     {
       "id": "d3",
       "name": "Mixer spare parts",
-      "companyId": "c2",
+      "companyId": "c1",
       "contactIds": [
         "p3"
       ],
