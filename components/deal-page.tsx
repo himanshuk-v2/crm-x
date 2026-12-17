@@ -398,7 +398,7 @@ export default function DealPage({
             </Button>
           </div>
         ) : (
-          "CRM-X"
+          <PageSkeleton page="Deal"/>
         )}
       </div>
     );
