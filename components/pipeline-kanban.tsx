@@ -36,7 +36,7 @@ function SortableDealCard({deal,stage,index,companyName,contactInitials,money,is
   });
   return <div ref={ref} className={"kanban-sortable-item"+(isDragging?" is-dragging":"")+(isDropTarget?" is-drop-target":"")}>
     <Card className="deal-card" onClick={()=>onOpenDeal(deal.id)}>
-      <b>{deal.name}</b>
+      <div className="deal-card-title-row"><b>{deal.name}</b>{deal.owner&&isExternalOwner(deal.owner)&&<span className="external-deal-marker">External</span>}</div>
       <span className="company-name">{companyName(deal.companyId)||"No company"}</span>
       <div className="deal-card-foot"><b>{money(deal.value)}</b><span>{deal.closingDate||"No close date"}</span></div>
       <div className="deal-contacts">{deal.contactIds.map(id=>contactInitials(id)).filter((item):item is {label:string;initials:string}=>!!item).map((item,i)=><span title={item.label} key={deal.id+"-"+i}>{item.initials}</span>)}</div>
