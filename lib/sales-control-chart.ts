@@ -1,3 +1,4 @@
+// XLSX export is generated natively in the browser; this module intentionally has no ExcelJS dependency.
 type SalesControlDB = {
   pipelines: Array<{ id: string; name: string }>;
   deals: Array<{ id: string; name: string; companyId: string; pipelineId: string; productIds?: string[]; value: number; currency?: string; stage: string; notes?: string }>;
