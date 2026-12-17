@@ -747,7 +747,8 @@ export default function DealPage({
                           </>}
                           {item.phone && <>
                             <span className="deal-contact-separator">·</span>
-                            <button type="button" className="deal-contact-copy" onClick={async()=>{try{await navigator.clipboard.writeText(item.phone);toast.success("Phone number copied");}catch{toast.error("Could not copy phone number.");}}}>{item.phone}</button>
+                            <button type="button" className="deal-contact-copy deal-contact-phone-desktop" onClick={async()=>{try{await navigator.clipboard.writeText(item.phone);toast.success("Phone number copied");}catch{toast.error("Could not copy phone number.");}}}>{item.phone}</button>
+                            <a className="deal-contact-phone-mobile" href={"tel:"+item.phone}>{item.phone}</a>
                           </>}
                         </small>
                       </div>
@@ -768,7 +769,7 @@ export default function DealPage({
                       <span className="deal-product-icon">◇</span>
                       <div>
                         <b>{item.name}</b>
-                        <small>{item.code || "—"}</small>
+                        <small>{item.description || "—"}</small>
                       </div>
                     </div>
                   ))
