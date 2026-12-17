@@ -252,20 +252,14 @@ export default function DealPage({
       };
       await persist(next, "Deal details saved.");
       setEditing(false);
-      const nextPipeline = db.pipelines.find(
+      const nextPipeline = next.pipelines.find(
         (item) => item.id === nextDeal.pipelineId,
       );
       if (
         nextPipeline &&
         (nextDeal.pipelineId !== deal.pipelineId || nextDeal.name !== deal.name)
       ) {
-        window.location.href =
-          "/" +
-          slugify(nextPipeline.name) +
-          "/" +
-          slugify(nextDeal.name) +
-          "-" +
-          slugify(nextDeal.id);
+        router.replace("/" + slugify(nextPipeline.name) + "/" + slugify(nextDeal.name) + "-" + slugify(nextDeal.id));
       }
     } catch (error: any) {
       toast.error(error.message || "Could not save deal details.");
