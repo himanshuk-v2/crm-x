@@ -55,6 +55,25 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Share reference report and confirm plant layout."
     },
     {
+      "id": "d2",
+      "name": "Garment line automation",
+      "companyId": "c3",
+      "contactIds": [
+        "p2"
+      ],
+      "productIds": [
+        "r1",
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 22000000,
+      "closingDate": "2027-03-20",
+      "owner": "Himanshu",
+      "source": "ITME 2026",
+      "notes": "16 lines, 416 workstations."
+    },
+    {
       "stage": "New",
       "value": 0,
       "contactIds": [
@@ -88,25 +107,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "Referral",
       "notes": "Order confirmed."
-    },
-    {
-      "id": "d2",
-      "name": "Garment line automation",
-      "companyId": "c3",
-      "contactIds": [
-        "p2"
-      ],
-      "productIds": [
-        "r1",
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 22000000,
-      "closingDate": "2027-03-20",
-      "owner": "Himanshu",
-      "source": "ITME 2026",
-      "notes": "16 lines, 416 workstations."
     },
     {
       "stage": "Qualified",
