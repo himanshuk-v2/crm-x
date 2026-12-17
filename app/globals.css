@@ -758,3 +758,10 @@
   width:var(--radix-select-trigger-width)!important;
   min-width:var(--radix-select-trigger-width)!important;
 }
+
+/* Header save/loading indicator */
+.save-status{display:inline-flex;align-items:center;justify-content:center;width:18px;height:36px;flex:0 0 18px;opacity:0;transition:opacity .24s ease;pointer-events:none;color:var(--muted-foreground)}
+.save-status.is-active{opacity:1}
+.save-status.is-active svg{animation:crm-save-spin .85s linear infinite}
+@keyframes crm-save-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.save-status.is-active svg{animation:none}.save-status{transition:none}}
