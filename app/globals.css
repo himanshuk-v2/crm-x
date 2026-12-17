@@ -793,10 +793,10 @@
 .new-deal-grid .new-deal-wide{grid-column:1/-1}
 .new-deal-grid input,.new-deal-grid textarea,.new-deal-grid [role=combobox]{min-height:38px;font-size:12px}
 .new-deal-actions{display:flex;justify-content:flex-end;gap:9px;border-top:1px solid var(--border);padding-top:17px;margin-top:22px}
-.new-deal-highlight{animation:new-deal-highlight-fade 20s ease forwards!important;color:#fff!important}
+.new-deal-highlight{animation:new-deal-highlight-fade 10.25s linear forwards!important;color:#fff!important}
 .new-deal-highlight *{color:inherit!important}
 .new-deal-highlight svg{stroke:currentColor!important}
-@keyframes new-deal-highlight-fade{0%,1%{background-color:var(--accent);color:#fff}94%{background-color:var(--accent);color:#fff}100%{background-color:var(--card);color:var(--foreground)}}
+@keyframes new-deal-highlight-fade{0%,97.56%{background-color:var(--accent);color:#fff}100%{background-color:var(--card);color:var(--foreground)}}
 @media(max-width:700px){.new-deal-page{padding:0 0 22px}.new-deal-heading{align-items:flex-start;flex-direction:column}.new-deal-card{padding:15px}.new-deal-grid{grid-template-columns:1fr;gap:14px}.new-deal-grid .new-deal-wide{grid-column:auto}}
 
 .new-deal-value-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;min-width:0}
