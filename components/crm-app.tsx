@@ -2857,8 +2857,9 @@ function App({
               <div>
                 <h2>{reportMode === "sales-control" ? "Select pipelines for Sales Control Chart" : "Select pipelines"}</h2>
                 <p className="muted">
-                  Choose which pipelines to include. Other workspace activities
-                  will remain in the report.
+                  {reportMode === "sales-control"
+                    ? "Choose the pipelines whose deals should appear in the Sales Control Chart."
+                    : "Choose which pipelines to include. Other workspace activities will remain in the report."}
                 </p>
               </div>
               <Button onClick={() => setReportMode(null)}>×</Button>
