@@ -37,6 +37,7 @@ import {
 import { MultiSelect } from "@/components/ui/multi-select";
 import { toast } from "sonner";
 import PageSkeleton from "@/components/page-skeleton";
+import {currencyOptions,formatDealCurrency} from "@/lib/currencies";
 
 type Attachment = { name: string; dataUrl: string; type: string };
 type DealNote = {
@@ -55,6 +56,7 @@ type Deal = {
   pipelineId: string;
   stage: string;
   value: number;
+  currency?: string;
   closingDate: string;
   owner: string;
   source: string;
@@ -265,6 +267,7 @@ export default function DealPage({
         ...form,
         name: String(form.name).trim(),
         value: Number(form.value || 0),
+        currency: String(form.currency || deal.currency || "INR"),
         contactIds: form.contactIds || [],
         productIds: form.productIds || [],
       } as Deal;
@@ -696,8 +699,12 @@ export default function DealPage({
                   </Select>
                 </div>
                 <div>
+                  <small>Deal currency</small>
+                  {editing?<SearchChoice value={String(form.currency||deal.currency||"INR")} options={currencyOptions.map(item=>({value:item.code,label:item.label}))} onChange={value=>updateField("currency",value)} placeholder="Search currencies"/>:<b>{currencyOptions.find(item=>item.code===(deal.currency||"INR"))?.label||deal.currency||"INR"}</b>}
+                </div>
+                <div>
                   <small>Deal value</small>
-                  {editing?<Input type="number" min="0" value={fieldValue("value")} onChange={event=>updateField("value",Number(event.target.value))}/>:<b>{money(deal.value)}</b>}
+                  {editing?<Input type="number" min="0" value={fieldValue("value")} onChange={event=>updateField("value",Number(event.target.value))}/>:<b>{formatDealCurrency(deal.value,deal.currency||"INR")}</b>}
                 </div>
                 <div>
                   <small>Closing date</small>
