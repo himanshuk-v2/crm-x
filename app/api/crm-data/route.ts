@@ -141,7 +141,8 @@ export async function PUT(request: NextRequest) {
     files.set("data/deal-notes/deal-notes.md", markdown(Array.isArray(db.dealNotes) ? db.dealNotes : [], "Deal discussion notes"));
     files.set("data/contacts/contacts.md", markdown(db.contacts, "Contacts"));
     files.set("data/products/products.md", markdown(db.products, "Products"));
-    files.set("data/activities/activities.md", markdown(db.tasks, "Activities and tasks"));\n    files.set("data/users/users.md", markdown(Array.isArray(db.users) ? db.users : [], "Workspace users"));
+    files.set("data/activities/activities.md", markdown(db.tasks, "Activities and tasks"));
+    files.set("data/users/users.md", markdown(Array.isArray(db.users) ? db.users : [], "Workspace users"));
 
     const grouped = new Map<string, AnyRecord[]>();
     for (const event of db.auditLog) {
