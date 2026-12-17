@@ -721,3 +721,18 @@
 .deal-related-avatar{width:34px;height:34px;font-size:10px}
 .deal-product-icon{width:34px;height:34px;font-size:20px}
 .deal-related-editor{margin:10px 0 12px}
+
+
+/* Stage remains a quick-edit field even when the rest of deal details are read-only. */
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger{
+  width:100%;height:38px;min-height:38px;padding:0 10px;
+  border:1px solid color-mix(in srgb,var(--border) 62%,transparent);
+  border-radius:0;background:color-mix(in srgb,var(--background) 38%,transparent);
+  color:var(--foreground);font-size:12px;font-weight:500;box-shadow:none;
+}
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger:hover,
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger:focus-visible{
+  background:color-mix(in srgb,var(--background) 38%,transparent);
+  border-color:var(--border);box-shadow:none;
+}
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger svg{color:var(--muted-foreground);opacity:.8}
