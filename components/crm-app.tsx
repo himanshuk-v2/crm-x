@@ -52,6 +52,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatDealCurrency } from "@/lib/currencies";
 import { toast as sonnerToast } from "sonner";
 import { ConfirmAction } from "@/components/confirm-action";
 import { PipelineKanban } from "@/components/pipeline-kanban";
@@ -1651,7 +1652,7 @@ function App({
                           }
                         : null;
                     }}
-                    money={money}
+                    money={(value, currency) => formatDealCurrency(value, currency || "INR")}
                     isExternalOwner={(owner) =>
                       (db.users || []).findIndex(
                         (user) => user.id === owner || user.fullName === owner,
