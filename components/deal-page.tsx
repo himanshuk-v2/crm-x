@@ -739,8 +739,16 @@ export default function DealPage({
                         <b>
                           {item.firstName} {item.lastName}
                         </b>
-                        <small>
-                          {item.title || "—"} · {item.email || "No email"}
+                        <small className="deal-contact-meta">
+                          <span>{item.title || "—"}</span>
+                          {item.email && <>
+                            <span className="deal-contact-separator">·</span>
+                            <button type="button" className="deal-contact-copy" onClick={async()=>{try{await navigator.clipboard.writeText(item.email);toast.success("Email ID copied");}catch{toast.error("Could not copy email ID.");}}}>{item.email}</button>
+                          </>}
+                          {item.phone && <>
+                            <span className="deal-contact-separator">·</span>
+                            <button type="button" className="deal-contact-copy" onClick={async()=>{try{await navigator.clipboard.writeText(item.phone);toast.success("Phone number copied");}catch{toast.error("Could not copy phone number.");}}}>{item.phone}</button>
+                          </>}
                         </small>
                       </div>
                     </div>
