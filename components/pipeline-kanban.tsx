@@ -28,7 +28,7 @@ type Props = {
 
 function SortableDealCard({deal,index,companyName,contactInitials,money,onOpenDeal,onEditDeal}:{deal:Deal;index:number;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void}) {
   const {ref,isDragging,isDropTarget}=useSortable({
-    id:deal.id,index,type:"deal",accept:"deal",group:"pipeline-deals",
+    id:deal.id,index,type:"deal",accept:"deal",group:deal.stage,
     data:{stage:deal.stage},
     transition:{duration:220,easing:"cubic-bezier(.2,.8,.2,1)",idle:true}
   });
@@ -44,7 +44,7 @@ function SortableDealCard({deal,index,companyName,contactInitials,money,onOpenDe
 }
 
 function StageColumn({stage,items,deals,companyName,contactInitials,money,onOpenDeal,onEditDeal,onAddDeal}:{stage:Stage;items:string[];deals:Map<string,Deal>;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void;onAddDeal:(stage:Stage)=>void}) {
-  const {ref,isDropTarget}=useDroppable({id:stage,accept:"deal",data:{stage},collisionPriority:0});
+  const {ref,isDropTarget}=useDroppable({id:stage,type:"column",accept:"deal",data:{stage},collisionPriority:0});
   const stageDeals=items.map(id=>deals.get(id)).filter((deal):deal is Deal=>!!deal);
   return <section ref={ref} className={"stage-col"+(isDropTarget?" stage-col-drop-target":"")}>
     <div className="stage-head"><span className={"stage-dot "+stage.toLowerCase()}/><b>{stage}</b><span className="count">{stageDeals.length}</span><Button onClick={()=>onAddDeal(stage)}>＋</Button></div>
