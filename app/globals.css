@@ -868,3 +868,15 @@
 .new-deal-calendar-popover .rdp-today:not(.rdp-selected) .rdp-day_button{border-color:var(--border);font-weight:700}
 .new-deal-calendar-popover .rdp-outside .rdp-day_button{color:var(--muted-foreground);opacity:.55}
 .new-deal-calendar-popover .rdp-disabled .rdp-day_button{opacity:.35;cursor:not-allowed}
+
+/* New deal page: grouped cards in a balanced two-column desktop layout. */
+.new-deal-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.new-deal-card{min-width:0;border:1px solid var(--border);background:var(--card);padding:20px}
+.new-deal-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:17px}
+.new-deal-section-head h2{margin:0;color:var(--foreground);font-size:14px;line-height:1.4;font-weight:700;letter-spacing:-.1px}
+.new-deal-section-head p{margin:4px 0 0;color:var(--muted-foreground);font-size:11px;line-height:1.5}
+.new-deal-grid{margin-top:0;gap:16px 18px}
+.new-deal-grid .new-deal-wide{grid-column:1/-1}
+.new-deal-value-row{gap:14px 16px}
+.new-deal-actions{position:sticky;bottom:0;z-index:10;background:var(--background);padding:14px 0 4px;margin-top:18px}
+@media(max-width:760px){.new-deal-sections{grid-template-columns:minmax(0,1fr);gap:12px}.new-deal-card{padding:16px}.new-deal-grid{gap:14px}.new-deal-actions{position:static}}
