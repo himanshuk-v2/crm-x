@@ -48,6 +48,10 @@ async function readFile(path: string, fallback: any) {
 }
 const safeId = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 90) || "record";
 
+// Serialize writes handled by this server instance. GitHub ref checks below
+// remain the final guard when requests reach different server instances.
+let githubWriteQueue: Promise<void> = Promise.resolve();
+
 /**
  * Commit the complete CRM snapshot as one Git commit. This avoids the Contents
  * API's per-file SHA race and prevents partially-written CRM snapshots.
@@ -86,8 +90,13 @@ async function commitSnapshot(files: Map<string, string>, deletions: Set<string>
       // GitHub may reject the ref update when another save advances the branch
       // after we read its head. Rebuild from the new head after a short backoff.
       const message = error instanceof Error ? error.message : String(error);
+      const responseBody = message.match(/GitHub API \\d+: (\\{[\\s\\S]*\\})/)?.[1];
+      let githubMessage = message;
+      if (responseBody) {
+        try { githubMessage = JSON.parse(responseBody).message || message; } catch { /* keep raw API error */ }
+      }
       const isRefRace = message.includes("GitHub API 409") ||
-        (message.includes("GitHub API 422") && message.includes("Reference cannot be updated"));
+        (message.includes("GitHub API 422") && /Reference cannot be updated|Update is not a fast forward|fast-forward/i.test(githubMessage));
       if (!isRefRace || attempt === 6) break;
       await new Promise(resolve => setTimeout(resolve, 200 * Math.pow(2, attempt)));
     }
@@ -181,7 +190,9 @@ export async function PUT(request: NextRequest) {
       if (!desiredLogPaths.has(path)) deletions.add(path);
     }
 
-    const commitSha = await commitSnapshot(files, deletions);
+    const commitTask = githubWriteQueue.then(() => commitSnapshot(files, deletions));
+    githubWriteQueue = commitTask.then(() => undefined, () => undefined);
+    const commitSha = await commitTask;
     return NextResponse.json({ success: true, commitSha, savedAt: new Date().toISOString() });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || "Unable to save CRM data to GitHub." }, { status: 500 });
