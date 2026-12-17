@@ -109,7 +109,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Order confirmed."
     },
     {
-      "stage": "Qualified",
+      "stage": "Contacted",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
       "companyId": "c1",
