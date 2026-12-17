@@ -97,10 +97,11 @@ async function commitSnapshot(files: Map<string, string>, deletions: Set<string>
 
 export async function GET() {
   try {
-    const [pipelineFiles, companies, companyNotes, contacts, products, activities, logFiles, settings] = await Promise.all([
+    const [pipelineFiles, companies, companyNotes, dealNotes, contacts, products, activities, logFiles, settings] = await Promise.all([
       listFiles("data/pipelines"),
       readFile("data/companies/companies.md", []),
       readFile("data/company-notes/company-notes.md", []),
+      readFile("data/deal-notes/deal-notes.md", []),
       readFile("data/contacts/contacts.md", []),
       readFile("data/products/products.md", []),
       readFile("data/activities/activities.md", []),
@@ -112,7 +113,7 @@ export async function GET() {
     const validPipelines = pipelines.filter(Boolean);
     const deals = validPipelines.flatMap((item: any) => item.deals || []);
     return NextResponse.json({
-      db: { pipelines: validPipelines.map((item: any) => item.pipeline), deals, companies, companyNotes, contacts, products, tasks: activities, auditLog: auditGroups.flat(), ...settings },
+      db: { pipelines: validPipelines.map((item: any) => item.pipeline), deals, companies, companyNotes, dealNotes, contacts, products, tasks: activities, auditLog: auditGroups.flat(), ...settings },
       source: "github"
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error: any) {
@@ -137,6 +138,7 @@ export async function PUT(request: NextRequest) {
     }
     files.set("data/companies/companies.md", markdown(db.companies, "Companies"));
     files.set("data/company-notes/company-notes.md", markdown(Array.isArray(db.companyNotes) ? db.companyNotes : [], "Company activity notes"));
+    files.set("data/deal-notes/deal-notes.md", markdown(Array.isArray(db.dealNotes) ? db.dealNotes : [], "Deal discussion notes"));
     files.set("data/contacts/contacts.md", markdown(db.contacts, "Contacts"));
     files.set("data/products/products.md", markdown(db.products, "Products"));
     files.set("data/activities/activities.md", markdown(db.tasks, "Activities and tasks"));
@@ -154,7 +156,7 @@ export async function PUT(request: NextRequest) {
     }
     // Preserve additional top-level workspace fields so future modules and
     // preferences survive GitHub saves and are included in full backups.
-    const coreKeys = new Set(["pipelines", "deals", "companies", "companyNotes", "contacts", "products", "tasks", "auditLog", "brand", "theme", "accent"]);
+    const coreKeys = new Set(["pipelines", "deals", "companies", "companyNotes", "dealNotes", "contacts", "products", "tasks", "auditLog", "brand", "theme", "accent"]);
     const extensionData = Object.fromEntries(Object.entries(db).filter(([key]) => !coreKeys.has(key)));
     files.set("data/settings/workspace.md", markdown({
       ...extensionData,
