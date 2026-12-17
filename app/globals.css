@@ -754,3 +754,7 @@
   width:var(--radix-select-trigger-width)!important;
   min-width:var(--radix-select-trigger-width)!important;
 }
+.deal-pipeline-select-content{
+  width:var(--radix-select-trigger-width)!important;
+  min-width:var(--radix-select-trigger-width)!important;
+}
