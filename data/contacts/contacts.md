@@ -5,6 +5,15 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
+    "firstName": "Mr. Gopinathan",
+    "email": "fg.mg@atlas.com",
+    "phone": "09943099916",
+    "lastName": ".",
+    "title": "Factory Manager",
+    "companyId": "2pl5t19y",
+    "id": "7yte284d"
+  },
+  {
     "firstName": "Shriman",
     "email": "shriman@atlasexports.com",
     "phone": "09943099916",
