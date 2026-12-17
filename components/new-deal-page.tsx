@@ -1,6 +1,6 @@
 "use client";
 import {useMemo,useState} from "react";
-import {useRouter,useSearchParams} from "next/navigation";
+import {useRouter} from "next/navigation";
 import {ArrowLeft,Save} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -12,11 +12,11 @@ import {toast} from "sonner";
 type AnyDB={pipelines:any[];companies:any[];contacts:any[];products:any[];users:any[];deals:any[]};
 type Deal={id:string;name:string;companyId:string;contactIds:string[];productIds:string[];pipelineId:string;stage:string;value:number;closingDate:string;owner:string;source:string;notes:string};
 const makeId=()=>Math.random().toString(36).slice(2,10);
-export default function NewDealPage({db,onCreateDeal}:{db?:AnyDB;onCreateDeal?:(deal:Deal)=>Promise<string>}){
- const router=useRouter(),params=useSearchParams();
- const pipeline=useMemo(()=>db?.pipelines?.find(p=>p.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")===params.get("pipeline"))||db?.pipelines?.[0],[db,params]);
+export default function NewDealPage({db,onCreateDeal,initialPipelineSlug,initialStage}:{db?:AnyDB;onCreateDeal?:(deal:Deal)=>Promise<string>;initialPipelineSlug?:string;initialStage?:string}){
+ const router=useRouter();
+ const pipeline=useMemo(()=>db?.pipelines?.find(p=>p.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")===initialPipelineSlug)||db?.pipelines?.[0],[db,initialPipelineSlug]);
  const [pipelineId,setPipelineId]=useState("");const selectedPipeline=db?.pipelines?.find(p=>p.id===(pipelineId||pipeline?.id))||pipeline;
- const [form,setForm]=useState<any>({name:"",companyId:"",contactIds:[],productIds:[],stage:params.get("stage")||"",value:"",closingDate:"",owner:"",source:"",notes:""});
+ const [form,setForm]=useState<any>({name:"",companyId:"",contactIds:[],productIds:[],stage:initialStage||"",value:"",closingDate:"",owner:"",source:"",notes:""});
  const [busy,setBusy]=useState(false);const update=(key:string,value:any)=>setForm((old:any)=>({...old,[key]:value}));
  const stages=selectedPipeline?.stages||["New","Contacted","Qualified","Proposal","Negotiation","Won","Lost"];const stage=stages.includes(form.stage)?form.stage:stages[0]||"New";
  const pipelineSlug=(name:string)=>(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
