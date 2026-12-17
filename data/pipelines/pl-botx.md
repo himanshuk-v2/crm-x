@@ -24,8 +24,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "companyId": "y8yj2i6d",
       "contactIds": [],
       "productIds": [
-        "r2",
-        "r1"
+        "r2"
       ],
       "pipelineId": "pl-botx",
       "stage": "New",
