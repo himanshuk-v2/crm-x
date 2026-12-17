@@ -213,6 +213,7 @@ function App({initialPage="Pipelines",children}:{initialPage?:string;children?:R
       companyName={id=>company(id)?.name||""}
       contactInitials={id=>{const c=contact(id);return c?{label:c.firstName+" "+c.lastName,initials:initials(c.firstName+" "+c.lastName)}:null}}
       money={money}
+      isExternalOwner={owner=>(db.users||[]).findIndex(user=>user.id===owner)>0}
       onOpenDeal={openDeal}
       onEditDeal={deal=>setModal({type:"Deal",item:deal})}
       onAddDeal={stage=>setModal({type:"Deal",item:{stage}})}
