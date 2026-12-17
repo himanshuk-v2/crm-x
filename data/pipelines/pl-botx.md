@@ -19,22 +19,40 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
+      "id": "d2",
+      "name": "Garment line automation",
+      "companyId": "c3",
       "contactIds": [
-        "bywtem87"
+        "p2"
       ],
       "productIds": [
-        "r2"
+        "r1",
+        "r3"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Proposal",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review."
+      "stage": "New",
+      "value": 22000000,
+      "closingDate": "2027-03-20",
+      "owner": "Himanshu",
+      "source": "ITME 2026",
+      "notes": "16 lines, 416 workstations."
+    },
+    {
+      "stage": "Contacted",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
     },
     {
       "id": "d5",
@@ -53,25 +71,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "ct0dzf8l",
       "source": "Referral",
       "notes": "Order confirmed."
-    },
-    {
-      "id": "d2",
-      "name": "Garment line automation",
-      "companyId": "c3",
-      "contactIds": [
-        "p2"
-      ],
-      "productIds": [
-        "r1",
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "value": 22000000,
-      "closingDate": "2027-03-20",
-      "owner": "Himanshu",
-      "source": "ITME 2026",
-      "notes": "16 lines, 416 workstations."
     },
     {
       "id": "d1",
@@ -106,21 +105,22 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "id": "j38fkq8o"
     },
     {
-      "stage": "Qualified",
-      "value": 0,
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "2pl5t19y",
       "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
+        "bywtem87"
       ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Proposal",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review."
     }
   ]
 }
