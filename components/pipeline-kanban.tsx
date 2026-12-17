@@ -128,6 +128,6 @@ export function PipelineKanban({stages,deals,companyName,contactInitials,money,i
       setFrozenTotals(null);
     }}
   >
-    <div className="board">{stages.map(stage=><StageColumn key={stage} stage={stage} items={items[stage]||[]} deals={dealMap} companyName={companyName} contactInitials={contactInitials} money={money} onOpenDeal={onOpenDeal} onEditDeal={onEditDeal} onAddDeal={onAddDeal} frozenTotal={frozenTotals?.[stage]??null}/>)}</div>
+    <div className="board">{stages.map(stage=><StageColumn key={stage} stage={stage} items={items[stage]||[]} deals={dealMap} companyName={companyName} contactInitials={contactInitials} money={money} isExternalOwner={isExternalOwner} onOpenDeal={onOpenDeal} onEditDeal={onEditDeal} onAddDeal={onAddDeal} frozenTotal={frozenTotals?.[stage]??null}/>)}</div>
   </DragDropProvider>;
 }
