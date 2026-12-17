@@ -1,4 +1,4 @@
-# CRM-X Pipeline: PERSONAL
+# CRM-X Pipeline: Personal
 
 Records are stored as JSON inside this Markdown document. Edit through CRM-X to preserve the data format.
 
@@ -6,7 +6,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 {
   "pipeline": {
     "id": "swh2t87z",
-    "name": "PERSONAL",
+    "name": "Personal",
     "stages": [
       "New",
       "Contacted",
