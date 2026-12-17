@@ -17,6 +17,7 @@ import {Tabs,TabsList,TabsTrigger} from "@/components/ui/tabs";
 import {toast as sonnerToast} from "sonner";
 import {ConfirmAction} from "@/components/confirm-action";
 import {PipelineKanban} from "@/components/pipeline-kanban";
+import PageSkeleton from "@/components/page-skeleton";
 
 type Stage = "New" | "Contacted" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "Lost";
 type ProductionRecord = {id:string;product:string;quantity:number|string;period:"day"|"week"|"month"|"year"};
@@ -79,20 +80,6 @@ const emptyDB=():DB=>JSON.parse(JSON.stringify(seed));
 let cachedWorkspace:DB|null=null;
 // Keep writes ordered even when Next.js remounts CRMApp during route changes.
 let workspaceSaveQueue:Promise<any>=Promise.resolve();
-function SkeletonBlock({className=""}:{className?:string}){return <span aria-hidden="true" className={"crm-skeleton "+className}/>;}
-function SkeletonRows({count=6}:{count?:number}){return <div className="crm-skeleton-rows">{Array.from({length:count},(_,i)=><div className="crm-skeleton-row" key={i}><SkeletonBlock className="skeleton-avatar"/><div className="crm-skeleton-row-copy"><SkeletonBlock className="skeleton-line skeleton-line-long"/><SkeletonBlock className="skeleton-line skeleton-line-short"/></div><SkeletonBlock className="skeleton-line skeleton-line-end"/></div>)}</div>;}
-function PageSkeleton({page}:{page:string}){
- const title=page==="All logs"?"All logs":page==="Deal"?"Deal details":page;
- return <section className="crm-page-skeleton" role="status" aria-label={"Loading "+title}>
-  {page==="Deal"?<><div className="crm-skeleton-breadcrumb"><SkeletonBlock className="skeleton-line skeleton-line-short"/><SkeletonBlock className="skeleton-line skeleton-line-short"/><SkeletonBlock className="skeleton-line skeleton-line-medium"/></div><SkeletonBlock className="skeleton-title"/><SkeletonBlock className="skeleton-line skeleton-line-medium"/><div className="crm-skeleton-tabs"><SkeletonBlock/><SkeletonBlock/></div><div className="crm-skeleton-panel"><SkeletonBlock className="skeleton-line skeleton-line-medium"/><SkeletonBlock className="skeleton-input"/><SkeletonBlock className="skeleton-input skeleton-input-tall"/><SkeletonBlock className="skeleton-button"/></div><SkeletonRows count={3}/></>:
-  <><div className="crm-skeleton-page-head"><div><SkeletonBlock className="skeleton-eyebrow"/><SkeletonBlock className="skeleton-title"/><SkeletonBlock className="skeleton-line skeleton-line-medium"/></div><SkeletonBlock className="skeleton-button"/></div>
-   {page==="Pipelines"?<><div className="crm-skeleton-stats">{Array.from({length:4},(_,i)=><div className="crm-skeleton-stat" key={i}><SkeletonBlock className="skeleton-line skeleton-line-short"/><SkeletonBlock className="skeleton-stat-value"/><SkeletonBlock className="skeleton-line skeleton-line-medium"/></div>)}</div><div className="crm-skeleton-toolbar"><SkeletonBlock className="skeleton-tabs"/><SkeletonBlock className="skeleton-button"/></div><div className="crm-skeleton-board">{Array.from({length:5},(_,i)=><div className="crm-skeleton-column" key={i}><SkeletonBlock className="skeleton-line skeleton-line-medium"/><SkeletonBlock className="skeleton-line skeleton-line-short"/>{Array.from({length:i%2?2:3},(_,j)=><div className="crm-skeleton-deal" key={j}><SkeletonBlock className="skeleton-line skeleton-line-medium"/><SkeletonBlock className="skeleton-line skeleton-line-short"/><SkeletonBlock className="skeleton-line skeleton-line-medium"/></div>)}</div>)}</div></>:
-   page==="Companies"||page==="Products"?<div className="crm-skeleton-cards">{Array.from({length:6},(_,i)=><div className="crm-skeleton-card" key={i}><SkeletonBlock className="skeleton-avatar"/><SkeletonBlock className="skeleton-line skeleton-line-medium"/><SkeletonBlock className="skeleton-line skeleton-line-short"/><SkeletonBlock className="skeleton-line skeleton-line-long"/></div>)}</div>:
-   page==="Settings"?<div className="crm-skeleton-settings">{Array.from({length:3},(_,i)=><div className="crm-skeleton-panel" key={i}><SkeletonBlock className="skeleton-line skeleton-line-medium"/><SkeletonBlock className="skeleton-line skeleton-line-long"/><SkeletonBlock className="skeleton-input"/><SkeletonBlock className="skeleton-input"/></div>)}</div>:
-   <><div className="crm-skeleton-toolbar"><SkeletonBlock className="skeleton-line skeleton-line-medium"/><SkeletonBlock className="skeleton-input skeleton-input-search"/></div><div className="crm-skeleton-table"><div className="crm-skeleton-table-head">{Array.from({length:page==="All logs"?5:5},(_,i)=><SkeletonBlock key={i} className="skeleton-line skeleton-line-short"/>)}</div><SkeletonRows count={7}/></div></>}
-  </>}
- </section>;
-}
 function App({initialPage="Pipelines",children}:{initialPage?:string;children?:React.ReactNode}){
  const router=useRouter();
  const navigate=(next:string)=>{setPage(next);router.push(({Pipelines:"/pipelines",Contacts:"/contacts",Companies:"/companies",Products:"/products",Activities:"/activities","All logs":"/all-logs",Settings:"/settings"} as Record<string,string>)[next]||"/pipelines")};
