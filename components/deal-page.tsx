@@ -62,7 +62,9 @@ type Deal = {
   source: string;
   notes: string;
 };
+type WorkspaceUser = { id: string; fullName: string; designation: string; company: string; phone: string; email: string };
 type DB = {
+  users: WorkspaceUser[];
   pipelines: any[];
   deals: Deal[];
   companies: any[];
