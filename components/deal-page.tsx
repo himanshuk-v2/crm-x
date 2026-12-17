@@ -674,7 +674,7 @@ export default function DealPage({
                 </div>
                 <div>
                   <small>Pipeline</small>
-                  {editing?<Select value={String(form.pipelineId||deal.pipelineId)} onValueChange={value=>{const p=db.pipelines.find(item=>item.id===value);updateField("pipelineId",value);if(p?.stages?.length&&!p.stages.includes(String(form.stage||deal.stage)))updateField("stage",p.stages[0]);}}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{db.pipelines.map(item=><SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select>:<b>{pipeline.name}</b>}
+                  {editing?<Select value={String(form.pipelineId||deal.pipelineId)} onValueChange={value=>{const p=db.pipelines.find(item=>item.id===value);updateField("pipelineId",value);if(p?.stages?.length&&!p.stages.includes(String(form.stage||deal.stage)))updateField("stage",p.stages[0]);}}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent className="deal-pipeline-select-content">{db.pipelines.map(item=><SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select>:<b>{pipeline.name}</b>}
                 </div>
                 <div>
                   <small>Company</small>
