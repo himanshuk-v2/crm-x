@@ -762,7 +762,6 @@ export default function DealPage({
                         <b>{item.name}</b>
                         <small>{item.code || "—"}</small>
                       </div>
-                      <strong>{money(item.price)}</strong>
                     </div>
                   ))
                 ) : (
