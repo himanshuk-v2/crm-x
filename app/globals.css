@@ -913,3 +913,13 @@
 }
 .board>.stage-col[data-stage="won"]{border-top-color:#16a36a}
 .board>.stage-col[data-stage="lost"]{border-top-color:#d84b45}
+
+/* Global flat UI: remove elevation and shadow effects across the app. */
+.app, .app *, .app *::before, .app *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.app [class*="drop-shadow"] {
+  filter: none !important;
+}
