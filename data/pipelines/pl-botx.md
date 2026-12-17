@@ -24,14 +24,15 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "companyId": "y8yj2i6d",
       "contactIds": [],
       "productIds": [
-        "r2"
+        "r2",
+        "r1"
       ],
       "pipelineId": "pl-botx",
       "stage": "New",
       "value": 2450000,
       "closingDate": "2027-01-30",
       "owner": "Himanshu",
-      "source": "Factory Visit",
+      "source": "Existing customer",
       "notes": "Commercial terms under review."
     },
     {
