@@ -779,3 +779,22 @@
 /* Contact phone: tap-to-call on mobile, copy on desktop. */
 .deal-contact-phone-mobile{display:none;color:inherit;text-decoration:none;font:inherit;overflow-wrap:anywhere}
 @media(max-width:760px){.deal-contact-phone-desktop{display:none}.deal-contact-phone-mobile{display:inline}}
+
+/* Dedicated new-deal page */
+.new-deal-page{width:100%;max-width:1180px;margin:0 auto;padding:4px 0 28px}
+.new-deal-breadcrumb{display:flex;align-items:center;gap:10px;color:var(--muted-foreground);font-size:11px;margin:0 0 22px}
+.new-deal-breadcrumb b{color:var(--foreground);font-weight:600}
+.new-deal-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.new-deal-heading h1{font-size:25px;line-height:1.2;font-weight:650;margin:5px 0}
+.new-deal-heading p{font-size:12px;color:var(--muted-foreground);margin:0}
+.new-deal-card{border:1px solid var(--border);background:var(--card);padding:22px}
+.new-deal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin-top:20px}
+.new-deal-grid>label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:600;color:var(--foreground);min-width:0}
+.new-deal-grid .new-deal-wide{grid-column:1/-1}
+.new-deal-grid input,.new-deal-grid textarea,.new-deal-grid [role=combobox]{min-height:38px;font-size:12px}
+.new-deal-actions{display:flex;justify-content:flex-end;gap:9px;border-top:1px solid var(--border);padding-top:17px;margin-top:22px}
+.new-deal-highlight{animation:new-deal-highlight-fade 20s ease forwards!important;color:#fff!important}
+.new-deal-highlight *{color:inherit!important}
+.new-deal-highlight svg{stroke:currentColor!important}
+@keyframes new-deal-highlight-fade{0%,1%{background-color:var(--accent);color:#fff}94%{background-color:var(--accent);color:#fff}100%{background-color:var(--card);color:var(--foreground)}}
+@media(max-width:700px){.new-deal-page{padding:0 0 22px}.new-deal-heading{align-items:flex-start;flex-direction:column}.new-deal-card{padding:15px}.new-deal-grid{grid-template-columns:1fr;gap:14px}.new-deal-grid .new-deal-wide{grid-column:auto}}
