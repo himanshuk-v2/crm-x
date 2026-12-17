@@ -678,7 +678,7 @@ export default function DealPage({
                 <h3>
                   Contacts <span>{contacts.length}</span>
                 </h3>
-                {editing&&<div className="deal-related-editor"><MultiSelect value={form.contactIds||[]} onChange={value=>updateField("contactIds",value)} options={db.contacts.filter(item=>!form.companyId||item.companyId===form.companyId).map(item=>({id:item.id,label:item.firstName+" "+item.lastName}))} placeholder="Search and select contacts"/></div>}
+                {editing&&<div className="deal-related-editor"><MultiSelect value={form.contactIds||[]} onChange={value=>updateField("contactIds",value)} options={db.contacts.filter(item=>!form.companyId||item.companyId===form.companyId).map(item=>({id:item.id,label:item.firstName+" "+item.lastName}))} placeholder="Search and select contacts" searchable searchPlaceholder="Search contacts..."/></div>}
                 {contacts.length ? (
                   contacts.map((item) => (
                     <div className="deal-related-row" key={item.id}>
@@ -703,7 +703,7 @@ export default function DealPage({
                 <h3>
                   Products <span>{products.length}</span>
                 </h3>
-                {editing&&<div className="deal-related-editor"><MultiSelect value={form.productIds||[]} onChange={value=>updateField("productIds",value)} options={db.products.map(item=>({id:item.id,label:item.name}))} placeholder="Add or remove products"/></div>}
+                {editing&&<div className="deal-related-editor"><MultiSelect value={form.productIds||[]} onChange={value=>updateField("productIds",value)} options={db.products.map(item=>({id:item.id,label:item.name}))} placeholder="Add or remove products" searchable searchPlaceholder="Search products..."/></div>}
                 {(editing?db.products.filter(item=>(form.productIds||[]).includes(item.id)):products).length ? (
                   (editing?db.products.filter(item=>(form.productIds||[]).includes(item.id)):products).map((item) => (
                     <div className="deal-related-row" key={item.id}>
