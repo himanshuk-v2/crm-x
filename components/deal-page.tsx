@@ -669,7 +669,7 @@ export default function DealPage({
                 </div>
                 <div>
                   <small>Lead source</small>
-                  {editing?<Textarea rows={2} value={fieldValue("source")} onChange={event=>updateField("source",event.target.value)}/>:<b>{deal.source||"—"}</b>}
+                  {editing?<Input value={fieldValue("source")} onChange={event=>updateField("source",event.target.value)}/>:<b>{deal.source||"—"}</b>}
                 </div>
                 <div className="deal-details-wide">
                   <small>Notes</small>
