@@ -1,4 +1,4 @@
-# CRM-X Pipeline: TUREL TEXTECH LLP
+# CRM-X Pipeline: Turel Textech LLP
 
 Records are stored as JSON inside this Markdown document. Edit through CRM-X to preserve the data format.
 
@@ -6,7 +6,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 {
   "pipeline": {
     "id": "pl-botx",
-    "name": "TUREL TEXTECH LLP",
+    "name": "Turel Textech LLP",
     "stages": [
       "New",
       "Contacted",
