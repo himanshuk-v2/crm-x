@@ -773,7 +773,7 @@
 
 
 /* Workspace footer shared by every page, including embedded deal pages. */
-.workspace-footer{width:100%;margin-top:auto;padding:22px 16px 18px;text-align:center;color:var(--muted-foreground);font-size:11px;line-height:1.5;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)}
+.workspace-footer{width:100%;margin-top:auto;padding:22px 16px 18px;text-align:center;color:var(--muted-foreground);font-size:11px;line-height:1.5;border-top:0}
 
 
 /* Contact phone: tap-to-call on mobile, copy on desktop. */
