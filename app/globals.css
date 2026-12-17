@@ -679,3 +679,10 @@
  .workspace-user-email{grid-column:auto}
  .external-deal-marker{font-size:7px;padding:1px 4px}
 }
+
+.workspace-user-record{display:block}
+.workspace-user-record>summary{list-style:none;cursor:pointer}
+.workspace-user-record>summary::-webkit-details-marker{display:none}
+.workspace-user-record>summary:after{content:"＋";font-size:13px;color:var(--muted-foreground)}
+.workspace-user-record[open]>summary:after{content:"−"}
+.workspace-user-record[open]>summary{margin-bottom:12px}
