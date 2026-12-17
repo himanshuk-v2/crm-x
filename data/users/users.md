@@ -11,6 +11,14 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "company": "TTL",
     "phone": "+91 8699 81 2196",
     "email": "himanshu@tureltextech.com"
+  },
+  {
+    "id": "ct0dzf8l",
+    "fullName": "",
+    "designation": "",
+    "company": "",
+    "phone": "",
+    "email": ""
   }
 ]
 ```
