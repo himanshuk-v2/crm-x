@@ -14,7 +14,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   {
     "id": "ct0dzf8l",
-    "fullName": "Ka",
+    "fullName": "Kal",
     "designation": "",
     "company": "",
     "phone": "",
