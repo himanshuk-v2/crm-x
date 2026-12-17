@@ -60,6 +60,16 @@ export default function DealPage({ pipelineSlug, dealSlug }: { pipelineSlug: str
     return () => { cancelled = true; };
   }, [pipelineSlug, dealSlug]);
 
+  useEffect(() => {
+    if (!db) return;
+    const root = document.documentElement;
+    root.classList.toggle("dark", db.theme === "dark");
+    root.style.setProperty("--primary", db.accent || "#16a36a");
+    root.style.setProperty("--ring", db.accent || "#16a36a");
+    root.style.setProperty("--accent", db.accent || "#16a36a");
+    root.style.setProperty("--accent-ui", db.theme === "dark" ? "#26312b" : "#edf3ef");
+  }, [db?.theme, db?.accent]);
+
   const company = useMemo(() => db?.companies.find(item => item.id === deal?.companyId), [db, deal]);
   const notes = useMemo(() => (db?.dealNotes || []).filter(note => note.dealId === deal?.id).sort((a, b) => b.at.localeCompare(a.at)), [db, deal]);
   const updateField = (key: keyof Deal, value: any) => setForm(current => ({ ...current, [key]: value }));
