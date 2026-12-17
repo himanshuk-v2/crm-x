@@ -10,7 +10,7 @@ import {Card} from "@/components/ui/card";
 type Stage = string;
 type Deal = {
   id:string;name:string;companyId:string;contactIds:string[];pipelineId:string;stage:Stage;
-  value:number;closingDate:string;owner?:string;
+  value:number;currency?:string;closingDate:string;owner?:string;
 };
 type Items = Record<string,string[]>;
 type StageTotals = Record<string,number>;
@@ -20,7 +20,7 @@ type Props = {
   deals:Deal[];
   companyName:(id:string)=>string;
   contactInitials:(id:string)=>{label:string;initials:string}|null;
-  money:(value:number)=>string;
+  money:(value:number,currency?:string)=>string;
   isExternalOwner:(owner:string)=>boolean;
   onOpenDeal:(id:string)=>void;
   onEditDeal:(deal:Deal)=>void;
@@ -28,7 +28,7 @@ type Props = {
   onCommit:(items:Items)=>void;
 };
 
-function SortableDealCard({deal,stage,index,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal,highlighted}:{deal:Deal;stage:Stage;index:number;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;isExternalOwner:(owner:string)=>boolean;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void;highlighted?:boolean}) {
+function SortableDealCard({deal,stage,index,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal,highlighted}:{deal:Deal;stage:Stage;index:number;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number,currency?:string)=>string;isExternalOwner:(owner:string)=>boolean;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void;highlighted?:boolean}) {
   const {ref,isDragging,isDropTarget}=useSortable({
     id:deal.id,index,type:"deal",accept:"deal",group:stage,
     data:{stage},
@@ -38,7 +38,7 @@ function SortableDealCard({deal,stage,index,companyName,contactInitials,money,is
     <Card className={"deal-card"+(highlighted?" new-deal-highlight":"")} onClick={()=>onOpenDeal(deal.id)}>
       <div className="deal-card-title-row"><b>{deal.name}</b>{deal.owner&&isExternalOwner(deal.owner)&&<span className="external-deal-marker">External</span>}</div>
       <span className="company-name">{companyName(deal.companyId)||"No company"}</span>
-      <div className="deal-card-foot"><b>{money(deal.value)}</b><span>{deal.closingDate||"No close date"}</span></div>
+      <div className="deal-card-foot"><b>{money(deal.value,deal.currency||"INR")}</b><span>{deal.closingDate||"No close date"}</span></div>
       <div className="deal-contacts">{deal.contactIds.map(id=>contactInitials(id)).filter((item):item is {label:string;initials:string}=>!!item).map((item,i)=><span title={item.label} key={deal.id+"-"+i}>{item.initials}</span>)}</div>
     </Card>
   </div>;
