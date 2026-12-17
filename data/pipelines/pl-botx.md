@@ -57,6 +57,20 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Share reference report and confirm plant layout."
     },
     {
+      "stage": "New",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 120000,
+      "id": "j38fkq8o"
+    },
+    {
       "id": "d2",
       "name": "Garment line automation",
       "companyId": "c3",
@@ -91,20 +105,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "name": "smartmrt",
       "id": "2pcchhdp",
       "pipelineId": "pl-botx"
-    },
-    {
-      "stage": "Contacted",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 120000,
-      "id": "j38fkq8o"
     },
     {
       "id": "d5",
