@@ -90,7 +90,7 @@ async function commitSnapshot(files: Map<string, string>, deletions: Set<string>
       // GitHub may reject the ref update when another save advances the branch
       // after we read its head. Rebuild from the new head after a short backoff.
       const message = error instanceof Error ? error.message : String(error);
-      const responseBody = message.match(/GitHub API \\d+: (\\{[\\s\\S]*\\})/)?.[1];
+      const responseBody = message.match(/GitHub API \d+: (\{[\s\S]*\})/)?.[1];
       let githubMessage = message;
       if (responseBody) {
         try { githubMessage = JSON.parse(responseBody).message || message; } catch { /* keep raw API error */ }
