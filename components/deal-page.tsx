@@ -487,6 +487,7 @@ export default function DealPage({
             <Button
               className="primary"
               onClick={() => {
+                setTab("details");
                 setForm({ ...deal });
                 setEditing(true);
               }}
