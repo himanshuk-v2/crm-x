@@ -19,24 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d5",
-      "name": "Storage system",
-      "companyId": "c2",
-      "contactIds": [
-        "p3"
-      ],
-      "productIds": [
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "value": 6800000,
-      "closingDate": "2026-11-28",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Order confirmed."
-    },
-    {
       "id": "d1",
       "name": "Bath rug material handling",
       "companyId": "c1",
@@ -88,6 +70,24 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "Existing customer",
       "notes": "Commercial terms under review."
+    },
+    {
+      "id": "d5",
+      "name": "Storage system",
+      "companyId": "c2",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "value": 6800000,
+      "closingDate": "2026-11-28",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Order confirmed."
     },
     {
       "id": "d2",
