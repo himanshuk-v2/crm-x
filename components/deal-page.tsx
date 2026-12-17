@@ -690,7 +690,7 @@ export default function DealPage({
                     <SelectTrigger className="deal-stage-select-trigger">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="deal-stage-select-content">
                       {(db.pipelines.find(item=>item.id===String(editing ? form.pipelineId || deal.pipelineId : deal.pipelineId))?.stages||stages).map((stage:string)=><SelectItem key={stage} value={stage}>{stage}</SelectItem>)}
                     </SelectContent>
                   </Select>
