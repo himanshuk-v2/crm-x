@@ -4,8 +4,8 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 
 ```json
 {
-  "brand": "Turel Texte",
+  "brand": "Turel Textech LLP",
   "theme": "light",
-  "accent": "#3b82f6"
+  "accent": "#d97706"
 }
 ```
