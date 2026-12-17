@@ -113,7 +113,7 @@ export async function GET() {
     const validPipelines = pipelines.filter(Boolean);
     const deals = validPipelines.flatMap((item: any) => item.deals || []);
     return NextResponse.json({
-      db: { pipelines: validPipelines.map((item: any) => item.pipeline), deals, companies, companyNotes, dealNotes, contacts, products, tasks: activities, auditLog: auditGroups.flat(), ...settings },
+      db: { ...settings, pipelines: validPipelines.map((item: any) => item.pipeline), deals, companies, companyNotes, dealNotes, contacts, products, tasks: activities, auditLog: auditGroups.flat() },
       source: "github"
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error: any) {
