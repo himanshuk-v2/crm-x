@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Download, FileText, Paperclip, Pencil, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "curren
 const initials = (value: string) => value.split(" ").map(part => part[0]).slice(0, 2).join("").toUpperCase();
 
 export default function DealPage({ pipelineSlug, dealSlug, embedded = false }: { pipelineSlug: string; dealSlug: string; embedded?: boolean }) {
+  const router = useRouter();
   const [db, setDb] = useState<DB | null>(null);
   const [loadError, setLoadError] = useState("");
   const [deal, setDeal] = useState<Deal | null>(null);
@@ -148,7 +150,7 @@ export default function DealPage({ pipelineSlug, dealSlug, embedded = false }: {
   return <div className={embedded ? "deal-page-embedded" : "deal-page-shell"}>
     {!embedded && <header className="deal-page-topbar"><button className="deal-page-brand" onClick={() => { window.location.href = "/pipelines"; }}><span className="deal-page-brandmark">x</span><b>{db.brand || "CRM-X"}</b></button><span className="deal-page-topbar-label">SALES WORKSPACE</span></header>}
     <div className={embedded ? "deal-page-main deal-page-main-embedded" : "deal-page-main"}>
-      <nav className="deal-breadcrumb" aria-label="Breadcrumb"><span>Pipeline</span><span className="deal-breadcrumb-separator">›</span><a href={"/pipelines?pipeline=" + encodeURIComponent(slugify(pipeline.name))}>{pipeline.name}</a><span className="deal-breadcrumb-separator">›</span><b>{deal.name}</b></nav>
+      <nav className="deal-breadcrumb" aria-label="Breadcrumb"><span>Pipeline</span><span className="deal-breadcrumb-separator">›</span><a href={"/pipelines?pipeline=" + encodeURIComponent(slugify(pipeline.name))} onClick={event => { event.preventDefault(); router.push("/pipelines?pipeline=" + encodeURIComponent(slugify(pipeline.name))); }}>{pipeline.name}</a><span className="deal-breadcrumb-separator">›</span><b>{deal.name}</b></nav>
       <div className="deal-page-heading"><div><div className="deal-page-eyebrow">{pipeline.name} · #{deal.id.toUpperCase()}</div><h1>{pipeline.name}</h1><p>{deal.name}{company ? " · " + company.name : ""}</p></div><div className="deal-page-heading-actions"><Button className="outline" onClick={backToPipeline}><ArrowLeft size={15}/> Back to pipeline</Button><Button className="primary" onClick={() => { setForm({ ...deal }); setEditing(true); }}><Pencil size={15}/> Edit deal</Button></div></div>
       <Tabs value={tab} onValueChange={setTab}><TabsList className="deal-page-tabs"><TabsTrigger value="discussion">Discussion</TabsTrigger><TabsTrigger value="details">Details</TabsTrigger></TabsList></Tabs>
       {tab === "discussion" && <div className="deal-discussion-layout">
