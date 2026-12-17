@@ -1,0 +1,3 @@
+{
+  "/[pipelineSlug]/[dealSlug]/page": "app/[pipelineSlug]/[dealSlug]/page.js"
+}

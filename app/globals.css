@@ -121,9 +121,9 @@
 
 
 /* Zoho Bigin-inspired compact vertical navigation rail. */
-.sidebar{width:132px!important;min-width:132px!important;max-width:132px!important;padding:0 0 14px!important;gap:0!important;background:#fbfdff!important;border-right:1px solid #e4ebef!important}
+.sidebar{width:80px!important;min-width:80px!important;max-width:80px!important;padding:0 0 14px!important;gap:0!important;background:#fbfdff!important;border-right:1px solid #e4ebef!important}
 .sidebar .side-label{display:none!important}
-.sidebar>.navitem{height:96px!important;min-height:96px!important;width:100%!important;margin:0!important;padding:12px 4px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:7px!important;text-align:center!important;border:0!important;border-radius:0!important;background:transparent!important;color:#51596a!important;font-weight:400!important;position:relative}
+.sidebar>.navitem{height:80px!important;min-height:80px!important;width:100%!important;margin:0!important;padding:12px 4px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:7px!important;text-align:center!important;border:0!important;border-radius:0!important;background:transparent!important;color:#51596a!important;font-weight:400!important;position:relative; border-bottom: solid black 1px;}
 .sidebar>.navitem .nav-icon{width:auto!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important;color:inherit!important}
 .sidebar>.navitem .nav-label{display:block!important;width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;line-height:18px!important;color:inherit!important}
 .sidebar>.navitem.active{background:#d5eee8!important;color:#00a879!important;font-weight:500!important}
