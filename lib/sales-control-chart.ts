@@ -63,10 +63,10 @@ export async function exportSalesControlChart(db: SalesControlDB, selectedPipeli
     let symbol=code;
     try{symbol=new Intl.NumberFormat("en-IN",{style:"currency",currency:code,currencyDisplay:"symbol"}).formatToParts(1).find(p=>p.type==="currency")?.value||code;}catch{}
     const escaped=symbol.replace(/"/g,'""');
-    currencyStyleIds.set(code,10+index);
+    currencyStyleIds.set(code,5+index);
     return '<numFmt numFmtId="'+(164+index)+'" formatCode=\'"'+xml('"'+escaped+'" #,##0.00;[Red]-"'+escaped+'" #,##0.00')+'\'/>';
   });
-  const inrStyleId=10+currencyCodes.length;
+  const inrStyleId=5+currencyCodes.length;
   const inrNumFmtId=164+currencyCodes.length;
   currencyFormats.push('<numFmt numFmtId="'+inrNumFmtId+'" formatCode=\'"₹" #,##0.00;[Red]-"₹" #,##0.00\'/>');
   const rows:Cell[][]=[];
@@ -92,7 +92,7 @@ export async function exportSalesControlChart(db: SalesControlDB, selectedPipeli
     ]);
   });
   const totalRow=deals.length+6;
-  rows.push([...Array.from({length:7},()=>({} as Cell)),{value:"TOTAL INR",style:8},{formula:"SUM(I6:I"+(totalRow-1)+")",style:inrStyleId},{},{}]);
+  rows.push([...Array.from({length:7},()=>({} as Cell)),{value:"TOTAL INR",style:6+currencyCodes.length},{formula:"SUM(I6:I"+(totalRow-1)+")",style:7+currencyCodes.length},{},{}]);
   const sheetRows=rows.map((row,i)=>{
     const rowNum=i+1, cells=row.map((c,j)=>cellXml(colName(j+1)+rowNum,c)).join("");
     const height=i===3?25:i===4?25:i>=5?Math.min(72,Math.max(30,30)):undefined;
