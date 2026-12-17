@@ -408,10 +408,10 @@ export default function DealPage({
     );
 
   const contacts = db.contacts.filter((item) =>
-    (deal.contactIds || []).includes(item.id),
+    (editing ? form.contactIds || [] : deal.contactIds || []).includes(item.id),
   );
   const products = db.products.filter((item) =>
-    (deal.productIds || []).includes(item.id),
+    (editing ? form.productIds || [] : deal.productIds || []).includes(item.id),
   );
   const fieldValue = (key: keyof Deal) => String(form[key] ?? "");
   const labelDate = (value: string) =>
@@ -656,7 +656,7 @@ export default function DealPage({
                 </div>
                 <div>
                   <small>Owner</small>
-                  {editing?<SearchChoice value={String(form.owner||"")} options={(db.users||[]).map(user=>({value:user.id,label:user.fullName,description:user.designation||user.company||""}))} onChange={value=>updateField("owner",value)} placeholder="Search users"/>:<b>{(db.users||[]).find(user=>user.id===deal.owner)?.fullName||deal.owner||"—"}</b>}
+                  {editing?<SearchChoice value={String((db.users||[]).find(user=>user.id===form.owner||user.fullName===form.owner)?.id||"")} options={(db.users||[]).map(user=>({value:user.id,label:user.fullName,description:user.designation||user.company||""}))} onChange={value=>updateField("owner",value)} placeholder="Search users"/>:<b>{(db.users||[]).find(user=>user.id===deal.owner)?.fullName||deal.owner||"—"}</b>}
                 </div>
                 <div>
                   <small>Lead source</small>
