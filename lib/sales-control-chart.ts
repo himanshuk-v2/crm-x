@@ -36,7 +36,7 @@ const zipStore = (files:Array<{name:string;content:string}>) => {
     central.push(dir);offset+=local.length;
   }
   const cd=join(central), end=join([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cd.length),u32(offset),u16(0)]);
-  return new Blob([...chunks,cd,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const all=[...chunks,cd,end]; const size=all.reduce((n,p)=>n+p.length,0); const output=new Uint8Array(size); let cursor=0; for(const part of all){output.set(part,cursor);cursor+=part.length;}\n  return new Blob([output.buffer as ArrayBuffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 };
 
 export async function exportSalesControlChart(db: SalesControlDB, selectedPipelineIds: string[]) {
@@ -82,7 +82,7 @@ export async function exportSalesControlChart(db: SalesControlDB, selectedPipeli
     const productNames=linked.map(p=>safeText(p.name)).filter(Boolean);
     const descriptions=linked.map(p=>safeText(p.description)).filter(Boolean);
     const latest=notesByDeal.get(deal.id)?.find(n=>safeText(n.text))?.text;
-    const fx=currency==="INR"?"H"+rn:'IFERROR(H'+rn+'*GOOGLEFINANCE("CURRENCY:'+currency+'INR"),IFERROR(H'+rn+'*INDEX(STOCKHISTORY("'+currency+'INR=X",TODAY()-7,TODAY(),0,0,1),1,1),0))';
+    const fx=currency==="INR"?"H"+rn:'IFERROR(H'+rn+'*GOOGLEFINANCE("CURRENCY:'+currency+'INR"),IFERROR(H'+rn+'*INDEX(_xlfn.STOCKHISTORY("'+currency+'INR=X",TODAY()-7,TODAY(),0,0,1),1,1),0))';
     rows.push([
       {value:i+1,style:4},{value:[safeText(company?.name)||"—",safeText(company?.city)].filter(Boolean).join("\n"),style:4},
       {value:productNames.length?productNames.join("\n"):safeText(deal.name),style:4},{value:descriptions.join("\n"),style:4},
