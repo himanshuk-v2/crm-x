@@ -483,16 +483,20 @@ export default function DealPage({
             <Button className="outline" onClick={backToPipeline}>
               <ArrowLeft size={15} /> Back to pipeline
             </Button>
-            <Button
-              className="primary"
-              onClick={() => {
-                setTab("details");
-                setForm({ ...deal });
-                setEditing(true);
-              }}
-            >
-              <Pencil size={15} /> Edit deal
-            </Button>
+            {editing ? (
+              <>
+                <Button className="outline" disabled={busy} onClick={() => { setForm({ ...deal }); setEditing(false); }}>
+                  <X size={15} /> Discard changes
+                </Button>
+                <Button className="primary" disabled={busy} onClick={saveDetails}>
+                  <Save size={15} /> {busy ? "Saving..." : "Save changes"}
+                </Button>
+              </>
+            ) : (
+              <Button className="primary" onClick={() => { setTab("details"); setForm({ ...deal }); setEditing(true); }}>
+                <Pencil size={15} /> Edit deal
+              </Button>
+            )}
           </div>
         </div>
         <Tabs value={tab} onValueChange={setTab}>
@@ -624,7 +628,7 @@ export default function DealPage({
                   <h2>Deal information</h2>
                   <p>Core details and sales ownership.</p>
                 </div>
-                {editing ? <><Button className="outline" onClick={()=>{setForm({...deal});setEditing(false);}}>Cancel</Button><Button className="primary" disabled={busy} onClick={saveDetails}><Save size={14}/>{busy?"Saving...":"Save"}</Button></> : <Button className="outline" onClick={()=>{setForm({...deal});setEditing(true);}}><Pencil size={14}/> Edit</Button>}
+
               </div>
               <div className="deal-details-grid">
                 <div>
