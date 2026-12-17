@@ -10,7 +10,7 @@ import {Card} from "@/components/ui/card";
 type Stage = string;
 type Deal = {
   id:string;name:string;companyId:string;contactIds:string[];pipelineId:string;stage:Stage;
-  value:number;closingDate:string;
+  value:number;closingDate:string;owner?:string;
 };
 type Items = Record<string,string[]>;
 type StageTotals = Record<string,number>;
@@ -20,14 +20,14 @@ type Props = {
   deals:Deal[];
   companyName:(id:string)=>string;
   contactInitials:(id:string)=>{label:string;initials:string}|null;
-  money:(value:number)=>string;
+  money:(value:number)=>string;\n  isExternalOwner:(owner:string)=>boolean;
   onOpenDeal:(id:string)=>void;
   onEditDeal:(deal:Deal)=>void;
   onAddDeal:(stage:Stage)=>void;
   onCommit:(items:Items)=>void;
 };
 
-function SortableDealCard({deal,stage,index,companyName,contactInitials,money,onOpenDeal,onEditDeal}:{deal:Deal;stage:Stage;index:number;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void}) {
+function SortableDealCard({deal,stage,index,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal}:{deal:Deal;stage:Stage;index:number;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;isExternalOwner:(owner:string)=>boolean;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void}) {
   const {ref,isDragging,isDropTarget}=useSortable({
     id:deal.id,index,type:"deal",accept:"deal",group:stage,
     data:{stage},
@@ -43,7 +43,7 @@ function SortableDealCard({deal,stage,index,companyName,contactInitials,money,on
   </div>;
 }
 
-function StageColumn({stage,items,deals,companyName,contactInitials,money,onOpenDeal,onEditDeal,onAddDeal,frozenTotal}:{stage:Stage;items:string[];deals:Map<string,Deal>;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void;onAddDeal:(stage:Stage)=>void;frozenTotal:number|null}) {
+function StageColumn({stage,items,deals,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal,onAddDeal,frozenTotal}:{stage:Stage;items:string[];deals:Map<string,Deal>;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;isExternalOwner:(owner:string)=>boolean;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void;onAddDeal:(stage:Stage)=>void;frozenTotal:number|null}) {
   const {ref,isDropTarget}=useDroppable({id:stage,type:"column",accept:"deal",data:{stage},collisionPriority:0});
   const stageDeals=items.map(id=>deals.get(id)).filter((deal):deal is Deal=>!!deal);
   const total=frozenTotal??stageDeals.reduce((sum,deal)=>sum+deal.value,0);
@@ -51,13 +51,13 @@ function StageColumn({stage,items,deals,companyName,contactInitials,money,onOpen
     <div className="stage-head"><span className={"stage-dot "+stage.toLowerCase()}/><b>{stage}</b><span className="count">{stageDeals.length}</span><Button onClick={()=>onAddDeal(stage)}>＋</Button></div>
     <div className="stage-value">{money(total)}</div>
     <div className="stage-deals">
-      {stageDeals.map((deal,index)=><SortableDealCard key={deal.id} deal={deal} stage={stage} index={index} companyName={companyName} contactInitials={contactInitials} money={money} onOpenDeal={onOpenDeal} onEditDeal={onEditDeal}/>)}
+      {stageDeals.map((deal,index)=><SortableDealCard key={deal.id} deal={deal} stage={stage} index={index} companyName={companyName} contactInitials={contactInitials} money={money} isExternalOwner={isExternalOwner} onOpenDeal={onOpenDeal} onEditDeal={onEditDeal}/>)}
     </div>
     <Button className="add-stage-deal" onClick={()=>onAddDeal(stage)}>＋ Add deal</Button>
   </section>;
 }
 
-export function PipelineKanban({stages,deals,companyName,contactInitials,money,onOpenDeal,onEditDeal,onAddDeal,onCommit}:Props) {
+export function PipelineKanban({stages,deals,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal,onAddDeal,onCommit}:Props) {
   const initialItems=useMemo(()=>Object.fromEntries(stages.map(stage=>[stage,deals.filter(deal=>deal.stage===stage).map(deal=>deal.id)])) as Items,[stages,deals]);
   const [items,setItems]=useState<Items>(initialItems);
   const itemsRef=useRef<Items>(initialItems);
