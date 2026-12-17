@@ -109,10 +109,12 @@ export default function DealPage({
   pipelineSlug,
   dealSlug,
   embedded = false,
+  onWorkspaceUpdate,
 }: {
   pipelineSlug: string;
   dealSlug: string;
   embedded?: boolean;
+  onWorkspaceUpdate?: (next: DB, dealId: string) => void;
 }) {
   const router = useRouter();
   const [db, setDb] = useState<DB | null>(null);
@@ -203,6 +205,7 @@ export default function DealPage({
     if (!response.ok)
       throw new Error(result.error || "Could not save changes to GitHub.");
     setDb(next);
+    if (deal?.id) onWorkspaceUpdate?.(next, deal.id);
     const current = next.deals.find((item) => item.id === deal?.id);
     if (current) {
       setDeal(current);
@@ -255,6 +258,7 @@ export default function DealPage({
       const nextPipeline = next.pipelines.find(
         (item) => item.id === nextDeal.pipelineId,
       );
+      if (nextPipeline) setPipeline(nextPipeline);
       if (
         nextPipeline &&
         (nextDeal.pipelineId !== deal.pipelineId || nextDeal.name !== deal.name)
