@@ -20,7 +20,8 @@ type Props = {
   deals:Deal[];
   companyName:(id:string)=>string;
   contactInitials:(id:string)=>{label:string;initials:string}|null;
-  money:(value:number)=>string;\n  isExternalOwner:(owner:string)=>boolean;
+  money:(value:number)=>string;
+  isExternalOwner:(owner:string)=>boolean;
   onOpenDeal:(id:string)=>void;
   onEditDeal:(deal:Deal)=>void;
   onAddDeal:(stage:Stage)=>void;
