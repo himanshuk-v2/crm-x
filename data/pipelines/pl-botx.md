@@ -21,11 +21,12 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     {
       "id": "d3",
       "name": "Hansa Mixer Spare Parts",
-      "companyId": "y8yj2i6d",
-      "contactIds": [],
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
       "productIds": [
-        "r2",
-        "r1"
+        "r2"
       ],
       "pipelineId": "pl-botx",
       "stage": "New",
