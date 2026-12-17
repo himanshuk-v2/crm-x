@@ -49,8 +49,10 @@ function StageColumn({stage,items,deals,companyName,contactInitials,money,isExte
   const stageDeals=items.map(id=>deals.get(id)).filter((deal):deal is Deal=>!!deal);
   const total=frozenTotal??stageDeals.reduce((sum,deal)=>sum+deal.value,0);
   return <section ref={ref} className={"stage-col"+(isDropTarget?" stage-col-drop-target":"")} data-stage={stage.trim().toLowerCase()}>
-    <div className="stage-head"><span className={"stage-dot "+stage.toLowerCase()}/><b>{stage}</b><span className="count">{stageDeals.length}</span><Button onClick={()=>onAddDeal(stage)}>＋</Button></div>
-    <div className="stage-value">{money(total)}</div>
+    <div className="stage-sticky-header">
+      <div className="stage-head"><span className={"stage-dot "+stage.toLowerCase()}/><b>{stage}</b><span className="count">{stageDeals.length}</span><Button onClick={()=>onAddDeal(stage)}>＋</Button></div>
+      <div className="stage-value">{money(total)}</div>
+    </div>
     <div className="stage-deals">
       {stageDeals.map((deal,index)=><SortableDealCard key={deal.id} deal={deal} stage={stage} index={index} companyName={companyName} contactInitials={contactInitials} money={money} isExternalOwner={isExternalOwner} onOpenDeal={onOpenDeal} onEditDeal={onEditDeal} highlighted={deal.id===highlightedDealId}/>)}
     </div>
