@@ -663,7 +663,7 @@ export default function DealPage({
                 </div>
                 <div className="deal-details-wide">
                   <small>Notes</small>
-                  {editing?<Input className="deal-notes-input" value={fieldValue("notes")} onChange={event=>updateField("notes",event.target.value)}/>:<p>{deal.notes||"No notes added."}</p>}
+                  {editing?<Textarea rows={1} className="deal-notes-input" value={fieldValue("notes")} onChange={event=>updateField("notes",event.target.value)}/>:<p>{deal.notes||"No notes added."}</p>}
                 </div>
               </div>
             </section>
