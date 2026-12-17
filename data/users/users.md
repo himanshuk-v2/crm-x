@@ -9,7 +9,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "fullName": "Himanshu K",
     "designation": "Sales Manager",
     "company": "TTL",
-    "phone": "+91 8699 8 1 2196",
+    "phone": "+91 8699 81 2196",
     "email": ""
   }
 ]
