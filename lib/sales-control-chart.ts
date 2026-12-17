@@ -37,7 +37,8 @@ const zipStore = (files:Array<{name:string;content:string}>) => {
     central.push(dir);offset+=local.length;
   }
   const cd=join(central), end=join([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cd.length),u32(offset),u16(0)]);
-  const all=[...chunks,cd,end]; const size=all.reduce((n,p)=>n+p.length,0); const output=new Uint8Array(size); let cursor=0; for(const part of all){output.set(part,cursor);cursor+=part.length;}\n  return new Blob([output.buffer as ArrayBuffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const all=[...chunks,cd,end]; const size=all.reduce((n,p)=>n+p.length,0); const output=new Uint8Array(size); let cursor=0; for(const part of all){output.set(part,cursor);cursor+=part.length;}
+  return new Blob([output.buffer as ArrayBuffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 };
 
 export async function exportSalesControlChart(db: SalesControlDB, selectedPipelineIds: string[]) {
