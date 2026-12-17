@@ -19,20 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "stage": "Qualified",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 120000,
-      "id": "j38fkq8o"
-    },
-    {
       "id": "d2",
       "name": "Garment line automation",
       "companyId": "c3",
@@ -70,6 +56,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Commercial terms under review."
     },
     {
+      "stage": "New",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
+    },
+    {
       "id": "d5",
       "name": "Storage system",
       "companyId": "c2",
@@ -88,23 +91,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Order confirmed."
     },
     {
-      "stage": "Contacted",
-      "value": 0,
-      "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
-      ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
-    },
-    {
       "id": "d1",
       "name": "Bath rug material handling",
       "companyId": "c1",
@@ -121,6 +107,20 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "Referral",
       "notes": "Share reference report and confirm plant layout."
+    },
+    {
+      "stage": "Qualified",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 120000,
+      "id": "j38fkq8o"
     }
   ]
 }
