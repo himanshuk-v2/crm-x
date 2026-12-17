@@ -49,7 +49,8 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r1"
       ],
       "value": 120000,
-      "id": "j38fkq8o"
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "id": "d2",
