@@ -19,6 +19,21 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
+      "id": "nnc2zs77",
+      "name": "adasdfasdf",
+      "companyId": "",
+      "contactIds": [],
+      "productIds": [],
+      "pipelineId": "swh2t87z",
+      "stage": "Negotiation",
+      "currency": "INR",
+      "value": 0,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
+    },
+    {
       "id": "zv9pfuj9",
       "name": "asdfasdf",
       "companyId": "",
