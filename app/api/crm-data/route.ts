@@ -106,7 +106,8 @@ export async function GET() {
       readFile("data/products/products.md", []),
       readFile("data/activities/activities.md", []),
       listFiles("data/logs"),
-      readFile("data/settings/workspace.md", { brand: "CRM-X", theme: "light", accent: "#16a36a" })
+      readFile("data/settings/workspace.md", { brand: "CRM-X", theme: "light", accent: "#16a36a" }),
+      readFile("data/users/users.md", [])
     ]);
     const pipelines = await Promise.all(pipelineFiles.map(async (file: any) => readFile(`data/pipelines/${file.name}`, null)));
     const auditGroups = await Promise.all(logFiles.map(async (file: any) => readFile(`data/logs/${file.name}`, [])));
