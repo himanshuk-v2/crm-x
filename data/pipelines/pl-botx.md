@@ -20,13 +20,12 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   "deals": [
     {
       "id": "d3",
-      "name": "Mixer spare parts",
-      "companyId": "c1",
-      "contactIds": [
-        "p3"
-      ],
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "y8yj2i6d",
+      "contactIds": [],
       "productIds": [
-        "r2"
+        "r2",
+        "r1"
       ],
       "pipelineId": "pl-botx",
       "stage": "New",
