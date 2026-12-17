@@ -617,3 +617,7 @@
 .deal-page-embedded{width:100%;min-width:0}
 .deal-page-main-embedded{width:100%;max-width:none;margin:0;padding:0}
 .deal-page-loading-embedded{min-height:320px;display:grid;place-items:center}
+
+
+/* Subtle guidance beneath the pipeline selector; adapts to light and dark themes. */
+.pipeline-edit-hint{margin:7px 0 0 2px;font-size:10px;line-height:1.5;color:var(--muted-foreground);opacity:.72}
