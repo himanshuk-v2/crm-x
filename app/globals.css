@@ -621,3 +621,13 @@
 
 /* Subtle guidance beneath the pipeline selector; adapts to light and dark themes. */
 .pipeline-edit-hint{margin:7px 0 0 2px;font-size:10px;line-height:1.5;color:var(--muted-foreground);opacity:.72}
+
+
+/* dnd-kit sortable pipeline interactions */
+.kanban-sortable-item{width:100%;flex:none;touch-action:pan-y;outline:none}
+.kanban-sortable-item .deal-card{width:100%;cursor:grab;transition:box-shadow .2s ease,border-color .2s ease,opacity .2s ease}
+.kanban-sortable-item:active .deal-card{cursor:grabbing}
+.kanban-sortable-item.is-dragging{z-index:5;opacity:.42}
+.kanban-sortable-item.is-drop-target .deal-card{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
+.stage-col-drop-target{border-color:color-mix(in srgb,var(--accent) 65%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--soft))}
+.stage-deals{gap:8px}
