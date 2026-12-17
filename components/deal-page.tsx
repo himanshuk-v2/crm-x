@@ -19,7 +19,7 @@ type Deal = { id: string; name: string; companyId: string; contactIds: string[];
 type DB = { pipelines: any[]; deals: Deal[]; companies: any[]; contacts: any[]; products: any[]; tasks: any[]; auditLog: any[]; dealNotes?: DealNote[]; [key: string]: any };
 const stages = ["New", "Contacted", "Qualified", "Proposal", "Negotiation", "Won", "Lost"];
 const uid = () => Math.random().toString(36).slice(2, 10);
-const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value || 0);
 const initials = (value: string) => value.split(" ").map(part => part[0]).slice(0, 2).join("").toUpperCase();
 
