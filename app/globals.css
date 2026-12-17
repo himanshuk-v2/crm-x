@@ -852,7 +852,7 @@
 .new-deal-calendar-popover{z-index:80;width:auto;padding:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);color:var(--popover-foreground);box-shadow:0 8px 24px #0002}
 .new-deal-calendar-popover .rdp-root{padding:12px}
 .new-deal-calendar-popover .rdp-months{display:flex;max-width:100%}
-.new-deal-calendar-popover .rdp-month{display:grid;gap:12px}
+.new-deal-calendar-popover .rdp-month{position:relative;display:grid;gap:12px}
 .new-deal-calendar-popover .rdp-month_caption{display:flex;align-items:center;justify-content:center;height:32px;font-size:13px;font-weight:600}
 .new-deal-calendar-popover .rdp-nav{display:flex;align-items:center;gap:4px}
 .new-deal-calendar-popover .rdp-button_previous,.new-deal-calendar-popover .rdp-button_next{position:absolute;top:14px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--foreground);cursor:pointer}
