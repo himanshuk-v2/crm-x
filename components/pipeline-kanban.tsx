@@ -60,7 +60,7 @@ function StageColumn({stage,items,deals,companyName,contactInitials,money,isExte
 
 export function PipelineKanban({stages,deals,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal,onAddDeal,onCommit}:Props) {
   const [highlightedDealId,setHighlightedDealId]=useState<string|null>(null);
-  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("highlight");if(!id)return;setHighlightedDealId(id);const timer=window.setTimeout(()=>setHighlightedDealId(null),20000);return()=>window.clearTimeout(timer)},[]);
+  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("highlight");if(!id)return;setHighlightedDealId(id);const timer=window.setTimeout(()=>setHighlightedDealId(null),10250);return()=>window.clearTimeout(timer)},[]);
   const initialItems=useMemo(()=>Object.fromEntries(stages.map(stage=>[stage,deals.filter(deal=>deal.stage===stage).map(deal=>deal.id)])) as Items,[stages,deals]);
   const [items,setItems]=useState<Items>(initialItems);
   const itemsRef=useRef<Items>(initialItems);
