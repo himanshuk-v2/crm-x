@@ -34,7 +34,8 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "closingDate": "2027-02-15",
       "owner": "Himanshu",
       "source": "Referral",
-      "notes": "Share reference report and confirm plant layout."
+      "notes": "Share reference report and confirm plant layout.",
+      "currency": "EUR"
     },
     {
       "stage": "New",
@@ -98,7 +99,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Qualified",
+      "stage": "Proposal",
       "value": 2450000,
       "closingDate": "2027-01-30",
       "owner": "ct0dzf8l",
@@ -117,7 +118,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r3"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Lost",
+      "stage": "Negotiation",
       "value": 6800000,
       "closingDate": "2026-12-18",
       "owner": "ct0dzf8l",
