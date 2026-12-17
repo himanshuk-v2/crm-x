@@ -19,6 +19,24 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review."
+    },
+    {
       "id": "d5",
       "name": "Storage system",
       "companyId": "c2",
@@ -103,24 +121,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "name": "smartmrt",
       "id": "2pcchhdp",
       "pipelineId": "pl-botx"
-    },
-    {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Proposal",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review."
     }
   ]
 }
