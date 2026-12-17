@@ -31,7 +31,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "value": 2450000,
       "closingDate": "2027-01-30",
       "owner": "Himanshu",
-      "source": "Existing customer",
+      "source": "Factory Visit",
       "notes": "Commercial terms under review."
     },
     {
