@@ -2905,7 +2905,7 @@ function App({
               </Button>
               <Button
                 className="primary"
-                disabled={backupBusy || !reportPipelines.length}
+                disabled={reportMode === "sales-control" && backupBusy}
                 onClick={async () => {
                   if (reportMode === "sales-control") {
                     setBackupBusy(true);
