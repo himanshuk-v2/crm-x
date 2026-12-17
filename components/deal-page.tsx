@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Download, FileText, Image as ImageIcon, Paperclip, Pencil, Save, X } from "lucide-react";
+import { ArrowLeft, Download, FileText, Paperclip, Pencil, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,6 +25,7 @@ const initials = (value: string) => value.split(" ").map(part => part[0]).slice(
 
 export default function DealPage({ pipelineSlug, dealSlug }: { pipelineSlug: string; dealSlug: string }) {
   const [db, setDb] = useState<DB | null>(null);
+  const [loadError, setLoadError] = useState("");
   const [deal, setDeal] = useState<Deal | null>(null);
   const [pipeline, setPipeline] = useState<any>(null);
   const [tab, setTab] = useState("discussion");
@@ -53,7 +54,7 @@ export default function DealPage({ pipelineSlug, dealSlug }: { pipelineSlug: str
         setDeal(foundDeal);
         setForm({ ...foundDeal });
       } catch (error: any) {
-        if (!cancelled) toast.error(error.message || "Could not open this deal.");
+        if (!cancelled) { setLoadError(error.message || "Could not open this deal."); toast.error(error.message || "Could not open this deal."); }
       }
     })();
     return () => { cancelled = true; };
@@ -127,7 +128,7 @@ export default function DealPage({ pipelineSlug, dealSlug }: { pipelineSlug: str
   };
 
   const backToPipeline = () => { if (pipeline) window.location.href = "/pipelines?pipeline=" + encodeURIComponent(slugify(pipeline.name)); };
-  if (!db || !deal || !pipeline) return <div className="deal-page-loading">CRM-X</div>;
+  if (!db || !deal || !pipeline) return <div className="deal-page-loading">{loadError ? <div><b>Deal unavailable</b><p>{loadError}</p><Button className="outline" onClick={() => { window.location.href = "/pipelines"; }}>Back to pipelines</Button></div> : "CRM-X"}</div>;
 
   const contacts = db.contacts.filter(item => (deal.contactIds || []).includes(item.id));
   const products = db.products.filter(item => (deal.productIds || []).includes(item.id));
