@@ -26,8 +26,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "bywtem87"
       ],
       "productIds": [
-        "r2",
-        "r1"
+        "r2"
       ],
       "pipelineId": "pl-botx",
       "stage": "Proposal",
