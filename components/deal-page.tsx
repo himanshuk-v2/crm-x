@@ -217,6 +217,11 @@ export default function DealPage({
       toast.error("Please enter a deal name.");
       return;
     }
+    const today = new Date().toISOString().slice(0, 10);
+    if (form.closingDate && String(form.closingDate) < today) {
+      toast.error("Closing date cannot be earlier than today.");
+      return;
+    }
     setBusy(true);
     try {
       const nextDeal = {
@@ -630,7 +635,7 @@ export default function DealPage({
               <div className="deal-details-grid">
                 <div>
                   <small>Deal name</small>
-                  <b>{deal.name}</b>
+                  {editing?<Input value={fieldValue("name")} onChange={event=>updateField("name",event.target.value)}/>:<b>{deal.name}</b>}
                 </div>
                 <div>
                   <small>Pipeline</small>
