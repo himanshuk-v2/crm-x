@@ -77,9 +77,15 @@ export async function exportSalesControlChart(db: SalesControlDB, selectedPipeli
   ["A1", "A2", "A3", "I1", "I2", "I3"].forEach((address) => {
     sheet.getCell(address).font = { name: "Arial", size: 10, bold: true };
   });
-  sheet.getCell("I1").value = "INR";
-  sheet.getCell("I2").value = "Live rate";
-  sheet.getCell("I3").value = "Currency";
+  const foreignCurrencies = [...new Set(deals.map((deal) => (deal.currency || "INR").toUpperCase()).filter((code) => code !== "INR"))];
+  [0, 1].forEach((index) => {
+    const currency = foreignCurrencies[index];
+    if (currency) {
+      sheet.getCell("I" + (index + 1)).value = currency;
+      sheet.getCell("K" + (index + 1)).value = { formula: 'IFERROR(GOOGLEFINANCE("CURRENCY:' + currency + 'INR"),0)', result: 0 };
+      sheet.getCell("K" + (index + 1)).numFmt = "0.0000";
+    }
+  });
   sheet.getCell("A4").value = "SALES CONTROLLING CHART " + now.getFullYear() + " - " + owner;
   sheet.getCell("A4").fill = accentFill;
   sheet.getCell("A4").font = { ...whiteFont, size: 13 };
@@ -129,7 +135,7 @@ export async function exportSalesControlChart(db: SalesControlDB, selectedPipeli
         ? { formula: "H" + rowNumber, result: Number(deal.value || 0) }
         : { formula: 'IFERROR(H' + rowNumber + '*GOOGLEFINANCE("CURRENCY:' + currency + 'INR"),0)', result: 0 },
       safeText(deal.stage),
-      safeText(notesByDeal.get(deal.id)?.[0]?.text) || safeText(deal.notes),
+      safeText(notesByDeal.get(deal.id)?.find((note) => safeText(note.text))?.text) || safeText(deal.notes),
     ];
     const visibleValues = row.values.slice(1).map((value) => String(typeof value === "object" ? "" : value ?? ""));
     row.height = Math.min(72, Math.max(30, 18 * Math.max(1, ...visibleValues.map((value) => value.split("\n").length))));
