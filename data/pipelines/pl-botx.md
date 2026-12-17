@@ -19,24 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d5",
-      "name": "Storage system",
-      "companyId": "c2",
-      "contactIds": [
-        "p3"
-      ],
-      "productIds": [
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "value": 6800000,
-      "closingDate": "2026-11-28",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Order confirmed."
-    },
-    {
       "stage": "New",
       "value": 0,
       "contactIds": [
@@ -107,6 +89,24 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "ITME 2026",
       "notes": "16 lines, 416 workstations."
+    },
+    {
+      "id": "d5",
+      "name": "Storage system",
+      "companyId": "c2",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Qualified",
+      "value": 6800000,
+      "closingDate": "2026-11-28",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Order confirmed."
     }
   ]
 }
