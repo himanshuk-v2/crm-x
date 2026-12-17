@@ -686,3 +686,6 @@
 .workspace-user-record>summary:after{content:"＋";font-size:13px;color:var(--muted-foreground)}
 .workspace-user-record[open]>summary:after{content:"−"}
 .workspace-user-record[open]>summary{margin-bottom:12px}
+
+.deal-notes-input{min-height:38px;resize:vertical}
+@media(max-width:640px){.deal-notes-input{min-height:56px}}
