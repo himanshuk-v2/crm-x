@@ -842,3 +842,29 @@
   flex:none;
   color:var(--primary);
 }
+
+/* New deal form: full-width select menus, section breaks, and shadcn date picker. */
+.new-deal-select-content{width:var(--radix-select-trigger-width)!important;min-width:var(--radix-select-trigger-width)!important}
+.new-deal-divider{grid-column:1/-1;height:1px;width:100%;background:var(--border);margin:1px 0}
+.new-deal-date-trigger{width:100%;height:38px;min-height:38px;justify-content:flex-start;gap:9px;padding:0 12px;border:1px solid var(--input);border-radius:var(--radius);background:var(--background);color:var(--foreground);box-shadow:none;font-size:12px;font-weight:400}
+.new-deal-date-trigger[data-empty="true"]{color:var(--muted-foreground)}
+.new-deal-date-trigger:hover{background:var(--accent-ui);color:var(--foreground)}
+.new-deal-calendar-popover{z-index:80;width:auto;padding:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);color:var(--popover-foreground);box-shadow:0 8px 24px #0002}
+.new-deal-calendar-popover .rdp-root{padding:12px}
+.new-deal-calendar-popover .rdp-months{display:flex;max-width:100%}
+.new-deal-calendar-popover .rdp-month{display:grid;gap:12px}
+.new-deal-calendar-popover .rdp-month_caption{display:flex;align-items:center;justify-content:center;height:32px;font-size:13px;font-weight:600}
+.new-deal-calendar-popover .rdp-nav{display:flex;align-items:center;gap:4px}
+.new-deal-calendar-popover .rdp-button_previous,.new-deal-calendar-popover .rdp-button_next{position:absolute;top:14px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--foreground);cursor:pointer}
+.new-deal-calendar-popover .rdp-button_previous{left:14px}
+.new-deal-calendar-popover .rdp-button_next{right:14px}
+.new-deal-calendar-popover .rdp-month_grid{width:100%;border-collapse:collapse}
+.new-deal-calendar-popover .rdp-weekdays{height:30px}
+.new-deal-calendar-popover .rdp-weekday{width:36px;color:var(--muted-foreground);font-size:11px;font-weight:500;text-align:center}
+.new-deal-calendar-popover .rdp-day{padding:2px;text-align:center}
+.new-deal-calendar-popover .rdp-day_button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--foreground);font-size:12px;cursor:pointer}
+.new-deal-calendar-popover .rdp-day_button:hover{background:var(--accent-ui)}
+.new-deal-calendar-popover .rdp-selected .rdp-day_button{background:var(--primary);color:var(--primary-foreground)}
+.new-deal-calendar-popover .rdp-today:not(.rdp-selected) .rdp-day_button{border-color:var(--border);font-weight:700}
+.new-deal-calendar-popover .rdp-outside .rdp-day_button{color:var(--muted-foreground);opacity:.55}
+.new-deal-calendar-popover .rdp-disabled .rdp-day_button{opacity:.35;cursor:not-allowed}
