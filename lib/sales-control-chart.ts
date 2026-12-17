@@ -42,7 +42,10 @@ export async function exportSalesControlChart(db: SalesControlDB, selectedPipeli
   });
   const accent = /^#[0-9a-f]{6}$/i.test(db.accent || "") ? (db.accent as string).replace("#", "").toUpperCase() : "16A36A";
   const accentFill = { type: "pattern" as const, pattern: "solid" as const, fgColor: { argb: "FF" + accent } };
-  const whiteFont = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+  const rgb = accent.match(/[0-9A-F]{2}/g)!.map((part) => parseInt(part, 16));
+  const luminance = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+  const headerTextColor = luminance > 0.62 ? "FF171717" : "FFFFFFFF";
+  const whiteFont = { name: "Arial", size: 10, bold: true, color: { argb: headerTextColor } };
   const thinGrey = { style: "thin" as const, color: { argb: "FFB7B7B7" } };
   const columns = [
     { header: "Sr.", key: "sr", width: 8 },
