@@ -74,6 +74,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Commercial terms under review."
     },
     {
+      "stage": "Qualified",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
+    },
+    {
       "id": "d5",
       "name": "Storage system",
       "companyId": "c2",
@@ -90,23 +107,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "Referral",
       "notes": "Order confirmed."
-    },
-    {
-      "stage": "Proposal",
-      "value": 0,
-      "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
-      ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
     }
   ]
 }
