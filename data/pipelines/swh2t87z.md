@@ -29,7 +29,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r1"
       ],
       "pipelineId": "swh2t87z",
-      "stage": "Contacted",
+      "stage": "New",
       "currency": "EUR",
       "value": 1213.33,
       "closingDate": "2026-12-12",
