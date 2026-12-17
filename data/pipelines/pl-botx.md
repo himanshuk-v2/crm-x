@@ -50,7 +50,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "stage": "New",
       "value": 6800000,
       "closingDate": "2026-12-18",
-      "owner": "hp7v7cwj",
+      "owner": "ct0dzf8l",
       "source": "Referral",
       "notes": "Order confirmed."
     },
