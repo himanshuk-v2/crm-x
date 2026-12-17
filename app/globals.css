@@ -631,7 +631,7 @@
 
 
 /* Subtle guidance beneath the pipeline selector; adapts to light and dark themes. */
-.pipeline-edit-hint{margin:7px 0 0 2px;font-size:10px;line-height:1.5;color:var(--muted-foreground);opacity:.72}
+.pipeline-edit-hint{margin-top:7px;margin-right:0;margin-left:2px;font-size:10px;line-height:1.5;color:var(--muted-foreground);opacity:.72}
 
 
 /* dnd-kit sortable pipeline interactions */
