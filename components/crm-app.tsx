@@ -655,6 +655,7 @@ function App({
   };
   useEffect(() => {
     if (cachedWorkspace) {
+      setActivePipeline(cachedWorkspace.pipelines[0]?.name || "");
       setReady(true);
       return;
     }
