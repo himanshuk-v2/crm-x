@@ -611,3 +611,9 @@
 .deal-preview-content iframe{width:100%;height:72vh;border:0;background:white}
 .deal-page-loading{min-height:100vh;display:grid;place-items:center;font:700 24px Manrope;color:var(--primary)}
 @media(max-width:760px){.deal-page-topbar{height:58px;padding:0 15px}.deal-page-main{padding:20px 14px 45px}.deal-page-heading{align-items:flex-start;flex-direction:column}.deal-page-heading h1{font-size:22px}.deal-page-heading-actions{width:100%}.deal-details-layout{grid-template-columns:1fr}.deal-discussion-composer,.deal-details-card{padding:14px}.deal-edit-two{grid-template-columns:1fr 1fr}.deal-breadcrumb{gap:7px;font-size:10px}}
+
+
+/* Deal pages use the same global CRM shell as every workspace section. */
+.deal-page-embedded{width:100%;min-width:0}
+.deal-page-main-embedded{width:100%;max-width:none;margin:0;padding:0}
+.deal-page-loading-embedded{min-height:320px;display:grid;place-items:center}
