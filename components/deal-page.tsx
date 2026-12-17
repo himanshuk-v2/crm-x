@@ -103,7 +103,9 @@ const initials = (value: string) =>
     .toUpperCase();
 
 
-function SearchChoice({value,options,onChange,placeholder="Search and select"}:{value:string;options:{value:string;label:string;description?:string}[];onChange:(value:string)=>void;placeholder?:string}) { const [open,setOpen]=useState(false); const [query,setQuery]=useState(""); const selected=options.find(option=>option.value===value); const filtered=options.filter(option=>(option.label+" "+(option.description||"")).toLowerCase().includes(query.toLowerCase())); return <div className="deal-search-choice"><Input value={open?query:(selected?.label||"")} placeholder={placeholder} onFocus={()=>{setOpen(true);setQuery("");}} onChange={event=>{setQuery(event.target.value);setOpen(true);}} onBlur={()=>window.setTimeout(()=>setOpen(false),140)}/>{open&&<div className="deal-search-choice-menu">{filtered.length?filtered.map(option=><button type="button" key={option.value} onMouseDown={event=>event.preventDefault()} onClick={()=>{onChange(option.value);setQuery("");setOpen(false);}}><b>{option.label}</b>{option.description&&<small>{option.description}</small>}</button>):<p>No matching records</p>}</div>}</div>; }\n\nexport default function DealPage({
+function SearchChoice({value,options,onChange,placeholder="Search and select"}:{value:string;options:{value:string;label:string;description?:string}[];onChange:(value:string)=>void;placeholder?:string}) { const [open,setOpen]=useState(false); const [query,setQuery]=useState(""); const selected=options.find(option=>option.value===value); const filtered=options.filter(option=>(option.label+" "+(option.description||"")).toLowerCase().includes(query.toLowerCase())); return <div className="deal-search-choice"><Input value={open?query:(selected?.label||"")} placeholder={placeholder} onFocus={()=>{setOpen(true);setQuery("");}} onChange={event=>{setQuery(event.target.value);setOpen(true);}} onBlur={()=>window.setTimeout(()=>setOpen(false),140)}/>{open&&<div className="deal-search-choice-menu">{filtered.length?filtered.map(option=><button type="button" key={option.value} onMouseDown={event=>event.preventDefault()} onClick={()=>{onChange(option.value);setQuery("");setOpen(false);}}><b>{option.label}</b>{option.description&&<small>{option.description}</small>}</button>):<p>No matching records</p>}</div>}</div>; }
+
+export default function DealPage({
   pipelineSlug,
   dealSlug,
   embedded = false,
@@ -463,7 +465,7 @@ function SearchChoice({value,options,onChange,placeholder="Search and select"}:{
             {pipeline.name}
           </a>
           <span className="deal-breadcrumb-separator">›</span>
-          {editing?<Input value={fieldValue("name")} onChange={event=>updateField("name",event.target.value)}/>:<b>{deal.name}</b>}
+          {editing?<Input value={fieldValue("name")} onChange={event=>updateField("name",event.target.value)}/>:{editing?<Input value={fieldValue("name")} onChange={event=>updateField("name",event.target.value)}/>:<b>{deal.name}</b>}}
         </nav>
         <div className="deal-page-heading">
           <div>
@@ -622,15 +624,7 @@ function SearchChoice({value,options,onChange,placeholder="Search and select"}:{
                   <h2>Deal information</h2>
                   <p>Core details and sales ownership.</p>
                 </div>
-                <Button
-                  className="outline"
-                  onClick={() => {
-                    setForm({ ...deal });
-                    setEditing(true);
-                  }}
-                >
-                  <Pencil size={14} /> Edit
-                </Button>
+                {editing ? <><Button className="outline" onClick={()=>{setForm({...deal});setEditing(false);}}>Cancel</Button><Button className="primary" disabled={busy} onClick={saveDetails}><Save size={14}/>{busy?"Saving...":"Save"}</Button></> : <Button className="outline" onClick={()=>{setForm({...deal});setEditing(true);}}><Pencil size={14}/> Edit</Button>}
               </div>
               <div className="deal-details-grid">
                 <div>
@@ -684,7 +678,8 @@ function SearchChoice({value,options,onChange,placeholder="Search and select"}:{
                 <h3>
                   Contacts <span>{contacts.length}</span>
                 </h3>
-                {editing&&<div className="deal-related-editor"><MultiSelect value={form.contactIds||[]} onChange={value=>updateField("contactIds",value)} options={db.contacts.filter(item=>!form.companyId||item.companyId===form.companyId).map(item=>({id:item.id,label:item.firstName+" "+item.lastName}))} placeholder="Search and select contacts"/></div>}\n                {contacts.length ? (
+                {editing&&<div className="deal-related-editor"><MultiSelect value={form.contactIds||[]} onChange={value=>updateField("contactIds",value)} options={db.contacts.filter(item=>!form.companyId||item.companyId===form.companyId).map(item=>({id:item.id,label:item.firstName+" "+item.lastName}))} placeholder="Search and select contacts"/></div>}
+                {contacts.length ? (
                   contacts.map((item) => (
                     <div className="deal-related-row" key={item.id}>
                       <span className="deal-related-avatar">
@@ -708,7 +703,8 @@ function SearchChoice({value,options,onChange,placeholder="Search and select"}:{
                 <h3>
                   Products <span>{products.length}</span>
                 </h3>
-                {editing&&<div className="deal-related-editor"><MultiSelect value={form.productIds||[]} onChange={value=>updateField("productIds",value)} options={db.products.map(item=>({id:item.id,label:item.name}))} placeholder="Add or remove products"/></div>}\n                {(editing?db.products.filter(item=>(form.productIds||[]).includes(item.id)):products).length ? (
+                {editing&&<div className="deal-related-editor"><MultiSelect value={form.productIds||[]} onChange={value=>updateField("productIds",value)} options={db.products.map(item=>({id:item.id,label:item.name}))} placeholder="Add or remove products"/></div>}
+                {(editing?db.products.filter(item=>(form.productIds||[]).includes(item.id)):products).length ? (
                   (editing?db.products.filter(item=>(form.productIds||[]).includes(item.id)):products).map((item) => (
                     <div className="deal-related-row" key={item.id}>
                       <span className="deal-product-icon">◇</span>
