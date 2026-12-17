@@ -34,7 +34,8 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "closingDate": "2027-01-30",
       "owner": "ct0dzf8l",
       "source": "Existing customer",
-      "notes": "Commercial terms under review."
+      "notes": "Commercial terms under review.",
+      "currency": "INR"
     },
     {
       "id": "d2",
