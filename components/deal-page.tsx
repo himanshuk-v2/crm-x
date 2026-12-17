@@ -112,7 +112,7 @@ export default function DealPage({ pipelineSlug, dealSlug }: { pipelineSlug: str
     if (!db || !deal || !deleteId) return;
     const note = (db.dealNotes || []).find(item => item.id === deleteId);
     if (!note) { setDeleteId(null); return; }
-    const next = { ...db, dealNotes: (db.dealNotes || []).filter(item => item.id !== deleteId), auditLog: [...(db.auditLog || []), { id: uid(), at: new Date().toISOString(), entity: "Deal", action: "activity_deleted", recordId: deal.id, title: deal.name, details: "Deal discussion record deleted: " + (note.text || "Attachment-only activity") + (note.attachments.length ? " · " + note.attachments.length + " attachment(s)" : "") }] };
+    const next = { ...db, dealNotes: (db.dealNotes || []).filter(item => item.id !== deleteId), auditLog: [...(db.auditLog || []), { id: uid(), at: new Date().toISOString(), entity: "Deal", action: "activity_deleted", recordId: deal.id, title: deal.name, details: "Deal discussion record deleted: " + (note.text || "Attachment-only activity") + ((note.attachments || []).length ? " · " + (note.attachments || []).length + " attachment(s)" : "") }] };
     setBusy(true);
     try { await persist(next, "Discussion record deleted."); }
     catch (error: any) { toast.error(error.message || "Could not delete discussion record."); }
