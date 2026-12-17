@@ -885,6 +885,18 @@
 @media(max-width:760px){.new-deal-sections{grid-template-columns:minmax(0,1fr);gap:12px}.new-deal-card{padding:16px}.new-deal-grid{gap:14px}.new-deal-actions{position:static}}
 
 
+/* Pipeline page: outlined Add deal action. */
+.pipeline-add-deal-button{
+  border:1px solid var(--accent)!important;
+  background:transparent!important;
+  color:var(--accent)!important;
+  box-shadow:none!important;
+}
+.pipeline-add-deal-button:hover{
+  background:color-mix(in srgb,var(--accent) 8%,transparent)!important;
+  color:var(--accent)!important;
+}
+
 /* Kanban status columns: rounded outer frame with status-specific top accents. */
 .board>.stage-col{
   border-radius:7px;
