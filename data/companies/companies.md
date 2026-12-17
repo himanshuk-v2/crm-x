@@ -5,8 +5,43 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
-    "production": [],
-    "machines": [],
+    "production": [
+      {
+        "id": "9lksxc9x",
+        "product": "",
+        "quantity": "",
+        "period": "day"
+      },
+      {
+        "id": "uojd6ofq",
+        "product": "",
+        "quantity": "",
+        "period": "day"
+      },
+      {
+        "id": "j94zbhap",
+        "product": "",
+        "quantity": "",
+        "period": "day"
+      }
+    ],
+    "machines": [
+      {
+        "id": "fnjn9l24",
+        "name": "",
+        "quantity": ""
+      },
+      {
+        "id": "c43za9p5",
+        "name": "",
+        "quantity": ""
+      },
+      {
+        "id": "c8l0joi4",
+        "name": "",
+        "quantity": ""
+      }
+    ],
     "name": "Asian Fabricx Private Limited",
     "phone": "09943099916",
     "city": "Karur",
