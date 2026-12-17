@@ -31,7 +31,8 @@
     "sonner": "^2.0.7",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@dnd-kit/react": "^0.5.4",
-    "@dnd-kit/helpers": "^0.5.3"
+    "@dnd-kit/helpers": "^0.5.3",
+    "exceljs": "^4.4.0"
   },
   "devDependencies": {
     "@types/node": "^22",
