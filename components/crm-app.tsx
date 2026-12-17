@@ -32,7 +32,7 @@ type AuditEvent = {id:string;at:string;entity:"Deal"|"Task"|"Contact"|"Company"|
 type DB = {pipelines:Pipeline[];companies:Company[];companyNotes:CompanyNote[];contacts:Contact[];products:Product[];deals:Deal[];tasks:Task[];auditLog:AuditEvent[];brand:string;theme:"light"|"dark";accent:string;[key:string]:any};
 const stages:Stage[]=["New","Contacted","Qualified","Proposal","Negotiation","Won","Lost"];
 const today=new Date().toISOString().slice(0,10);
-const slugify=(value:string)=>value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const slugify=(value:string)=>value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const dealPath=(pipeline:Pipeline,deal:Deal)=>"/"+slugify(pipeline.name)+"/"+slugify(deal.name)+"-"+slugify(deal.id);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const seed:DB={
