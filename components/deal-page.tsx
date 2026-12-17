@@ -464,7 +464,7 @@ export default function DealPage({
             {pipeline.name}
           </a>
           <span className="deal-breadcrumb-separator">›</span>
-          {editing ? <Input value={fieldValue("name")} onChange={event => updateField("name", event.target.value)} /> : <b>{deal.name}</b>}
+          <b>{deal.name}</b>
         </nav>
         <div className="deal-page-heading">
           <div>
