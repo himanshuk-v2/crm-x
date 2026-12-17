@@ -736,3 +736,21 @@
   border-color:var(--border);box-shadow:none;
 }
 .deal-details-grid .deal-stage-field .deal-stage-select-trigger svg{color:var(--muted-foreground);opacity:.8}
+
+
+/* Accent-filled selected stage; keep the option list neutral and full-width. */
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger,
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger:hover,
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger:focus-visible{
+  background:var(--accent)!important;
+  color:#fff!important;
+  border-color:var(--accent)!important;
+}
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger [data-slot="select-value"],
+.deal-details-grid .deal-stage-field .deal-stage-select-trigger svg{
+  color:#fff!important;opacity:1;
+}
+.deal-stage-select-content{
+  width:var(--radix-select-trigger-width)!important;
+  min-width:var(--radix-select-trigger-width)!important;
+}
