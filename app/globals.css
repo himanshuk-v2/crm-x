@@ -646,3 +646,36 @@
 @media(max-width:900px){.crm-skeleton-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-skeleton-board{grid-template-columns:repeat(3,minmax(220px,1fr))}.crm-skeleton-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.crm-skeleton-page-head{align-items:flex-start}.crm-skeleton-stats{gap:8px}.crm-skeleton-stat{padding:11px;min-height:90px}.crm-skeleton-board{grid-template-columns:repeat(2,minmax(210px,1fr))}.crm-skeleton-cards,.crm-skeleton-settings{grid-template-columns:1fr}.crm-skeleton-table-head{gap:8px;padding:11px}.crm-skeleton-row{padding:11px}.crm-skeleton-row>.skeleton-line-end{display:none}}
 @media(prefers-reduced-motion:reduce){.crm-skeleton:after{animation:none}.crm-page-skeleton{animation:none}}
+
+/* Inline deal editing and workspace users */
+.deal-details-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.deal-details-grid>div{min-width:0}
+.deal-details-grid input,.deal-details-grid textarea,.deal-details-grid [role=combobox]{width:100%;min-width:0}
+.deal-details-grid .deal-notes-input{min-height:38px}
+.deal-related-editor{margin:10px 0 14px;max-width:100%}
+.deal-search-choice{position:relative;width:100%;min-width:0}
+.deal-search-choice-menu{position:absolute;z-index:50;top:calc(100% + 4px);left:0;right:0;max-height:220px;overflow:auto;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 8px 24px #0002;padding:4px}
+.deal-search-choice-menu button{display:flex;width:100%;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 10px;border:0;background:transparent;color:inherit;cursor:pointer}
+.deal-search-choice-menu button:hover{background:var(--accent-ui)}
+.deal-search-choice-menu small,.deal-search-choice-menu p{color:var(--muted-foreground);font-size:11px}
+.deal-card-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.external-deal-marker{flex:none;font-size:8px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase;padding:2px 5px;border:1px solid var(--border);color:var(--muted-foreground);font-weight:700}
+.users-settings-card{order:-1}
+.workspace-user-record{border-top:1px solid var(--border);padding:14px 0}
+.workspace-user-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.workspace-user-heading>div{display:grid;gap:3px}
+.workspace-user-heading small,.users-empty-note{font-size:11px;color:var(--muted-foreground)}
+.self-user-tag,.external-user-tag{font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--muted-foreground);border:1px solid var(--border);padding:3px 6px}
+.workspace-user-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workspace-user-email{grid-column:1/-1}
+.users-add-button{margin-top:8px}
+.users-empty-note{padding:10px 0 14px}
+@media(max-width:640px){
+ .deal-details-actions{width:100%}
+ .deal-details-actions button{flex:1}
+ .deal-details-grid{grid-template-columns:minmax(0,1fr)!important}
+ .deal-related-editor{width:100%}
+ .workspace-user-fields{grid-template-columns:minmax(0,1fr)}
+ .workspace-user-email{grid-column:auto}
+ .external-deal-marker{font-size:7px;padding:1px 4px}
+}
