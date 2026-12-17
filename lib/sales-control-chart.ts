@@ -1,5 +1,3 @@
-import ExcelJS from "exceljs";
-
 type SalesControlDB = {
   pipelines: Array<{ id: string; name: string }>;
   deals: Array<{ id: string; name: string; companyId: string; pipelineId: string; productIds?: string[]; value: number; currency?: string; stage: string; notes?: string }>;
@@ -11,175 +9,96 @@ type SalesControlDB = {
   accent?: string;
 };
 
-const currencyNumberFormat = (currency: string) => {
-  const code = (currency || "INR").toUpperCase();
-  let symbol = code;
-  try {
-    symbol = new Intl.NumberFormat("en-IN", { style: "currency", currency: code, currencyDisplay: "symbol" })
-      .formatToParts(1).find((part) => part.type === "currency")?.value || code;
-  } catch {}
-  const escaped = symbol.replace(/"/g, '""');
-  return '"' + escaped + '" #,##0.00;[Red]-"' + escaped + '" #,##0.00';
-};
+type Cell = { value?: string | number; formula?: string; style?: number; type?: "string" | "number" };
+const xml = (value: unknown) => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
 const safeText = (value: unknown) => String(value ?? "").trim();
+const colName = (n:number) => { let s=""; while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);} return s; };
+const cellXml = (ref:string, cell:Cell) => {
+  const style = cell.style == null ? "" : ' s="'+cell.style+'"';
+  if (cell.formula) return '<c r="'+ref+'"'+style+'><f>'+xml(cell.formula)+'</f><v>0</v></c>';
+  if (typeof cell.value === "number") return '<c r="'+ref+'"'+style+'><v>'+cell.value+'</v></c>';
+  if (cell.value === undefined || cell.value === null || cell.value === "") return '<c r="'+ref+'"'+style+'/>';
+  return '<c r="'+ref+'" t="inlineStr"'+style+'><is><t xml:space="preserve">'+xml(cell.value)+'</t></is></c>';
+};
+
+const crcTable = (() => { const t:number[]=[]; for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+const crc32 = (bytes:Uint8Array) => { let c=0xffffffff; for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0; };
+const zipStore = (files:Array<{name:string;content:string}>) => {
+  const enc=new TextEncoder(); const chunks:Uint8Array[]=[]; const central:Uint8Array[]=[]; let offset=0;
+  const u16=(v:number)=>new Uint8Array([v&255,(v>>>8)&255]);
+  const u32=(v:number)=>new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]);
+  const join=(parts:Uint8Array[])=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;};
+  for(const file of files){
+    const name=enc.encode(file.name), data=enc.encode(file.content), crc=crc32(data);
+    const local=join([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data]);
+    chunks.push(local);
+    const dir=join([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);
+    central.push(dir);offset+=local.length;
+  }
+  const cd=join(central), end=join([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cd.length),u32(offset),u16(0)]);
+  return new Blob([...chunks,cd,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+};
 
 export async function exportSalesControlChart(db: SalesControlDB, selectedPipelineIds: string[]) {
-  const pipelineIds = new Set(selectedPipelineIds);
-  const deals = (db.deals || []).filter((deal) => pipelineIds.has(deal.pipelineId));
-  if (!pipelineIds.size) throw new Error("Select at least one pipeline.");
-  if (!deals.length) throw new Error("There are no deals in the selected pipelines.");
-
-  const workbook = new ExcelJS.Workbook();
-  workbook.creator = "CRM-X";
-  workbook.subject = "Sales Control Chart";
-  workbook.title = "Sales Control Chart";
-  workbook.company = db.brand || "CRM-X";
-  workbook.created = new Date();
-
-  const sheet = workbook.addWorksheet("Sales Control Chart", {
-    pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 },
-    views: [{ state: "normal", showGridLines: false }],
+  const pipelineIds=new Set(selectedPipelineIds);
+  const deals=(db.deals||[]).filter(d=>pipelineIds.has(d.pipelineId));
+  if(!pipelineIds.size) throw new Error("Select at least one pipeline.");
+  if(!deals.length) throw new Error("There are no deals in the selected pipelines.");
+  const now=new Date(), accent=/^#[0-9a-f]{6}$/i.test(db.accent||"")?(db.accent as string).slice(1).toUpperCase():"16A36A";
+  const rgb=accent.match(/[0-9A-F]{2}/g)!.map(x=>parseInt(x,16));
+  const textColor=(0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2])/255>0.62?"FF171717":"FFFFFFFF";
+  const dateText=[String(now.getDate()).padStart(2,"0"),String(now.getMonth()+1).padStart(2,"0"),String(now.getFullYear()).slice(-2)].join(".");
+  const week=Math.ceil((((new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()-new Date(now.getFullYear(),0,1).getTime())/86400000)+new Date(now.getFullYear(),0,1).getDay()+1)/7);
+  const owner=safeText(db.users?.[0]?.fullName)||"CRM-X", branch=safeText(db.users?.[0]?.company)||"CRM-X Sales Workspace";
+  const companyById=new Map((db.companies||[]).map(c=>[c.id,c]));
+  const productById=new Map((db.products||[]).map(p=>[p.id,p]));
+  const notesByDeal=new Map<string,Array<{text?:string;at:string}>>();
+  (db.dealNotes||[]).forEach(n=>{const a=notesByDeal.get(n.dealId)||[];a.push(n);notesByDeal.set(n.dealId,a);});
+  notesByDeal.forEach(a=>a.sort((x,y)=>y.at.localeCompare(x.at)));
+  const cols=[8,36.29,25.14,43.71,9.14,9.14,17.43,20.14,29.29,18.57,41.57];
+  const headers=["Sr.","Customer Name","Brand","Machine Model","Type","Qty","Unit prices","Total","Total INR","Confirm %","Remarks"];
+  const rows:Cell[][]=[];
+  rows.push([{value:"Dated",style:1},{value:dateText,style:1},...Array.from({length:6},()=>({} as Cell)),{value:"",style:1}]);
+  rows.push([{value:"KW",style:1},{value:week,style:1},...Array.from({length:8},()=>({} as Cell))]);
+  rows.push([{value:"Branch",style:1},{value:branch,style:1},...Array.from({length:9},()=>({} as Cell))]);
+  rows.push([{value:"SALES CONTROLLING CHART "+now.getFullYear()+" - "+owner,style:2},...Array.from({length:9},()=>({style:2} as Cell)),{style:2}]);
+  rows.push(headers.map(h=>({value:h,style:3})));
+  deals.forEach((deal,i)=>{
+    const rn=i+6, company=companyById.get(deal.companyId);
+    const linked=(deal.productIds||[]).map(id=>productById.get(id)).filter(Boolean) as Array<{name:string;description?:string}>;
+    const currency=(deal.currency||"INR").toUpperCase();
+    const productNames=linked.map(p=>safeText(p.name)).filter(Boolean);
+    const descriptions=linked.map(p=>safeText(p.description)).filter(Boolean);
+    const latest=notesByDeal.get(deal.id)?.find(n=>safeText(n.text))?.text;
+    const fx=currency==="INR"?"H"+rn:'IFERROR(H'+rn+'*GOOGLEFINANCE("CURRENCY:'+currency+'INR"),IFERROR(H'+rn+'*INDEX(STOCKHISTORY("'+currency+'INR=X",TODAY()-7,TODAY(),0,0,1),1,1),0))';
+    rows.push([
+      {value:i+1,style:4},{value:[safeText(company?.name)||"—",safeText(company?.city)].filter(Boolean).join("\n"),style:4},
+      {value:productNames.length?productNames.join("\n"):safeText(deal.name),style:4},{value:descriptions.join("\n"),style:4},
+      {value:"",style:4},{value:1,style:4},{value:Number(deal.value||0),style:currency==="INR"?5:6},
+      {formula:"F"+rn+"*G"+rn,style:currency==="INR"?5:6},{formula:fx,style:7},
+      {value:safeText(deal.stage),style:4},{value:safeText(latest)||safeText(deal.notes),style:4}
+    ]);
   });
-  const accent = /^#[0-9a-f]{6}$/i.test(db.accent || "") ? (db.accent as string).replace("#", "").toUpperCase() : "16A36A";
-  const accentFill = { type: "pattern" as const, pattern: "solid" as const, fgColor: { argb: "FF" + accent } };
-  const rgb = accent.match(/[0-9A-F]{2}/g)!.map((part) => parseInt(part, 16));
-  const luminance = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
-  const headerTextColor = luminance > 0.62 ? "FF171717" : "FFFFFFFF";
-  const whiteFont = { name: "Arial", size: 10, bold: true, color: { argb: headerTextColor } };
-  const thinGrey = { style: "thin" as const, color: { argb: "FFB7B7B7" } };
-  const columns = [
-    { header: "Sr.", key: "sr", width: 8 },
-    { header: "Customer Name", key: "customer", width: 36.29 },
-    { header: "Brand", key: "brand", width: 25.14 },
-    { header: "Machine Model", key: "model", width: 43.71 },
-    { header: "Type", key: "type", width: 9.14 },
-    { header: "Qty", key: "qty", width: 9.14 },
-    { header: "Unit prices", key: "unit", width: 17.43 },
-    { header: "Total", key: "total", width: 20.14 },
-    { header: "Total INR", key: "inr", width: 29.29 },
-    { header: "Confirm %", key: "confirm", width: 18.57 },
-    { header: "Remarks", key: "remarks", width: 41.57 },
+  const totalRow=deals.length+6;
+  rows.push([...Array.from({length:7},()=>({} as Cell)),{value:"TOTAL INR",style:8},{formula:"SUM(I6:I"+(totalRow-1)+")",style:9},{},{}]);
+  const sheetRows=rows.map((row,i)=>{
+    const rowNum=i+1, cells=row.map((c,j)=>cellXml(colName(j+1)+rowNum,c)).join("");
+    const height=i===3?25:i===4?25:i>=5?Math.min(72,Math.max(30,30)):undefined;
+    return '<row r="'+rowNum+'"'+(height?' ht="'+height+'" customHeight="1"':'')+'>'+cells+'</row>';
+  }).join("");
+  const colXml=cols.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("");
+  const sheetXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><cols>'+colXml+'</cols><sheetData>'+sheetRows+'</sheetData><mergeCells count="4"><mergeCell ref="B1:H1"/><mergeCell ref="B2:H2"/><mergeCell ref="B3:H3"/><mergeCell ref="A4:J4"/></mergeCells><autoFilter ref="A5:K'+(totalRow-1)+'"/><pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="Arial"/><color rgb="FF000000"/></font><font><b/><sz val="10"/><name val="Arial"/><color rgb="'+textColor+'"/></font><font><b/><sz val="13"/><name val="Arial"/><color rgb="'+textColor+'"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF'+accent+'"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB7B7B7"/></left><right style="thin"><color rgb="FFB7B7B7"/></right><top style="thin"><color rgb="FFB7B7B7"/></top><bottom style="thin"><color rgb="FFB7B7B7"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFill="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFill="1" applyFont="1" applyBorder="1"/><xf numFmtId="4" fontId="1" fillId="2" borderId="1" xfId="0" applyFill="1" applyFont="1" applyBorder="1" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const files=[
+    {name:"[Content_Types].xml",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'},
+    {name:"_rels/.rels",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="Sales Control Chart" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:"xl/worksheets/sheet1.xml",content:sheetXml},
+    {name:"xl/styles.xml",content:styles},
+    {name:"docProps/core.xml",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Sales Control Chart</dc:title><dc:creator>'+xml(owner)+'</dc:creator></cp:coreProperties>'}
   ];
-  sheet.columns = columns.map(({ key, width }) => ({ key, width }));
-  sheet.mergeCells("B1:H1");
-  sheet.mergeCells("B2:H2");
-  sheet.mergeCells("B3:H3");
-  sheet.mergeCells("A4:J4");
-
-  const now = new Date();
-  const dateText = [String(now.getDate()).padStart(2, "0"), String(now.getMonth() + 1).padStart(2, "0"), String(now.getFullYear()).slice(-2)].join(".");
-  const week = Math.ceil((((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - new Date(now.getFullYear(), 0, 1).getTime()) / 86400000) + new Date(now.getFullYear(), 0, 1).getDay() + 1) / 7);
-  const owner = safeText(db.users?.[0]?.fullName) || "CRM-X";
-  const branch = safeText(db.users?.[0]?.company) || "CRM-X Sales Workspace";
-  sheet.getCell("A1").value = "Dated";
-  sheet.getCell("B1").value = dateText;
-  sheet.getCell("A2").value = "KW";
-  sheet.getCell("B2").value = week;
-  sheet.getCell("A3").value = "Branch";
-  sheet.getCell("B3").value = branch;
-  ["A1", "A2", "A3", "I1", "I2", "I3"].forEach((address) => {
-    sheet.getCell(address).font = { name: "Arial", size: 10, bold: true };
-  });
-  const foreignCurrencies = [...new Set(deals.map((deal) => (deal.currency || "INR").toUpperCase()).filter((code) => code !== "INR"))];
-  [0, 1].forEach((index) => {
-    const currency = foreignCurrencies[index];
-    if (currency) {
-      sheet.getCell("I" + (index + 1)).value = currency;
-      sheet.getCell("K" + (index + 1)).value = { formula: 'IFERROR(GOOGLEFINANCE("CURRENCY:' + currency + 'INR"),0)', result: 0 };
-      sheet.getCell("K" + (index + 1)).numFmt = "0.0000";
-    }
-  });
-  sheet.getCell("A4").value = "SALES CONTROLLING CHART " + now.getFullYear() + " - " + owner;
-  sheet.getCell("A4").fill = accentFill;
-  sheet.getCell("A4").font = { ...whiteFont, size: 13 };
-  sheet.getCell("A4").alignment = { vertical: "middle", horizontal: "left" };
-  sheet.getCell("K4").fill = accentFill;
-  sheet.getRow(4).height = 25;
-
-  const headerRow = sheet.getRow(5);
-  columns.forEach((column, index) => {
-    const cell = headerRow.getCell(index + 1);
-    cell.value = column.header;
-    cell.fill = accentFill;
-    cell.font = whiteFont;
-    cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
-    cell.border = { top: thinGrey, bottom: thinGrey, left: thinGrey, right: thinGrey };
-  });
-  headerRow.height = 25;
-
-  const companyById = new Map((db.companies || []).map((company) => [company.id, company]));
-  const productById = new Map((db.products || []).map((product) => [product.id, product]));
-  const notesByDeal = new Map<string, Array<{ text?: string; at: string }>>();
-  (db.dealNotes || []).forEach((note) => {
-    const existing = notesByDeal.get(note.dealId) || [];
-    existing.push(note);
-    notesByDeal.set(note.dealId, existing);
-  });
-  notesByDeal.forEach((notes) => notes.sort((a, b) => b.at.localeCompare(a.at)));
-
-  deals.forEach((deal, index) => {
-    const rowNumber = index + 6;
-    const company = companyById.get(deal.companyId);
-    const linkedProducts = (deal.productIds || []).map((id) => productById.get(id)).filter(Boolean) as Array<{ name: string; description?: string }>;
-    const names = linkedProducts.map((product) => safeText(product.name)).filter(Boolean);
-    const descriptions = linkedProducts.map((product) => safeText(product.description)).filter(Boolean);
-    const currency = (deal.currency || "INR").toUpperCase();
-    const row = sheet.getRow(rowNumber);
-    row.values = [
-      index + 1,
-      [safeText(company?.name) || "—", safeText(company?.city)].filter(Boolean).join("\n"),
-      names.length ? names.join("\n") : safeText(deal.name),
-      descriptions.join("\n"),
-      "",
-      1,
-      Number(deal.value || 0),
-      { formula: "F" + rowNumber + "*G" + rowNumber, result: Number(deal.value || 0) },
-      currency === "INR"
-        ? { formula: "H" + rowNumber, result: Number(deal.value || 0) }
-        : { formula: 'IFERROR(H' + rowNumber + '*GOOGLEFINANCE("CURRENCY:' + currency + 'INR"),0)', result: 0 },
-      safeText(deal.stage),
-      safeText(notesByDeal.get(deal.id)?.find((note) => safeText(note.text))?.text) || safeText(deal.notes),
-    ];
-    const visibleValues = row.values.slice(1).map((value) => String(typeof value === "object" ? "" : value ?? ""));
-    row.height = Math.min(72, Math.max(30, 18 * Math.max(1, ...visibleValues.map((value) => value.split("\n").length))));
-    row.eachCell({ includeEmpty: true }, (cell, columnNumber) => {
-      cell.font = { name: "Arial", size: 10, color: { argb: "FF000000" } };
-      cell.alignment = { vertical: "center", horizontal: columnNumber === 1 || columnNumber === 6 ? "center" : "left", wrapText: true };
-      cell.border = { top: thinGrey, bottom: thinGrey, left: thinGrey, right: thinGrey };
-    });
-    row.getCell(7).numFmt = currencyNumberFormat(currency);
-    row.getCell(8).numFmt = currencyNumberFormat(currency);
-    row.getCell(9).numFmt = '"₹" #,##0.00;[Red]-"₹" #,##0.00';
-    row.getCell(6).numFmt = "0";
-    row.getCell(1).alignment = { vertical: "center", horizontal: "center" };
-  });
-
-  const totalRowNumber = deals.length + 6;
-  const totalRow = sheet.getRow(totalRowNumber);
-  totalRow.getCell(8).value = "TOTAL INR";
-  totalRow.getCell(8).font = { ...whiteFont, bold: true };
-  totalRow.getCell(8).fill = accentFill;
-  totalRow.getCell(9).value = { formula: "SUM(I6:I" + (totalRowNumber - 1) + ")", result: 0 };
-  totalRow.getCell(9).numFmt = '"₹" #,##0.00;[Red]-"₹" #,##0.00';
-  totalRow.getCell(9).font = { ...whiteFont, bold: true };
-  totalRow.getCell(9).fill = accentFill;
-  [8, 9].forEach((column) => {
-    totalRow.getCell(column).border = { top: thinGrey, bottom: thinGrey, left: thinGrey, right: thinGrey };
-    totalRow.getCell(column).alignment = { vertical: "middle", horizontal: column === 9 ? "right" : "center" };
-  });
-  totalRow.height = 24;
-  sheet.autoFilter = { from: "A5", to: "K" + (totalRowNumber - 1) };
-  sheet.pageSetup.printArea = "A1:K" + totalRowNumber;
-  sheet.pageSetup.margins = { left: 0.25, right: 0.25, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
-
-  const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "Sales-Control-Chart-" + now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + ".xlsx";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  const blob=zipStore(files), url=URL.createObjectURL(blob), link=document.createElement("a");
+  link.href=url; link.download="Sales-Control-Chart-"+now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")+".xlsx";
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
