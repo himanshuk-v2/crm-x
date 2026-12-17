@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/select";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { toast } from "sonner";
+import PageSkeleton from "@/components/page-skeleton";
 
 type Attachment = { name: string; dataUrl: string; type: string };
 type DealNote = {
