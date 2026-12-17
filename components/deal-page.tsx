@@ -102,7 +102,7 @@ const initials = (value: string) =>
     .join("")
     .toUpperCase();
 
-export default function DealPage({
+\nfunction SearchChoice({value,options,onChange,placeholder="Search and select"}:{value:string;options:{value:string;label:string;description?:string}[];onChange:(value:string)=>void;placeholder?:string}) { const [open,setOpen]=useState(false); const [query,setQuery]=useState(""); const selected=options.find(option=>option.value===value); const filtered=options.filter(option=>(option.label+" "+(option.description||"")).toLowerCase().includes(query.toLowerCase())); return <div className="deal-search-choice"><Input value={open?query:(selected?.label||"")} placeholder={placeholder} onFocus={()=>{setOpen(true);setQuery("");}} onChange={event=>{setQuery(event.target.value);setOpen(true);}} onBlur={()=>window.setTimeout(()=>setOpen(false),140)}/>{open&&<div className="deal-search-choice-menu">{filtered.length?filtered.map(option=><button type="button" key={option.value} onMouseDown={event=>event.preventDefault()} onClick={()=>{onChange(option.value);setQuery("");setOpen(false);}}><b>{option.label}</b>{option.description&&<small>{option.description}</small>}</button>):<p>No matching records</p>}</div>}</div>; }\n\nexport default function DealPage({
   pipelineSlug,
   dealSlug,
   embedded = false,
@@ -462,7 +462,7 @@ export default function DealPage({
             {pipeline.name}
           </a>
           <span className="deal-breadcrumb-separator">›</span>
-          <b>{deal.name}</b>
+          {editing?<Input value={fieldValue("name")} onChange={event=>updateField("name",event.target.value)}/>:<b>{deal.name}</b>}
         </nav>
         <div className="deal-page-heading">
           <div>
@@ -638,37 +638,37 @@ export default function DealPage({
                 </div>
                 <div>
                   <small>Pipeline</small>
-                  <b>{pipeline.name}</b>
+                  {editing?<Select value={String(form.pipelineId||deal.pipelineId)} onValueChange={value=>{const p=db.pipelines.find(item=>item.id===value);updateField("pipelineId",value);if(p?.stages?.length&&!p.stages.includes(String(form.stage||deal.stage)))updateField("stage",p.stages[0]);}}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{db.pipelines.map(item=><SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select>:<b>{pipeline.name}</b>}
                 </div>
                 <div>
                   <small>Company</small>
-                  <b>{company?.name || "—"}</b>
+                  {editing?<SearchChoice value={String(form.companyId||"")} options={[{value:"",label:"No company"},...db.companies.map(item=>({value:item.id,label:item.name,description:item.city||item.industry||""}))]} onChange={value=>{updateField("companyId",value);updateField("contactIds",(form.contactIds||[]).filter(id=>db.contacts.some(item=>item.id===id&&(!value||item.companyId===value))));}} placeholder="Search companies"/>:<b>{company?.name||"—"}</b>}
                 </div>
                 <div>
                   <small>Stage</small>
                   <b>
-                    <span className="deal-stage-pill">{deal.stage}</span>
+                    {editing?<Select value={String(form.stage||"")} onValueChange={value=>updateField("stage",value)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{(db.pipelines.find(item=>item.id===String(form.pipelineId||deal.pipelineId))?.stages||stages).map((stage:string)=><SelectItem key={stage} value={stage}>{stage}</SelectItem>)}</SelectContent></Select>:<span className="deal-stage-pill">{deal.stage}</span>}
                   </b>
                 </div>
                 <div>
                   <small>Deal value</small>
-                  <b>{money(deal.value)}</b>
+                  {editing?<Input type="number" min="0" value={fieldValue("value")} onChange={event=>updateField("value",Number(event.target.value))}/>:<b>{money(deal.value)}</b>}
                 </div>
                 <div>
                   <small>Closing date</small>
-                  <b>{deal.closingDate || "—"}</b>
+                  {editing?<Input type="date" min={new Date().toISOString().slice(0,10)} value={fieldValue("closingDate")} onChange={event=>updateField("closingDate",event.target.value)}/>:<b>{deal.closingDate||"—"}</b>}
                 </div>
                 <div>
                   <small>Owner</small>
-                  <b>{deal.owner || "—"}</b>
+                  {editing?<SearchChoice value={String(form.owner||"")} options={(db.users||[]).map(user=>({value:user.id,label:user.fullName,description:user.designation||user.company||""}))} onChange={value=>updateField("owner",value)} placeholder="Search users"/>:<b>{(db.users||[]).find(user=>user.id===deal.owner)?.fullName||deal.owner||"—"}</b>}
                 </div>
                 <div>
                   <small>Lead source</small>
-                  <b>{deal.source || "—"}</b>
+                  {editing?<Textarea rows={2} value={fieldValue("source")} onChange={event=>updateField("source",event.target.value)}/>:<b>{deal.source||"—"}</b>}
                 </div>
                 <div className="deal-details-wide">
                   <small>Notes</small>
-                  <p>{deal.notes || "No notes added."}</p>
+                  {editing?<Input className="deal-notes-input" value={fieldValue("notes")} onChange={event=>updateField("notes",event.target.value)}/>:<p>{deal.notes||"No notes added."}</p>}
                 </div>
               </div>
             </section>
@@ -683,7 +683,7 @@ export default function DealPage({
                 <h3>
                   Contacts <span>{contacts.length}</span>
                 </h3>
-                {contacts.length ? (
+                {editing&&<div className="deal-related-editor"><MultiSelect value={form.contactIds||[]} onChange={value=>updateField("contactIds",value)} options={db.contacts.filter(item=>!form.companyId||item.companyId===form.companyId).map(item=>({id:item.id,label:item.firstName+" "+item.lastName}))} placeholder="Search and select contacts"/></div>}\n                {contacts.length ? (
                   contacts.map((item) => (
                     <div className="deal-related-row" key={item.id}>
                       <span className="deal-related-avatar">
@@ -707,8 +707,8 @@ export default function DealPage({
                 <h3>
                   Products <span>{products.length}</span>
                 </h3>
-                {products.length ? (
-                  products.map((item) => (
+                {editing&&<div className="deal-related-editor"><MultiSelect value={form.productIds||[]} onChange={value=>updateField("productIds",value)} options={db.products.map(item=>({id:item.id,label:item.name}))} placeholder="Add or remove products"/></div>}\n                {(editing?db.products.filter(item=>(form.productIds||[]).includes(item.id)):products).length ? (
+                  (editing?db.products.filter(item=>(form.productIds||[]).includes(item.id)):products).map((item) => (
                     <div className="deal-related-row" key={item.id}>
                       <span className="deal-product-icon">◇</span>
                       <div>
@@ -726,175 +726,6 @@ export default function DealPage({
           </div>
         )}
       </div>
-      {editing && (
-        <Dialog open onOpenChange={(open) => !open && setEditing(false)}>
-          <DialogContent className="deal-edit-dialog">
-            <div className="deal-edit-head">
-              <div>
-                <h2>Edit deal</h2>
-                <p>Update the details for this opportunity.</p>
-              </div>
-              <Button variant="ghost" onClick={() => setEditing(false)}>
-                <X size={18} />
-              </Button>
-            </div>
-            <div className="deal-edit-body">
-              <Label>
-                Deal name
-                <Input
-                  value={fieldValue("name")}
-                  onChange={(event) => updateField("name", event.target.value)}
-                />
-              </Label>
-              <Label>
-                Pipeline
-                <Select
-                  value={String(form.pipelineId || deal.pipelineId)}
-                  onValueChange={(value) => updateField("pipelineId", value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {db.pipelines.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Label>
-              <Label>
-                Company
-                <Select
-                  value={String(form.companyId || "__none__")}
-                  onValueChange={(value) =>
-                    updateField("companyId", value === "__none__" ? "" : value)
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select company" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">No company</SelectItem>
-                    {db.companies.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Label>
-              <Label>
-                Contacts
-                <MultiSelect
-                  value={form.contactIds || []}
-                  onChange={(value) => updateField("contactIds", value)}
-                  options={db.contacts
-                    .filter(
-                      (item) =>
-                        !form.companyId || item.companyId === form.companyId,
-                    )
-                    .map((item) => ({
-                      id: item.id,
-                      label: item.firstName + " " + item.lastName,
-                    }))}
-                  placeholder="Select contacts"
-                />
-              </Label>
-              <Label>
-                Products
-                <MultiSelect
-                  value={form.productIds || []}
-                  onChange={(value) => updateField("productIds", value)}
-                  options={db.products.map((item) => ({
-                    id: item.id,
-                    label: item.name,
-                  }))}
-                  placeholder="Select products"
-                />
-              </Label>
-              <div className="deal-edit-two">
-                <Label>
-                  Deal value (₹)
-                  <Input
-                    type="number"
-                    min="0"
-                    value={fieldValue("value")}
-                    onChange={(event) =>
-                      updateField("value", Number(event.target.value))
-                    }
-                  />
-                </Label>
-                <Label>
-                  Stage
-                  <Select
-                    value={String(form.stage || "New")}
-                    onValueChange={(value) => updateField("stage", value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {stages.map((stage) => (
-                        <SelectItem key={stage} value={stage}>
-                          {stage}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Label>
-              </div>
-              <div className="deal-edit-two">
-                <Label>
-                  Closing date
-                  <Input
-                    type="date"
-                    value={fieldValue("closingDate")}
-                    onChange={(event) =>
-                      updateField("closingDate", event.target.value)
-                    }
-                  />
-                </Label>
-                <Label>
-                  Owner
-                  <Input
-                    value={fieldValue("owner")}
-                    onChange={(event) =>
-                      updateField("owner", event.target.value)
-                    }
-                  />
-                </Label>
-              </div>
-              <Label>
-                Lead source
-                <Input
-                  value={fieldValue("source")}
-                  onChange={(event) =>
-                    updateField("source", event.target.value)
-                  }
-                />
-              </Label>
-              <Label>
-                Notes
-                <Textarea
-                  value={fieldValue("notes")}
-                  onChange={(event) => updateField("notes", event.target.value)}
-                  rows={4}
-                />
-              </Label>
-            </div>
-            <div className="deal-edit-footer">
-              <Button className="outline" onClick={() => setEditing(false)}>
-                Cancel
-              </Button>
-              <Button className="primary" disabled={busy} onClick={saveDetails}>
-                <Save size={15} /> {busy ? "Saving..." : "Save changes"}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
       {preview && (
         <Dialog open onOpenChange={(open) => !open && setPreview(null)}>
           <DialogContent className="deal-attachment-dialog">
