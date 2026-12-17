@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDealCurrency } from "@/lib/currencies";
+import { exportSalesControlChart } from "@/lib/sales-control-chart";
 import { toast as sonnerToast } from "sonner";
 import { ConfirmAction } from "@/components/confirm-action";
 import { PipelineKanban } from "@/components/pipeline-kanban";
@@ -490,7 +491,7 @@ function App({
     [logsPage, setLogsPage] = useState(1),
     [logsPageSize, setLogsPageSize] = useState("25"),
     [logsSearch, setLogsSearch] = useState(""),
-    [reportMode, setReportMode] = useState<"full" | "weekly" | "today" | null>(
+    [reportMode, setReportMode] = useState<"full" | "weekly" | "today" | "sales-control" | null>(
       null,
     ),
     [reportPipelines, setReportPipelines] = useState<string[]>([]),
@@ -2621,6 +2622,28 @@ function App({
                         </section>
                         <section className="backup-group">
                           <div className="backup-group-head">
+                            <h4>Sales Control Chart</h4>
+                            <p>
+                              Generate a sales control chart from selected pipelines, with deal values, linked products, discussion remarks and live INR conversion formulas.
+                            </p>
+                          </div>
+                          <div className="backup-group-actions">
+                            <Button
+                              className="primary"
+                              onClick={() => {
+                                setReportPipelines(db.pipelines.map((p) => p.id));
+                                setReportMode("sales-control");
+                              }}
+                            >
+                              Download Sales Control Chart ↓
+                            </Button>
+                          </div>
+                          <small>
+                            Download as an Excel workbook. Open in Google Sheets to calculate the live GOOGLEFINANCE exchange-rate formulas.
+                          </small>
+                        </section>
+                        <section className="backup-group">
+                          <div className="backup-group-head">
                             <h4>Backup &amp; restore</h4>
                             <p>
                               Save a complete copy of your CRM-X workspace or
@@ -2832,7 +2855,7 @@ function App({
           <DialogContent className="crm-dialog-content modal report-pipeline-modal">
             <div className="modal-head">
               <div>
-                <h2>Select pipelines</h2>
+                <h2>{reportMode === "sales-control" ? "Select pipelines for Sales Control Chart" : "Select pipelines"}</h2>
                 <p className="muted">
                   Choose which pipelines to include. Other workspace activities
                   will remain in the report.
@@ -2881,12 +2904,26 @@ function App({
               </Button>
               <Button
                 className="primary"
-                onClick={() => {
+                disabled={backupBusy || !reportPipelines.length}
+                onClick={async () => {
+                  if (reportMode === "sales-control") {
+                    setBackupBusy(true);
+                    try {
+                      await exportSalesControlChart(db, reportPipelines);
+                      sonnerToast.success("Sales Control Chart downloaded.");
+                    } catch (error: any) {
+                      sonnerToast.error("Could not generate Sales Control Chart: " + (error?.message || "Unknown error"));
+                    } finally {
+                      setBackupBusy(false);
+                      setReportMode(null);
+                    }
+                    return;
+                  }
                   exportManagementReport(db, reportMode, reportPipelines);
                   setReportMode(null);
                 }}
               >
-                Download report
+                {backupBusy && reportMode === "sales-control" ? "Preparing…" : reportMode === "sales-control" ? "Download Sales Control Chart" : "Download report"}
               </Button>
             </div>
           </DialogContent>
