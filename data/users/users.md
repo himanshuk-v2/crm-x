@@ -17,7 +17,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "fullName": "Kalpendra Kashyap",
     "designation": "CEO",
     "company": "TTL",
-    "phone": "+91 23",
+    "phone": "+91 237",
     "email": ""
   }
 ]
