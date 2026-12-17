@@ -2911,7 +2911,17 @@ function App({
                   if (reportMode === "sales-control") {
                     setBackupBusy(true);
                     try {
-                      await exportSalesControlChart(db, reportPipelines);
+                      await workspaceSaveQueue;
+                      const response = await fetch("/api/crm-data", { cache: "no-store" });
+                      const result = await response.json();
+                      if (!response.ok) {
+                        throw new Error(result.error || "Could not read the latest CRM data.");
+                      }
+                      const latestDB = result.db as DB | undefined;
+                      if (!latestDB || !Array.isArray(latestDB.deals)) {
+                        throw new Error("The latest CRM data could not be loaded.");
+                      }
+                      await exportSalesControlChart(latestDB, reportPipelines);
                       sonnerToast.success("Sales Control Chart downloaded.");
                     } catch (error: any) {
                       sonnerToast.error("Could not generate Sales Control Chart: " + (error?.message || "Unknown error"));
