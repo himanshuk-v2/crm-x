@@ -37,24 +37,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Share reference report and confirm plant layout."
     },
     {
-      "id": "d5",
-      "name": "Storage system",
-      "companyId": "c2",
-      "contactIds": [
-        "p3"
-      ],
-      "productIds": [
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 6800000,
-      "closingDate": "2026-11-28",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Order confirmed."
-    },
-    {
       "id": "d3",
       "name": "Mixer spare parts",
       "companyId": "c1",
@@ -71,6 +53,24 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "Existing customer",
       "notes": "Commercial terms under review."
+    },
+    {
+      "id": "d5",
+      "name": "Storage system",
+      "companyId": "c2",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Qualified",
+      "value": 6800000,
+      "closingDate": "2026-11-28",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Order confirmed."
     },
     {
       "id": "d2",
