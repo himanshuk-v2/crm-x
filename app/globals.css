@@ -689,3 +689,35 @@
 
 .deal-notes-input{min-height:38px;resize:vertical}
 @media(max-width:640px){.deal-notes-input{min-height:56px}}
+
+
+/* Keep deal details visually consistent between read and edit modes. */
+.deal-details-grid>div> b:not(:has(.deal-stage-pill)){
+  display:flex;align-items:center;min-height:38px;width:100%;padding:0 10px;
+  border:1px solid color-mix(in srgb,var(--border) 62%,transparent);
+  background:color-mix(in srgb,var(--background) 38%,transparent);
+  color:var(--foreground);font-size:12px;font-weight:500;line-height:1.45;
+}
+.deal-details-grid>div> b:has(.deal-stage-pill){
+  display:flex;align-items:center;min-height:38px;width:100%;padding:0 10px;
+  border:1px solid color-mix(in srgb,var(--border) 62%,transparent);
+  background:color-mix(in srgb,var(--background) 38%,transparent);
+}
+.deal-details-grid .deal-details-wide>p{
+  min-height:38px;padding:9px 10px;border:1px solid color-mix(in srgb,var(--border) 62%,transparent);
+  background:color-mix(in srgb,var(--background) 38%,transparent);color:var(--foreground);
+}
+.deal-details-grid input:not([type=checkbox]),.deal-details-grid [role=combobox]{min-height:38px;height:38px;font-size:12px}
+.deal-details-grid textarea{font-size:12px}
+.deal-related-group{padding:14px 0 16px}
+.deal-related-row{
+  min-height:54px;margin:7px 0;padding:9px 11px;gap:12px;
+  border:1px solid color-mix(in srgb,var(--border) 72%,transparent);
+  background:color-mix(in srgb,var(--background) 32%,transparent);
+}
+.deal-related-row b{font-size:12px;font-weight:650;line-height:1.4}
+.deal-related-row small{font-size:10px;line-height:1.45}
+.deal-related-row strong{font-size:11px;font-weight:650}
+.deal-related-avatar{width:34px;height:34px;font-size:10px}
+.deal-product-icon{width:34px;height:34px;font-size:20px}
+.deal-related-editor{margin:10px 0 12px}
