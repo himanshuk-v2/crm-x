@@ -19,41 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d5",
-      "name": "Storage system",
-      "companyId": "c2",
-      "contactIds": [
-        "p3"
-      ],
-      "productIds": [
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Negotiation",
-      "value": 6800000,
-      "closingDate": "2026-11-28",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Order confirmed."
-    },
-    {
-      "stage": "Proposal",
-      "value": 0,
-      "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
-      ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
-    },
-    {
       "id": "d1",
       "name": "Bath rug material handling",
       "companyId": "c1",
@@ -107,6 +72,41 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "Existing customer",
       "notes": "Commercial terms under review."
+    },
+    {
+      "stage": "Qualified",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
+    },
+    {
+      "id": "d5",
+      "name": "Storage system",
+      "companyId": "c2",
+      "contactIds": [
+        "p3"
+      ],
+      "productIds": [
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Proposal",
+      "value": 6800000,
+      "closingDate": "2026-11-28",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Order confirmed."
     }
   ]
 }
