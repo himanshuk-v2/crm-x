@@ -23,7 +23,7 @@ const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value || 0);
 const initials = (value: string) => value.split(" ").map(part => part[0]).slice(0, 2).join("").toUpperCase();
 
-export default function DealPage({ pipelineSlug, dealSlug }: { pipelineSlug: string; dealSlug: string }) {
+export default function DealPage({ pipelineSlug, dealSlug, embedded = false }: { pipelineSlug: string; dealSlug: string; embedded?: boolean }) {
   const [db, setDb] = useState<DB | null>(null);
   const [loadError, setLoadError] = useState("");
   const [deal, setDeal] = useState<Deal | null>(null);
@@ -138,16 +138,16 @@ export default function DealPage({ pipelineSlug, dealSlug }: { pipelineSlug: str
   };
 
   const backToPipeline = () => { if (pipeline) window.location.href = "/pipelines?pipeline=" + encodeURIComponent(slugify(pipeline.name)); };
-  if (!db || !deal || !pipeline) return <div className="deal-page-loading">{loadError ? <div><b>Deal unavailable</b><p>{loadError}</p><Button className="outline" onClick={() => { window.location.href = "/pipelines"; }}>Back to pipelines</Button></div> : "CRM-X"}</div>;
+  if (!db || !deal || !pipeline) return <div className={embedded ? "deal-page-loading deal-page-loading-embedded" : "deal-page-loading"}>{loadError ? <div><b>Deal unavailable</b><p>{loadError}</p><Button className="outline" onClick={() => { window.location.href = "/pipelines"; }}>Back to pipelines</Button></div> : "CRM-X"}</div>;
 
   const contacts = db.contacts.filter(item => (deal.contactIds || []).includes(item.id));
   const products = db.products.filter(item => (deal.productIds || []).includes(item.id));
   const fieldValue = (key: keyof Deal) => String(form[key] ?? "");
   const labelDate = (value: string) => value ? new Date(value).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 
-  return <div className="deal-page-shell">
-    <header className="deal-page-topbar"><button className="deal-page-brand" onClick={() => { window.location.href = "/pipelines"; }}><span className="deal-page-brandmark">x</span><b>{db.brand || "CRM-X"}</b></button><span className="deal-page-topbar-label">SALES WORKSPACE</span></header>
-    <main className="deal-page-main">
+  return <div className={embedded ? "deal-page-embedded" : "deal-page-shell"}>
+    {!embedded && <header className="deal-page-topbar"><button className="deal-page-brand" onClick={() => { window.location.href = "/pipelines"; }}><span className="deal-page-brandmark">x</span><b>{db.brand || "CRM-X"}</b></button><span className="deal-page-topbar-label">SALES WORKSPACE</span></header>}
+    <div className={embedded ? "deal-page-main deal-page-main-embedded" : "deal-page-main"}>
       <nav className="deal-breadcrumb" aria-label="Breadcrumb"><span>Pipeline</span><span className="deal-breadcrumb-separator">›</span><a href={"/pipelines?pipeline=" + encodeURIComponent(slugify(pipeline.name))}>{pipeline.name}</a><span className="deal-breadcrumb-separator">›</span><b>{deal.name}</b></nav>
       <div className="deal-page-heading"><div><div className="deal-page-eyebrow">{pipeline.name} · #{deal.id.toUpperCase()}</div><h1>{pipeline.name}</h1><p>{deal.name}{company ? " · " + company.name : ""}</p></div><div className="deal-page-heading-actions"><Button className="outline" onClick={backToPipeline}><ArrowLeft size={15}/> Back to pipeline</Button><Button className="primary" onClick={() => { setForm({ ...deal }); setEditing(true); }}><Pencil size={15}/> Edit deal</Button></div></div>
       <Tabs value={tab} onValueChange={setTab}><TabsList className="deal-page-tabs"><TabsTrigger value="discussion">Discussion</TabsTrigger><TabsTrigger value="details">Details</TabsTrigger></TabsList></Tabs>
@@ -158,7 +158,7 @@ export default function DealPage({ pipelineSlug, dealSlug }: { pipelineSlug: str
       {tab === "details" && <div className="deal-details-layout"><section className="deal-details-card"><div className="deal-section-heading"><div><h2>Deal information</h2><p>Core details and sales ownership.</p></div><Button className="outline" onClick={() => { setForm({ ...deal }); setEditing(true); }}><Pencil size={14}/> Edit</Button></div><div className="deal-details-grid">
         <div><small>Deal name</small><b>{deal.name}</b></div><div><small>Pipeline</small><b>{pipeline.name}</b></div><div><small>Company</small><b>{company?.name || "—"}</b></div><div><small>Stage</small><b><span className="deal-stage-pill">{deal.stage}</span></b></div><div><small>Deal value</small><b>{money(deal.value)}</b></div><div><small>Closing date</small><b>{deal.closingDate || "—"}</b></div><div><small>Owner</small><b>{deal.owner || "—"}</b></div><div><small>Lead source</small><b>{deal.source || "—"}</b></div><div className="deal-details-wide"><small>Notes</small><p>{deal.notes || "No notes added."}</p></div>
       </div></section><section className="deal-details-card"><div className="deal-section-heading"><div><h2>Related records</h2><p>Contacts and products linked to this deal.</p></div></div><div className="deal-related-group"><h3>Contacts <span>{contacts.length}</span></h3>{contacts.length ? contacts.map(item => <div className="deal-related-row" key={item.id}><span className="deal-related-avatar">{initials(item.firstName + " " + item.lastName)}</span><div><b>{item.firstName} {item.lastName}</b><small>{item.title || "—"} · {item.email || "No email"}</small></div></div>) : <p className="deal-muted">No contacts linked.</p>}</div><div className="deal-related-group"><h3>Products <span>{products.length}</span></h3>{products.length ? products.map(item => <div className="deal-related-row" key={item.id}><span className="deal-product-icon">◇</span><div><b>{item.name}</b><small>{item.code || "—"}</small></div><strong>{money(item.price)}</strong></div>) : <p className="deal-muted">No products linked.</p>}</div></section></div>}
-    </main>
+    </div>
     {editing && <Dialog open onOpenChange={open => !open && setEditing(false)}><DialogContent className="deal-edit-dialog"><div className="deal-edit-head"><div><h2>Edit deal</h2><p>Update the details for this opportunity.</p></div><Button variant="ghost" onClick={() => setEditing(false)}><X size={18}/></Button></div><div className="deal-edit-body">
       <Label>Deal name<Input value={fieldValue("name")} onChange={event => updateField("name", event.target.value)}/></Label>
       <Label>Pipeline<Select value={String(form.pipelineId || deal.pipelineId)} onValueChange={value => updateField("pipelineId", value)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{db.pipelines.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></Label>
