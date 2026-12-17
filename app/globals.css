@@ -556,6 +556,10 @@
 .deal-page-tabs{display:flex;gap:25px;height:auto;background:transparent;border-radius:0;border-bottom:1px solid var(--border);padding:0;margin-bottom:22px}
 .deal-page-tabs [role=tab]{height:auto;border-radius:0;background:transparent;padding:12px 2px;color:var(--muted-foreground);box-shadow:none}
 .deal-page-tabs [role=tab][data-state=active]{color:var(--primary);border-bottom:2px solid var(--primary);font-weight:700}
+/* Pipeline selectors use the same typography, spacing and active state as deal-page tabs. */
+.pipeline-tabs{display:flex;align-items:center;gap:25px;height:auto;background:transparent;border-radius:0;padding:0}
+.pipeline-tabs [role=tab]{height:auto;border-radius:0;background:transparent;padding:12px 2px;color:var(--muted-foreground);font-size:14px;font-weight:500;box-shadow:none}
+.pipeline-tabs [role=tab][data-state=active]{color:var(--primary);border-bottom:2px solid var(--primary);font-weight:700}
 .deal-discussion-layout{max-width:900px;display:grid;gap:22px}
 .deal-discussion-composer,.deal-details-card{background:var(--card);border:1px solid var(--border);padding:20px}
 .deal-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
