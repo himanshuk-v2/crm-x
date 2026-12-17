@@ -19,40 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d1",
-      "name": "Bath rug material handling",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "value": 18500000,
-      "closingDate": "2027-02-15",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Share reference report and confirm plant layout.",
-      "currency": "EUR"
-    },
-    {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 120000,
-      "id": "j38fkq8o",
-      "currency": "USD"
-    },
-    {
       "id": "d2",
       "name": "Garment line automation",
       "companyId": "c3",
@@ -89,6 +55,38 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "pipelineId": "pl-botx"
     },
     {
+      "stage": "Contacted",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 120000,
+      "id": "j38fkq8o"
+    },
+    {
+      "id": "d1",
+      "name": "Bath rug material handling",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Qualified",
+      "value": 18500000,
+      "closingDate": "2027-02-15",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Share reference report and confirm plant layout."
+    },
+    {
       "id": "d3",
       "name": "Hansa Mixer Spare Parts",
       "companyId": "2pl5t19y",
@@ -100,7 +98,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
+      "stage": "Proposal",
       "value": 2450000,
       "closingDate": "2027-01-30",
       "owner": "ct0dzf8l",
