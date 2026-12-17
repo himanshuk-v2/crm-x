@@ -34,7 +34,6 @@ function SortableDealCard({deal,index,companyName,contactInitials,money,onOpenDe
   });
   return <div ref={ref} className={"kanban-sortable-item"+(isDragging?" is-dragging":"")+(isDropTarget?" is-drop-target":"")}>
     <Card className="deal-card" onClick={()=>onOpenDeal(deal.id)}>
-      <div className="deal-card-top"><span className="deal-id">#{deal.id.toUpperCase()}</span><Button onClick={e=>{e.stopPropagation();onEditDeal(deal)}}>···</Button></div>
       <b>{deal.name}</b>
       <span className="company-name">{companyName(deal.companyId)||"No company"}</span>
       <div className="deal-card-foot"><b>{money(deal.value)}</b><span>{deal.closingDate||"No close date"}</span></div>
