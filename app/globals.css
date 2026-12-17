@@ -883,3 +883,13 @@
 .new-deal-value-row{gap:14px 16px}
 .new-deal-actions{position:sticky;bottom:0;z-index:10;background:var(--background);padding:14px 0 4px;margin-top:18px}
 @media(max-width:760px){.new-deal-sections{grid-template-columns:minmax(0,1fr);gap:12px}.new-deal-card{padding:16px}.new-deal-grid{gap:14px}.new-deal-actions{position:static}}
+
+
+/* Kanban status columns: rounded outer frame with status-specific top accents. */
+.board>.stage-col{
+  border-radius:7px;
+  border-top:8px solid var(--accent);
+  padding-top:9px;
+}
+.board>.stage-col[data-stage="won"]{border-top-color:#16a36a}
+.board>.stage-col[data-stage="lost"]{border-top-color:#d84b45}
