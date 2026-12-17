@@ -114,7 +114,7 @@ export default function DealPage({
   pipelineSlug: string;
   dealSlug: string;
   embedded?: boolean;
-  onWorkspaceUpdate?: (next: DB, dealId: string) => void;
+  onWorkspaceUpdate?: (next: DB, dealId: string) => Promise<void> | void;
 }) {
   const router = useRouter();
   const [db, setDb] = useState<DB | null>(null);
@@ -196,16 +196,18 @@ export default function DealPage({
     setForm((current) => ({ ...current, [key]: value }));
 
   const persist = async (next: DB, successMessage: string) => {
-    const response = await fetch("/api/crm-data", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    });
-    const result = await response.json();
-    if (!response.ok)
-      throw new Error(result.error || "Could not save changes to GitHub.");
+    if (deal?.id && onWorkspaceUpdate) {
+      await onWorkspaceUpdate(next, deal.id);
+    } else {
+      const response = await fetch("/api/crm-data", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save changes to GitHub.");
+    }
     setDb(next);
-    if (deal?.id) onWorkspaceUpdate?.(next, deal.id);
     const current = next.deals.find((item) => item.id === deal?.id);
     if (current) {
       setDeal(current);
