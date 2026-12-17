@@ -216,6 +216,37 @@ export default function DealPage({
     toast.success(successMessage);
   };
 
+  const updateDealStage = async (stage: string) => {
+    if (!db || !deal || stage === deal.stage) return;
+    setBusy(true);
+    try {
+      const nextDeal = { ...deal, stage };
+      const next = {
+        ...db,
+        deals: db.deals.map((item) => item.id === deal.id ? nextDeal : item),
+        auditLog: [
+          ...(db.auditLog || []),
+          {
+            id: uid(),
+            at: new Date().toISOString(),
+            entity: "Deal",
+            action: "updated",
+            recordId: deal.id,
+            title: deal.name,
+            details: "Deal stage changed from " + deal.stage + " to " + stage,
+            before: deal,
+            after: nextDeal,
+          },
+        ],
+      };
+      await persist(next, "Deal stage updated.");
+    } catch (error: any) {
+      toast.error(error.message || "Could not update deal stage.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const saveDetails = async () => {
     if (!db || !deal) return;
     if (!String(form.name || "").trim()) {
@@ -649,11 +680,20 @@ export default function DealPage({
                   <small>Company</small>
                   {editing?<SearchChoice value={String(form.companyId||"")} options={[{value:"",label:"No company"},...db.companies.map(item=>({value:item.id,label:item.name,description:item.city||item.industry||""}))]} onChange={value=>{updateField("companyId",value);updateField("contactIds",(form.contactIds||[]).filter(id=>db.contacts.some(item=>item.id===id&&(!value||item.companyId===value))));}} placeholder="Search companies"/>:<b>{company?.name||"—"}</b>}
                 </div>
-                <div>
+                <div className="deal-stage-field">
                   <small>Stage</small>
-                  <b>
-                    {editing?<Select value={String(form.stage||"")} onValueChange={value=>updateField("stage",value)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{(db.pipelines.find(item=>item.id===String(form.pipelineId||deal.pipelineId))?.stages||stages).map((stage:string)=><SelectItem key={stage} value={stage}>{stage}</SelectItem>)}</SelectContent></Select>:<span className="deal-stage-pill">{deal.stage}</span>}
-                  </b>
+                  <Select
+                    value={String(editing ? form.stage || deal.stage : deal.stage)}
+                    disabled={busy}
+                    onValueChange={(value) => editing ? updateField("stage", value) : updateDealStage(value)}
+                  >
+                    <SelectTrigger className="deal-stage-select-trigger">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(db.pipelines.find(item=>item.id===String(editing ? form.pipelineId || deal.pipelineId : deal.pipelineId))?.stages||stages).map((stage:string)=><SelectItem key={stage} value={stage}>{stage}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <small>Deal value</small>
