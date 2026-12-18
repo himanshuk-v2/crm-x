@@ -223,6 +223,19 @@ const contactPath = (contact: Contact, db: DB) => {
   const duplicate = db.contacts.some((item) => item.id !== contact.id && [slugify([item.firstName, item.lastName].filter(Boolean).join(" ")), slugify(db.companies.find((company) => company.id === item.companyId)?.name || "")].filter(Boolean).join("-") === base);
   return "/contacts/" + (duplicate ? base + "-" + slugify(contact.id) : base);
 };
+const activateContactPhone = async (phone: string) => {
+  if (!phone) return;
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
+    window.location.href = "tel:" + phone.replace(/[^+\\d]/g, "");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(phone);
+    sonnerToast.success("Phone number copied.");
+  } catch {
+    sonnerToast.error("Could not copy phone number.");
+  }
+};
 const uid = () => Math.random().toString(36).slice(2, 10);
 const seed: DB = {
   pipelines: [
@@ -1852,8 +1865,8 @@ function App({
                                   </button>
                                 </div>
                               </TableCell>
-                              <TableCell>{c.email || "—"}</TableCell>
-                              <TableCell>{(c.phoneNumbers?.[0] || c.phone) ? <span>{c.phoneNumbers?.[0] || c.phone}<small className="contact-primary-indicator">PRIMARY</small></span> : "—"}</TableCell>
+                              <TableCell>{c.email ? <a className="contact-table-link" href={"mailto:" + c.email}>{c.email}</a> : "—"}</TableCell>
+                              <TableCell>{(c.phoneNumbers?.[0] || c.phone) ? <button type="button" className="contact-table-phone" onClick={() => activateContactPhone(c.phoneNumbers?.[0] || c.phone)}>{c.phoneNumbers?.[0] || c.phone}<small className="contact-primary-indicator">PRIMARY</small></button> : "—"}</TableCell>
                               <TableCell>
                                 {company(c.companyId)?.name || "—"}
                               </TableCell>
