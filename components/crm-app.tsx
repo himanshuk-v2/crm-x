@@ -17,9 +17,6 @@ import {
   Download,
   FileText,
   LoaderCircle,
-  Share2,
-  MessageCircle,
-  Mail as MailIcon,
   BriefcaseBusiness,
   Package,
   ListTodo,
@@ -523,7 +520,6 @@ function App({
     [page, setPage] = useState(initialPage),
     [query, setQuery] = useState(""),
     [contactsSearch, setContactsSearch] = useState(""),
-    [shareContactId, setShareContactId] = useState<string | null>(null),
     [contactTagFilter, setContactTagFilter] = useState(""),
     [contactRoleFilter, setContactRoleFilter] = useState(""),
     [modal, setModal] = useState<{ type: string; item?: any } | null>(null),
@@ -1842,7 +1838,6 @@ function App({
                           <TableHead>CITY</TableHead>
                           <TableHead>EMAIL ID</TableHead>
                           <TableHead>PHONE NUMBER</TableHead>
-                          <TableHead className="contacts-share-column" />
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -1871,14 +1866,6 @@ function App({
                                 <TableCell><span className="contact-table-truncate" title={c.city || ""}>{c.city || "—"}</span></TableCell>
                                 <TableCell>{c.email ? <a className="contact-table-link contact-table-truncate" title={c.email} href={"mailto:" + c.email}>{c.email}</a> : "—"}</TableCell>
                                 <TableCell>{primaryPhone ? <button type="button" className="contact-table-phone contact-table-truncate" title={primaryPhone} onClick={() => activateContactPhone(primaryPhone)}>{primaryPhone}</button> : "—"}</TableCell>
-                                <TableCell className="contacts-share-column">
-                                  <div className="contact-share-wrap">
-                                    <Button type="button" variant="ghost" className="contact-share-button" aria-label={"Share " + contactName} title="Share contact" onClick={(event) => { event.stopPropagation(); setShareContactId(c.id); }}>
-                                      <Share2 size={17}/>
-                                    </Button>
-
-                                  </div>
-                                </TableCell>
                               </TableRow>
                             );
                           })}
@@ -3068,46 +3055,6 @@ function App({
           </DialogContent>
         </Dialog>
       )}
-      <Dialog
-        open={!!shareContactId}
-        onOpenChange={(open) => !open && setShareContactId(null)}
-      >
-        <DialogContent className="crm-dialog-content modal contact-share-dialog">
-          <div className="modal-head">
-            <div>
-              <h2>Share contact</h2>
-              <p className="muted">Choose how you want to share this contact.</p>
-            </div>
-            <Button type="button" variant="ghost" onClick={() => setShareContactId(null)}>×</Button>
-          </div>
-          {(() => {
-            const contact = db.contacts.find((item) => item.id === shareContactId);
-            if (!contact) return <p className="muted">Contact not found.</p>;
-            const name = [contact.firstName, contact.lastName].filter(Boolean).join(" ");
-            const companyName = company(contact.companyId)?.name || "";
-            const phone = contact.phoneNumbers?.[0] || contact.phone || "";
-            return (
-              <div className="contact-share-dialog-options">
-                <button type="button" onClick={async () => {
-                  await shareContactAsVCard(contact, companyName);
-                  setShareContactId(null);
-                }}>
-                  <MessageCircle size={17} /> <span><b>WhatsApp</b><small>Share as a saveable contact card</small></span>
-                </button>
-                <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + name) + "&body=" + encodeURIComponent([name, contact.designation || contact.title, companyName, phone ? "Phone: " + phone : "", contact.email ? "Email: " + contact.email : ""].filter(Boolean).join("\n"))} onClick={() => setShareContactId(null)}>
-                  <MailIcon size={17} /> <span><b>Email</b><small>Share the contact details by email</small></span>
-                </a>
-                <button type="button" onClick={() => {
-                  downloadContactCsv(contact, companyName);
-                  setShareContactId(null);
-                }}>
-                  <FileText size={17} /> <span><b>Download CSV</b><small>Download a file that can be imported into contact tools</small></span>
-                </button>
-              </div>
-            );
-          })()}
-        </DialogContent>
-      </Dialog>
       <AlertDialog
         open={clearDataOpen}
         onOpenChange={(open) => {
@@ -5302,38 +5249,6 @@ function download(name: string, content: string, type: string) {
   a.download = name;
   a.click();
   URL.revokeObjectURL(a.href);
-}
-function vCardEscape(value: any) {
-  return String(value ?? "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
-}
-async function shareContactAsVCard(contact: any, companyName: string) {
-  const firstName = String(contact.firstName || "").trim();
-  const lastName = String(contact.lastName || "").trim();
-  const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Contact";
-  const phone = contact.phoneNumbers?.[0] || contact.phone || "";
-  const lines = [
-    "BEGIN:VCARD",
-    "VERSION:3.0",
-    "N:" + vCardEscape(lastName) + ";" + vCardEscape(firstName) + ";;;",
-    "FN:" + vCardEscape(fullName),
-    contact.designation || contact.title ? "TITLE:" + vCardEscape(contact.designation || contact.title) : "",
-    companyName ? "ORG:" + vCardEscape(companyName) : "",
-    phone ? "TEL;TYPE=CELL:" + vCardEscape(phone) : "",
-    contact.email ? "EMAIL;TYPE=INTERNET:" + vCardEscape(contact.email) : "",
-    contact.city || contact.state ? "ADR;TYPE=WORK:;;;" + vCardEscape(contact.city) + ";" + vCardEscape(contact.state) + ";;;" : "",
-    "END:VCARD",
-  ].filter(Boolean).join("\r\n") + "\r\n";
-  const file = new File([lines], fullName.replace(/[^a-z0-9-_]+/gi, "-") + ".vcf", { type: "text/vcard" });
-  try {
-    if (navigator.share && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: fullName, text: "Save this contact" });
-      return;
-    }
-  } catch (error: any) {
-    if (error?.name === "AbortError") return;
-  }
-  download(file.name, lines, "text/vcard;charset=utf-8");
-  sonnerToast.info("Contact card downloaded. Attach the .vcf file in WhatsApp to share it.");
 }
 function downloadContactCsv(contact: any, companyName: string) {
   const firstName = String(contact.firstName || "");
