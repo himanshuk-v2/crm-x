@@ -60,7 +60,9 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "Pivottex"
     ],
     "description": "Mr. Maruthi is very supportive.",
-    "birthday": ""
+    "birthday": "",
+    "city": "Namakkal",
+    "state": "Tamil Nadu"
   },
   {
     "firstName": "Smruti",
