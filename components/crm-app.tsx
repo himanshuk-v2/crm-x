@@ -614,12 +614,13 @@ function App({
     [pipelineActionOpen, setPipelineActionOpen] = useState(false),
     [pipelineEditName, setPipelineEditName] = useState(""),
     [pipelineDeleteOpen, setPipelineDeleteOpen] = useState(false),
-    [pipelineDeleteText, setPipelineDeleteText] = useState("");  const dbRef = useRef(db);
+    [pipelineDeleteText, setPipelineDeleteText] = useState("");  const skipAutoSaveRef = useRef<DB | null>(cachedWorkspace);
+  const dbRef = useRef(db);
   const setDb: React.Dispatch<React.SetStateAction<DB>> = (value) => {
     const next = typeof value === 'function' ? (value as (previous: DB) => DB)(dbRef.current) : value;
     dbRef.current = next;
     setDbState(next);
-    void savePendingWorkspace(next).catch((error) => {
+    if (skipAutoSaveRef.current !== next) void savePendingWorkspace(next).catch((error) => {
       console.error("CRM-X local recovery save failed:", error);
       sonnerToast.error("Local recovery could not be saved. Please keep this tab open until GitHub sync completes.");
     });
@@ -685,7 +686,6 @@ function App({
     document.head.appendChild(icon);
   }, [faviconVersion]);
 
-  const skipAutoSaveRef = useRef<DB | null>(cachedWorkspace);
   const savePendingRef = useRef(0);
   const trackSave = (task: Promise<any>) => {
     savePendingRef.current += 1;
@@ -835,11 +835,6 @@ function App({
     if (!brandNameFocusedRef.current) setBrandNameDraft(db.brand || "");
   }, [db.brand]);
   useEffect(() => {
-    if (cachedWorkspace) {
-      setActivePipeline(cachedWorkspace.pipelines[0]?.name || "");
-      setReady(true);
-      return;
-    }
     let cancelled = false;
     (async () => {
       try {
@@ -860,6 +855,11 @@ function App({
           } catch (recoveryError: any) {
             if (!cancelled) sonnerToast.error("Recovered your unsynced changes on this device. GitHub sync will be retried: " + recoveryError.message);
           }
+          return;
+        }
+        if (cachedWorkspace) {
+          setActivePipeline(cachedWorkspace.pipelines[0]?.name || "");
+          setReady(true);
           return;
         }
         const response = await fetch("/api/crm-data", { cache: "no-store" });
@@ -1822,6 +1822,7 @@ function App({
                       ...(db.auditLog || []),
                     ],
                   };
+                  await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
                       method: "PATCH",
@@ -1862,6 +1863,7 @@ function App({
                       ...(db.auditLog || []),
                     ],
                   };
+                  await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
                       method: "PUT",
@@ -1887,6 +1889,7 @@ function App({
                   return deal.id;
                 },
                 onWorkspaceUpdate: async (next: DB, dealId: string) => {
+                  await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
                       method: "PUT",
