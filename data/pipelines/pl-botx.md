@@ -19,6 +19,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
+      "productIds": [],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "currency": "USD",
+      "value": 80000,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
+    },
+    {
       "id": "d1",
       "name": "Bath rug material handling",
       "companyId": "c1",
@@ -38,21 +55,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "EUR"
     },
     {
-      "id": "jap4bhv8",
-      "name": "Quadruped for Atlas Exports",
-      "companyId": "2pl5t19y",
+      "id": "d2",
+      "name": "Garment line automation",
+      "companyId": "c3",
       "contactIds": [
-        "bywtem87"
+        "p2"
       ],
-      "productIds": [],
+      "productIds": [
+        "r1",
+        "r3"
+      ],
       "pipelineId": "pl-botx",
       "stage": "New",
-      "currency": "USD",
-      "value": 80000,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
+      "value": 22000000,
+      "closingDate": "2027-03-20",
+      "owner": "Himanshu",
+      "source": "ITME 2026",
+      "notes": "16 lines, 416 workstations."
     },
     {
       "stage": "New",
@@ -70,25 +89,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "name": "smartmrt",
       "id": "2pcchhdp",
       "pipelineId": "pl-botx"
-    },
-    {
-      "id": "d2",
-      "name": "Garment line automation",
-      "companyId": "c3",
-      "contactIds": [
-        "p2"
-      ],
-      "productIds": [
-        "r1",
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 22000000,
-      "closingDate": "2027-03-20",
-      "owner": "Himanshu",
-      "source": "ITME 2026",
-      "notes": "16 lines, 416 workstations."
     },
     {
       "id": "d3",
