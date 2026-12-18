@@ -1404,6 +1404,37 @@ function App({
   const dueTasks = db.tasks.filter(
     (x) => x.status !== "Completed" && x.dueDate <= today,
   ).length;
+  const latestSaveEvent = (db.auditLog || [])[0];
+  const saveActionLabel = latestSaveEvent
+    ? latestSaveEvent.action === "created"
+      ? "Creating"
+      : latestSaveEvent.action === "updated" || latestSaveEvent.action === "stage_changed" || latestSaveEvent.action === "status_changed"
+        ? "Updating"
+        : latestSaveEvent.action === "deleted" || latestSaveEvent.action === "activity_deleted"
+          ? "Deleting"
+          : "Saving"
+    : "Saving";
+  const headerStatus = !ready
+    ? "Loading workspace..."
+    : faviconUploading
+      ? "Uploading favicon..."
+      : backupBusy
+        ? reportMode === "sales-control"
+          ? "Generating sales report..."
+          : importCandidate
+            ? "Restoring backup..."
+            : "Preparing backup..."
+        : exchangeRatesLoading
+          ? "Updating exchange rates..."
+          : isSaving
+            ? latestSaveEvent?.action === "activity_added"
+              ? "Saving activity..."
+              : latestSaveEvent?.action === "activity_deleted"
+                ? "Deleting activity..."
+                : latestSaveEvent?.entity
+                  ? `${saveActionLabel} ${latestSaveEvent.entity.toLowerCase()}...`
+                  : "Saving changes..."
+            : "";
   const sortedLogs = [...(db.auditLog || [])].sort(
     (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
   );
@@ -1554,14 +1585,14 @@ function App({
         )}
 
         <div className="top-actions">
-          <span
-            className={`save-status${!ready || isSaving ? " is-active" : ""}`}
-            role="status"
-            aria-label={!ready ? "Loading CRM data" : "Saving CRM data"}
-            aria-hidden={ready && !isSaving}
-          >
-            <LoaderCircle size={17} strokeWidth={2} />
-          </span>
+          {headerStatus && (
+            <span className="header-process-status" role="status" aria-live="polite">
+              <span className="header-process-label">{headerStatus}</span>
+              <span className="save-status is-active" aria-hidden="true">
+                <LoaderCircle size={16} strokeWidth={2} />
+              </span>
+            </span>
+          )}
           <Button
             className="icon-btn notification-button"
             title="Notifications"
