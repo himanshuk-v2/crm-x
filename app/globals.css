@@ -1170,3 +1170,12 @@ h1{font-size:30px!important}
 /* Keep the Settings heading and cards centered within the workspace. */
 .settings-page-head{justify-content:center;text-align:center}
 .settings-page-head>div{width:100%;text-align:center}
+
+
+/* Workspace favicon upload and header mark. */
+.brandmark-image{width:27px;height:27px;object-fit:contain;flex:none}
+.favicon-upload-field{display:grid;gap:8px}
+.favicon-upload-row{display:flex;align-items:center;gap:12px}
+.favicon-upload-row input[type=file]{min-width:0;flex:1}
+.favicon-preview{width:36px;height:36px;object-fit:contain;border:1px solid var(--line);background:var(--surface);padding:4px}
+.favicon-upload-hint{display:block;color:var(--muted);font-size:11px;font-weight:400}
