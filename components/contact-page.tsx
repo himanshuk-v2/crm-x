@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, MapPin, Plus, Save, Pencil, X, ExternalLink, Copy, Phone, Mail, Linkedin } from "lucide-react";
+import { ArrowLeft, MapPin, Plus, Save, Pencil, X, ExternalLink, Phone, Mail, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -80,7 +80,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
   const addTag = (tag: string) => { const value = tag.trim(); if (value && !form.tags.includes(value)) set("tags", [...form.tags, value]); setTagSearch(""); };
   const mapHref = form.locationSource === "current" && form.locationCoordinates
     ? "https://www.google.com/maps?q=" + encodeURIComponent(form.locationCoordinates)
-    : form.locationLink;
+    : form.locationLink ? (/^https?:\\/\\//i.test(form.locationLink) ? form.locationLink : "https://" + form.locationLink) : "";
   const handleLocation = () => {
     if (!navigator.geolocation) { toast.error("Location is not available on this device."); return; }
     navigator.geolocation.getCurrentPosition(
