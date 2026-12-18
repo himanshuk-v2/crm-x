@@ -1067,3 +1067,13 @@
  .contacts-table th,.contacts-table td{font-size:13px}
  .contacts-table tbody td{height:52px}
 }
+
+
+/* Sonner notifications: flat rectangular style with no close control or shadow. */
+[data-sonner-toaster] [data-sonner-toast] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+[data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+  display: none !important;
+}
