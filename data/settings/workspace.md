@@ -7,7 +7,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   "contactTags": [
     "Pivottex"
   ],
-  "brand": "Turel Te",
+  "brand": "Turel Tex",
   "theme": "light",
   "accent": "#ef4444"
 }
