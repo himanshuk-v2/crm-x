@@ -2467,7 +2467,7 @@ function App({
               )}
               {page === "Settings" && (
                 <>
-                  <div className="page-head">
+                  <div className="page-head settings-page-head">
                     <div>
                       <div className="eyebrow">PREFERENCES</div>
                       <h1>Settings</h1>
@@ -2629,7 +2629,7 @@ function App({
                         ＋ Add user
                       </Button>
                     </Card>
-                    <Card className="settings-card">
+                    <Card className="settings-card workspace-identity-card">
                       <h3>Workspace identity</h3>
                       <p>Set the name shown across your CRM.</p>
                       <Label>
