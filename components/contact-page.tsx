@@ -70,7 +70,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
       tags: Array.isArray(contact.tags) ? contact.tags : [],
       locationSource: contact.locationSource || "manual",
     });
-  }, [db, contact, isNew]);
+  }, [contact?.id, isNew]);
 
   const set = (key: string, value: any) => setForm((current: any) => ({ ...current, [key]: value }));
   const setPhone = (index: number, value: string) => setForm((current: any) => ({ ...current, phoneNumbers: current.phoneNumbers.map((x: string, i: number) => i === index ? value : x) }));
