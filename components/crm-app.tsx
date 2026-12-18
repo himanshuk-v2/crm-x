@@ -499,6 +499,78 @@ const emptyDB = (): DB => JSON.parse(JSON.stringify(seed));
 let cachedWorkspace: DB | null = null;
 // Keep writes ordered even when Next.js remounts CRMApp during route changes.
 let workspaceSaveQueue: Promise<any> = Promise.resolve();
+type PendingWorkspace = { revision: string; savedAt: string; db: DB };
+const PENDING_WORKSPACE_DB = "crm-x-recovery";
+const PENDING_WORKSPACE_STORE = "pending";
+function openPendingWorkspaceDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(PENDING_WORKSPACE_DB, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(PENDING_WORKSPACE_STORE)) request.result.createObjectStore(PENDING_WORKSPACE_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Could not open local recovery storage."));
+  });
+}
+async function savePendingWorkspace(db: DB): Promise<number> {
+  const revision = crypto.randomUUID();
+  const connection = await openPendingWorkspaceDb();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = connection.transaction(PENDING_WORKSPACE_STORE, "readwrite");
+    transaction.objectStore(PENDING_WORKSPACE_STORE).put({ revision, savedAt: new Date().toISOString(), db }, "workspace");
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("Could not save the local recovery copy."));
+    transaction.onabort = () => reject(transaction.error || new Error("Local recovery save was interrupted."));
+  });
+  connection.close();
+  return revision;
+}
+async function readPendingWorkspace(): Promise<PendingWorkspace | null> {
+  if (typeof indexedDB === 'undefined') return null;
+  const connection = await openPendingWorkspaceDb();
+  const record = await new Promise<PendingWorkspace | null>((resolve, reject) => {
+    const request = connection.transaction(PENDING_WORKSPACE_STORE, "readonly").objectStore(PENDING_WORKSPACE_STORE).get("workspace");
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error || new Error("Could not read local recovery data."));
+  });
+  connection.close();
+  return record;
+}
+async function clearPendingWorkspace(revision?: number): Promise<void> {
+  if (typeof indexedDB === 'undefined') return;
+  const connection = await openPendingWorkspaceDb();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = connection.transaction(PENDING_WORKSPACE_STORE, "readwrite");
+    const store = transaction.objectStore(PENDING_WORKSPACE_STORE);
+    if (revision === undefined) store.delete("workspace");
+    else {
+      const request = store.get("workspace");
+      request.onsuccess = () => { if (request.result?.revision === revision) store.delete('workspace'); };
+    }
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("Could not clear synced recovery data."));
+  });
+  connection.close();
+}
+let pendingWorkspaceRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingWorkspaceRetryDelay = 5000;
+async function syncPendingWorkspaceToGitHub(): Promise<void> {
+  const pending = await readPendingWorkspace();
+  if (!pending?.db) return;
+  const response = await fetch("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pending.db) });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "GitHub sync failed.");
+  await clearPendingWorkspace(pending.revision);
+  pendingWorkspaceRetryDelay = 5000;
+}
+function schedulePendingWorkspaceRetry(): void {
+  if (typeof window === 'undefined' || pendingWorkspaceRetryTimer) return;
+  pendingWorkspaceRetryTimer = window.setTimeout(async () => {
+    pendingWorkspaceRetryTimer = null;
+    try { await syncPendingWorkspaceToGitHub(); }
+    catch { pendingWorkspaceRetryDelay = Math.min(pendingWorkspaceRetryDelay * 2, 60000); schedulePendingWorkspaceRetry(); }
+  }, pendingWorkspaceRetryDelay);
+}
 function App({
   initialPage = "Pipelines",
   children,
@@ -527,10 +599,11 @@ function App({
   const [faviconVersion, setFaviconVersion] = useState(0);
   const [faviconExists, setFaviconExists] = useState(true);
   const [faviconUploading, setFaviconUploading] = useState(false);
+  const [headerProgress, setHeaderProgress] = useState<number | null>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
   const brandNameFocusedRef = useRef(false);
   const brandNameSavePendingRef = useRef(false);
-  const [db, setDb] = useState<DB>(() => cachedWorkspace || emptyDB()),
+  const [db, setDbState] = useState<DB>(() => cachedWorkspace || emptyDB()),
     [ready, setReady] = useState(() => cachedWorkspace !== null),
     [isSaving, setIsSaving] = useState(false),
     [page, setPage] = useState(initialPage),
@@ -559,6 +632,17 @@ function App({
     [pipelineEditName, setPipelineEditName] = useState(""),
     [pipelineDeleteOpen, setPipelineDeleteOpen] = useState(false),
     [pipelineDeleteText, setPipelineDeleteText] = useState("");
+  const skipAutoSaveRef = useRef<DB | null>(cachedWorkspace);
+  const dbRef = useRef(db);
+  const setDb: React.Dispatch<React.SetStateAction<DB>> = (value) => {
+    const next = typeof value === 'function' ? (value as (previous: DB) => DB)(dbRef.current) : value;
+    dbRef.current = next;
+    setDbState(next);
+    if (skipAutoSaveRef.current !== next) void savePendingWorkspace(next).catch((error) => {
+      console.error("CRM-X local recovery save failed:", error);
+      sonnerToast.error("Local recovery could not be saved. Please keep this tab open until GitHub sync completes.");
+    });
+  };
   const uploadFavicon = async (file: File | null) => {
     if (!file) return;
     const allowedTypes = ["image/png", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml"];
@@ -580,14 +664,27 @@ function App({
         reader.onerror = () => reject(new Error("Could not read the selected file."));
         reader.readAsDataURL(file);
       });
-      const response = await fetch("/api/favicon", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data, mimeType: file.type }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Favicon upload failed.");
+      const result = await new Promise<any>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", "/api/favicon");
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) setHeaderProgress(Math.round((event.loaded / event.total) * 100));
+        };
+        xhr.onload = () => {
+          let payload: any = {};
+          try { payload = JSON.parse(xhr.responseText || "{}"); } catch {}
+          if (xhr.status >= 200 && xhr.status < 300) resolve(payload);
+          else reject(new Error(payload.error || "Favicon upload failed."));
+        };
+        xhr.onerror = () => reject(new Error("Favicon upload failed. Please check your connection."));
+        xhr.send(JSON.stringify({ data, mimeType: file.type }));
+      });
       setFaviconVersion(Date.now());
       setFaviconExists(true);
       sonnerToast.success("Favicon updated.");
     } catch (error: any) { sonnerToast.error(error.message || "Could not upload favicon."); }
-    finally { setFaviconUploading(false); if (faviconInputRef.current) faviconInputRef.current.value = ""; }
+    finally { setFaviconUploading(false); setHeaderProgress(null); if (faviconInputRef.current) faviconInputRef.current.value = ""; }
   };
   const [inrRates, setInrRates] = useState<Record<string, number>>({ INR: 1 }),
     [exchangeRatesLoading, setExchangeRatesLoading] = useState(false),
@@ -607,7 +704,6 @@ function App({
     document.head.appendChild(icon);
   }, [faviconVersion]);
 
-  const skipAutoSaveRef = useRef<DB | null>(cachedWorkspace);
   const savePendingRef = useRef(0);
   const trackSave = (task: Promise<any>) => {
     savePendingRef.current += 1;
@@ -713,6 +809,8 @@ function App({
     setBackupBusy(true);
     try {
       await workspaceSaveQueue;
+      const recoverySnapshot = { ...emptyDB(), ...importCandidate };
+      const recoveryRevision = await savePendingWorkspace(recoverySnapshot);
       const response = await trackSave(
         fetch("/api/crm-data", {
           method: "PUT",
@@ -732,6 +830,7 @@ function App({
           ? importCandidate.companyNotes
           : [],
       };
+      await clearPendingWorkspace(recoveryRevision);
       cachedWorkspace = restored;
       skipAutoSaveRef.current = restored;
       setDb(restored);
@@ -757,16 +856,55 @@ function App({
     if (!brandNameFocusedRef.current) setBrandNameDraft(db.brand || "");
   }, [db.brand]);
   useEffect(() => {
-    if (cachedWorkspace) {
-      setActivePipeline(cachedWorkspace.pipelines[0]?.name || "");
-      setReady(true);
-      return;
-    }
     let cancelled = false;
     (async () => {
       try {
+        const pending = await readPendingWorkspace();
+        if (cancelled) return;
+        if (pending?.db) {
+          const recovered = { ...emptyDB(), ...pending.db };
+          dbRef.current = recovered;
+          cachedWorkspace = recovered;
+          setDbState(recovered);
+          setActivePipeline(recovered.pipelines[0]?.name || "");
+          setReady(true);
+          try {
+            const recoveryResponse = await fetch("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recovered) });
+            const recoveryResult = await recoveryResponse.json();
+            if (!recoveryResponse.ok) throw new Error(recoveryResult.error || "GitHub recovery sync failed.");
+            await clearPendingWorkspace(pending.revision);
+          } catch (recoveryError: any) {
+            schedulePendingWorkspaceRetry();
+            if (!cancelled) sonnerToast.error("Recovered your unsynced changes on this device. GitHub sync will be retried: " + recoveryError.message);
+          }
+          return;
+        }
+        if (cachedWorkspace) {
+          setActivePipeline(cachedWorkspace.pipelines[0]?.name || "");
+          setReady(true);
+          return;
+        }
         const response = await fetch("/api/crm-data", { cache: "no-store" });
-        const result = await response.json();
+        let result: any;
+        const totalBytes = Number(response.headers.get("content-length") || 0);
+        if (response.body && totalBytes > 0) {
+          const reader = response.body.getReader();
+          const chunks: Uint8Array[] = [];
+          let loadedBytes = 0;
+          while (true) {
+            const part = await reader.read();
+            if (part.done) break;
+            chunks.push(part.value);
+            loadedBytes += part.value.length;
+            setHeaderProgress(Math.min(99, Math.round((loadedBytes / totalBytes) * 100)));
+          }
+          const body = new Uint8Array(loadedBytes);
+          let offset = 0;
+          chunks.forEach((chunk) => { body.set(chunk, offset); offset += chunk.length; });
+          result = JSON.parse(new TextDecoder().decode(body));
+        } else {
+          result = await response.json();
+        }
         if (!response.ok)
           throw new Error(
             result.error || "Could not load CRM data from GitHub.",
@@ -825,7 +963,8 @@ function App({
         document.documentElement.style.setProperty("--crm-accent", merged.accent || "#16a36a");
         cachedWorkspace = merged;
         skipAutoSaveRef.current = merged;
-        setDb(merged);
+        dbRef.current = merged;
+        setDbState(merged);
         const requestedPipeline = new URLSearchParams(
           window.location.search,
         ).get("pipeline");
@@ -834,7 +973,9 @@ function App({
         );
         setActivePipeline(requested?.name || merged.pipelines[0]?.name || "");
         setReady(true);
+        setHeaderProgress(null);
       } catch (error: any) {
+        setHeaderProgress(null);
         if (!cancelled)
           sonnerToast.error(
             "GitHub data could not be loaded: " + error.message,
@@ -877,13 +1018,17 @@ function App({
     }
     cachedWorkspace = db;
     const saveTask = workspaceSaveQueue.then(async () => {
+      const snapshot = dbRef.current;
+      cachedWorkspace = snapshot;
+      const revision = await savePendingWorkspace(snapshot);
       const response = await fetch("/api/crm-data", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(db),
+        body: JSON.stringify(snapshot),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "GitHub save failed");
+      await clearPendingWorkspace(revision);
       if (brandNameSavePendingRef.current) {
         brandNameSavePendingRef.current = false;
         sonnerToast.success("Brand name updated.");
@@ -895,6 +1040,7 @@ function App({
     );
     trackSave(saveTask).catch((error) => {
       if (brandNameSavePendingRef.current) brandNameSavePendingRef.current = false;
+      schedulePendingWorkspaceRetry();
       sonnerToast.error("Could not save to GitHub: " + error.message);
     });
   }, [db, ready]);
@@ -1587,9 +1733,18 @@ function App({
         <div className="top-actions">
           {headerStatus && (
             <span className="header-process-status" role="status" aria-live="polite">
-              <span className="header-process-label">{headerStatus}</span>
-              <span className="save-status is-active" aria-hidden="true">
-                <LoaderCircle size={16} strokeWidth={2} />
+              <span className="header-process-topline">
+                <span className="header-process-label">{headerStatus}</span>
+                <span className="save-status is-active" aria-hidden="true">
+                  <LoaderCircle size={16} strokeWidth={2} />
+                </span>
+              </span>
+              <span className="header-progress-meta">
+                <span>{headerProgress === null ? "Progress: In progress" : "Progress"}</span>
+                <span>{headerProgress === null ? "Working" : headerProgress + "%"}</span>
+              </span>
+              <span className={"header-progress-track" + (headerProgress === null ? " is-indeterminate" : "")} aria-hidden="true">
+                {headerProgress === null ? <span /> : <span style={{ width: headerProgress + "%" }} />}
               </span>
             </span>
           )}
@@ -1691,6 +1846,7 @@ function App({
                       ...(db.auditLog || []),
                     ],
                   };
+                  const localRecoveryRevision = await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
                       method: "PATCH",
@@ -1705,6 +1861,7 @@ function App({
                   });
                   workspaceSaveQueue = saveTask.then(() => undefined, () => undefined);
                   await trackSave(saveTask);
+                  await clearPendingWorkspace(localRecoveryRevision);
                   skipAutoSaveRef.current = next;
                   cachedWorkspace = next;
                   setDb(next);
@@ -1731,6 +1888,7 @@ function App({
                       ...(db.auditLog || []),
                     ],
                   };
+                  const localRecoveryRevision = await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
                       method: "PUT",
@@ -1746,6 +1904,7 @@ function App({
                     () => undefined,
                   );
                   await trackSave(saveTask);
+                  await clearPendingWorkspace(localRecoveryRevision);
                   skipAutoSaveRef.current = next;
                   cachedWorkspace = next;
                   setDb(next);
@@ -1756,6 +1915,7 @@ function App({
                   return deal.id;
                 },
                 onWorkspaceUpdate: async (next: DB, dealId: string) => {
+                  await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
                       method: "PUT",

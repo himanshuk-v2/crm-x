@@ -19,21 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "nnc2zs77",
-      "name": "adasdfasdf",
-      "companyId": "",
-      "contactIds": [],
-      "productIds": [],
-      "pipelineId": "swh2t87z",
-      "stage": "Negotiation",
-      "currency": "INR",
-      "value": 0,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
-    },
-    {
       "id": "zv9pfuj9",
       "name": "asdfasdf",
       "companyId": "",
@@ -59,13 +44,28 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r1"
       ],
       "pipelineId": "swh2t87z",
-      "stage": "New",
+      "stage": "Contacted",
       "currency": "EUR",
       "value": 1213.33,
       "closingDate": "2026-12-12",
       "owner": "hp7v7cwj",
       "source": "Factory Visit",
       "notes": "Urgent Deal"
+    },
+    {
+      "id": "nnc2zs77",
+      "name": "adasdfasdf",
+      "companyId": "",
+      "contactIds": [],
+      "productIds": [],
+      "pipelineId": "swh2t87z",
+      "stage": "Negotiation",
+      "currency": "INR",
+      "value": 0,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
     }
   ]
 }
