@@ -953,8 +953,9 @@
 .contact-profile-avatar{width:52px;height:52px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-size:17px;font-weight:800}
 .contact-profile-heading h1{margin:3px 0 4px;font-size:23px;line-height:1.25;font-weight:750;letter-spacing:-.55px}
 .contact-profile-heading p{margin:0;color:var(--muted);font-size:12px}
-.contact-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.contact-form-section{min-width:0;padding:18px;background:var(--surface);border:1px solid var(--line)}
+.contact-page-grid{column-count:2;column-gap:14px;column-fill:balance}
+.contact-form-section{display:inline-block;vertical-align:top;width:100%;min-width:0;margin:0 0 14px;padding:18px;background:var(--surface);border:1px solid var(--line);break-inside:avoid; -webkit-column-break-inside:avoid;transition:border-color .18s ease,background-color .18s ease}
+.contact-form-section:hover{border-color:color-mix(in srgb,var(--accent) 28%,var(--line))}
 .contact-section-heading{padding-bottom:13px;margin-bottom:15px;border-bottom:1px solid var(--line)}
 .contact-section-heading h2{margin:0;font-size:13px;line-height:1.4;font-weight:750;color:var(--text)}
 .contact-section-heading p{margin:4px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}
@@ -994,8 +995,8 @@
  .contact-profile-heading{gap:12px;padding-bottom:16px;margin-bottom:14px}
  .contact-profile-avatar{width:44px;height:44px;font-size:15px}
  .contact-profile-heading h1{font-size:19px}
- .contact-page-grid{grid-template-columns:minmax(0,1fr);gap:11px}
- .contact-form-section{padding:15px}
+ .contact-page-grid{column-count:1;column-gap:0}
+ .contact-form-section{padding:15px;margin-bottom:11px}
  .contact-fields.two{grid-template-columns:minmax(0,1fr)}
  .contact-field-wide{grid-column:auto}
  .contact-location-options button:nth-child(2){display:inline-flex}
