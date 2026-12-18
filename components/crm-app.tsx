@@ -603,6 +603,7 @@ function App({
   const faviconInputRef = useRef<HTMLInputElement>(null);
   const brandNameFocusedRef = useRef(false);
   const brandNameSavePendingRef = useRef(false);
+  const [saveStatusLabel, setSaveStatusLabel] = useState("Saving changes...");
   const [db, setDbState] = useState<DB>(() => cachedWorkspace || emptyDB()),
     [ready, setReady] = useState(() => cachedWorkspace !== null),
     [isSaving, setIsSaving] = useState(false),
@@ -715,7 +716,10 @@ function App({
     setIsSaving(true);
     return task.finally(() => {
       savePendingRef.current = Math.max(0, savePendingRef.current - 1);
-      if (savePendingRef.current === 0) setIsSaving(false);
+      if (savePendingRef.current === 0) {
+        setIsSaving(false);
+        setSaveStatusLabel("Saving changes...");
+      }
     });
   };
   const exportFullBackup = async () => {
@@ -1055,7 +1059,8 @@ function App({
     const t = setTimeout(() => setToast(""), 100);
     return () => clearTimeout(t);
   }, [toast]);
-  const update = <K extends keyof DB>(key: K, items: DB[K]) =>
+  const update = <K extends keyof DB>(key: K, items: DB[K]) => {
+    if (key === "deals") setSaveStatusLabel("Updating Deal...");
     setDb((d) => {
       const next = { ...d, [key]: items } as DB;
       const entityByKey: any = {
@@ -1234,6 +1239,7 @@ function App({
         ? { ...next, auditLog: [...(d.auditLog || []), ...events] }
         : next;
     });
+  };
   const filteredContacts = db.contacts.filter((c) => {
     const companyName = db.companies.find((item) => item.id === c.companyId)?.name || "";
     const searchable = [
@@ -1578,7 +1584,7 @@ function App({
         : exchangeRatesLoading
           ? "Updating exchange rates..."
           : isSaving
-            ? "Saving changes..."
+            ? saveStatusLabel
             : "";
   const sortedLogs = [...(db.auditLog || [])].sort(
     (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
@@ -1867,6 +1873,7 @@ function App({
                   router.push(contactPath(contactRecord, next));
                 },
                 onCreateDeal: async (deal: Deal) => {
+                  setSaveStatusLabel("Updating Deal...");
                   const next = {
                     ...db,
                     deals: [deal, ...db.deals],
@@ -1914,6 +1921,7 @@ function App({
                   return deal.id;
                 },
                 onWorkspaceUpdate: async (next: DB, dealId: string) => {
+                  setSaveStatusLabel("Updating Deal...");
                   await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
