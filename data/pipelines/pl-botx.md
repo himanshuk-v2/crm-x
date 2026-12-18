@@ -19,24 +19,17 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87",
-        "7yte284d"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
       "stage": "New",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review.",
-      "currency": "INR"
+      "value": 2,
+      "contactIds": [],
+      "productIds": [],
+      "closingDate": "2026-12-31",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx",
+      "currency": "EUR"
     },
     {
       "id": "0tt7kmm5",
@@ -75,7 +68,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": ""
     },
     {
-      "stage": "New",
+      "stage": "Contacted",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
       "companyId": "c1",
@@ -90,17 +83,24 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "USD"
     },
     {
-      "stage": "Contacted",
-      "value": 2,
-      "contactIds": [],
-      "productIds": [],
-      "closingDate": "2026-12-31",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87",
+        "7yte284d"
+      ],
+      "productIds": [
+        "r2"
+      ],
       "pipelineId": "pl-botx",
-      "currency": "EUR"
+      "stage": "Contacted",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review.",
+      "currency": "INR"
     },
     {
       "id": "d5",
