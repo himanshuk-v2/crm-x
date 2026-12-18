@@ -521,6 +521,7 @@ function App({
     [query, setQuery] = useState(""),
     [contactsSearch, setContactsSearch] = useState(""),
     [contactsPage, setContactsPage] = useState(1),
+    [contactsPageSize, setContactsPageSize] = useState("25"),
     [contactTagFilter, setContactTagFilter] = useState(""),
     [contactRoleFilter, setContactRoleFilter] = useState(""),
     [modal, setModal] = useState<{ type: string; item?: any } | null>(null),
@@ -1029,12 +1030,12 @@ function App({
     const roleMatch = !contactRoleFilter || (c.designation || c.title) === contactRoleFilter;
     return searchable.includes(contactsSearch.trim().toLowerCase()) && tagMatch && roleMatch;
   });
-  const contactsPageSize = 25;
-  const contactsTotalPages = Math.max(1, Math.ceil(filteredContacts.length / contactsPageSize));
+  const contactsPageSizeNumber = Number(contactsPageSize);
+  const contactsTotalPages = Math.max(1, Math.ceil(filteredContacts.length / contactsPageSizeNumber));
   const safeContactsPage = Math.min(contactsPage, contactsTotalPages);
   const paginatedContacts = filteredContacts.slice(
-    (safeContactsPage - 1) * contactsPageSize,
-    safeContactsPage * contactsPageSize,
+    (safeContactsPage - 1) * contactsPageSizeNumber,
+    safeContactsPage * contactsPageSizeNumber,
   );
   const company = (id: string) => db.companies.find((x) => x.id === id);
   const openDeal = (id: string) => {
@@ -1881,7 +1882,28 @@ function App({
                     </Table>
                   </div>
                   <div className="contacts-pagination">
-                    <span>Showing {filteredContacts.length ? (safeContactsPage - 1) * contactsPageSize + 1 : 0}–{Math.min(safeContactsPage * contactsPageSize, filteredContacts.length)} of {filteredContacts.length}</span>
+                    <span>Showing {filteredContacts.length ? (safeContactsPage - 1) * contactsPageSizeNumber + 1 : 0}–{Math.min(safeContactsPage * contactsPageSizeNumber, filteredContacts.length)} of {filteredContacts.length}</span>
+                    <div className="logs-page-size contacts-page-size">
+                      <label htmlFor="contacts-page-size">Contacts per page</label>
+                      <Select
+                        value={contactsPageSize}
+                        onValueChange={(v) => {
+                          setContactsPageSize(v);
+                          setContactsPage(1);
+                        }}
+                      >
+                        <SelectTrigger id="contacts-page-size" className="logs-size-select">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {["10", "25", "50", "100"].map((v) => (
+                            <SelectItem key={v} value={v}>
+                              {v}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <div className="contacts-pagination-actions">
                       <Button type="button" variant="outline" disabled={safeContactsPage <= 1} onClick={() => setContactsPage((current) => Math.max(1, current - 1))}>Previous</Button>
                       <span>Page {safeContactsPage} of {contactsTotalPages}</span>
