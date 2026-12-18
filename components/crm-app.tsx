@@ -500,7 +500,9 @@ function App({
     [pipelineEditName, setPipelineEditName] = useState(""),
     [pipelineDeleteOpen, setPipelineDeleteOpen] = useState(false),
     [pipelineDeleteText, setPipelineDeleteText] = useState("");
-  const [backupBusy, setBackupBusy] = useState(false),
+  const [inrRates, setInrRates] = useState<Record<string, number>>({ INR: 1 }),
+    [exchangeRatesLoading, setExchangeRatesLoading] = useState(false),
+    [backupBusy, setBackupBusy] = useState(false),
     [importCandidate, setImportCandidate] = useState<any>(null),
     [importFileName, setImportFileName] = useState(""),
     [importDialogOpen, setImportDialogOpen] = useState(false),
@@ -1251,6 +1253,38 @@ function App({
   const pipelineDeals = db.deals.filter(
     (d) => d.pipelineId === currentPipeline?.id,
   );
+  const requiredCurrencies = [...new Set(
+    pipelineDeals.map((deal) => (deal.currency || "INR").toUpperCase()).filter((currency) => currency !== "INR"),
+  )].sort();
+  const currencyRequestKey = requiredCurrencies.join(",");
+  useEffect(() => {
+    let cancelled = false;
+    setInrRates({ INR: 1 });
+    if (!currencyRequestKey) {
+      setExchangeRatesLoading(false);
+      return;
+    }
+    setExchangeRatesLoading(true);
+    fetch("/api/exchange-rates?currencies=" + encodeURIComponent(currencyRequestKey), { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not load exchange rates.");
+        return result.rates as Record<string, number>;
+      })
+      .then((rates) => {
+        if (!cancelled) setInrRates({ INR: 1, ...rates });
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Exchange-rate lookup failed:", error);
+          setInrRates({ INR: 1 });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setExchangeRatesLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [currencyRequestKey]);
   const totalValue = pipelineDeals
     .filter((x) => !["Won", "Lost"].includes(x.stage))
     .reduce((s, x) => s + x.value, 0);
@@ -1655,6 +1689,8 @@ function App({
                         : null;
                     }}
                     money={(value, currency) => formatDealCurrency(value, currency || "INR")}
+                    inrRates={inrRates}
+                    ratesLoading={exchangeRatesLoading}
                     isExternalOwner={(owner) =>
                       (db.users || []).findIndex(
                         (user) => user.id === owner || user.fullName === owner,
