@@ -1858,17 +1858,6 @@ function App({
                             const companyName = company(c.companyId)?.name || "";
                             const primaryPhone = c.phoneNumbers?.[0] || c.phone || "";
                             const contactName = [c.firstName, c.lastName].filter(Boolean).join(" ");
-                            const shareText = [
-                              contactName,
-                              c.designation || c.title,
-                              companyName,
-                              c.city,
-                              c.state,
-                              primaryPhone ? "Phone: " + primaryPhone : "",
-                              c.email ? "Email: " + c.email : "",
-                              c.address,
-                            ].filter(Boolean).join("\\n");
-                            const shareEncoded = encodeURIComponent(shareText);
                             return (
                               <TableRow key={c.id}>
                                 <TableCell><div className="person-cell"><span className="person-avatar">{initials(contactName)}</span><button type="button" className="contact-name-link contact-table-truncate" title={contactName} onClick={() => router.push(contactPath(c, db))}>{contactName}</button></div></TableCell>
