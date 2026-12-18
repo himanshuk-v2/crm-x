@@ -72,23 +72,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "CNY"
     },
     {
-      "stage": "New",
-      "value": 0,
-      "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
-      ],
-      "productIds": [],
-      "closingDate": "2026-12-17",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
-    },
-    {
       "id": "d3",
       "name": "Hansa Mixer Spare Parts",
       "companyId": "2pl5t19y",
@@ -124,6 +107,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "",
       "source": "",
       "notes": ""
+    },
+    {
+      "stage": "Contacted",
+      "value": 0,
+      "contactIds": [
+        "p2",
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "productIds": [],
+      "closingDate": "2026-12-17",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx"
     },
     {
       "id": "0tt7kmm5",
