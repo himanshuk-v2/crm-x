@@ -53,13 +53,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
   const [form, setForm] = useState<any>(emptyForm());
 
   useEffect(() => {
-    if (!db) return;
-    if (isNew) {
-      setForm(emptyForm());
-      setEditing(true);
-      return;
-    }
-    if (!contact) return;
+    if (isNew || !db || !contact || editing) return;
     const numbers = Array.isArray(contact.phoneNumbers) ? contact.phoneNumbers : [contact.phone || "", ""];
     setForm({
       ...emptyForm(), ...contact,
@@ -70,7 +64,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
       tags: Array.isArray(contact.tags) ? contact.tags : [],
       locationSource: contact.locationSource || "manual",
     });
-  }, [contact?.id, isNew]);
+  }, [db, contact, isNew, editing]);
 
   const set = (key: string, value: any) => setForm((current: any) => ({ ...current, [key]: value }));
   const setPhone = (index: number, value: string) => setForm((current: any) => ({ ...current, phoneNumbers: current.phoneNumbers.map((x: string, i: number) => i === index ? value : x) }));
