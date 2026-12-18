@@ -37,7 +37,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "EUR"
     },
     {
-      "stage": "New",
+      "stage": "Contacted",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
       "companyId": "c1",
