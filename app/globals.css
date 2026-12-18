@@ -947,7 +947,7 @@
 .contact-page{width:min(1120px,100%);margin:0 auto;padding:8px 0 42px;color:var(--text)}
 .contact-page-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .contact-page-top>button{padding-left:0;color:var(--muted)}
-.contact-page-actions{display:flex;align-items:center;gap:8px}
+.contact-page-actions{display:flex;align-items:center;gap:12px}
 .contact-page-actions button,.contact-page-top>button{display:inline-flex;align-items:center;gap:7px}
 .contact-profile-heading{display:flex;align-items:center;gap:15px;padding:0 0 22px;margin-bottom:20px;border-bottom:1px solid var(--line)}
 .contact-profile-avatar{width:52px;height:52px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-size:17px;font-weight:800}
