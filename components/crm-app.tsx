@@ -763,6 +763,8 @@ function App({
           ...d,
           pipelineId: d.pipelineId || merged.pipelines[0]?.id || "pl-botx",
         }));
+        document.cookie = `crm-x-accent=${encodeURIComponent(merged.accent || "#16a36a")}; path=/; max-age=31536000; SameSite=Lax`;
+        document.documentElement.style.setProperty("--crm-accent", merged.accent || "#16a36a");
         cachedWorkspace = merged;
         skipAutoSaveRef.current = merged;
         setDb(merged);
