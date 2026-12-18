@@ -90,7 +90,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
-      "stage": "Contacted",
+      "stage": "Proposal",
       "value": 2,
       "contactIds": [],
       "productIds": [],
