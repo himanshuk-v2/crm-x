@@ -126,7 +126,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
     <div className="contact-page">
       <div className="contact-page-top"><Button variant="ghost" onClick={back}><ArrowLeft size={16}/> Contacts</Button><div className="contact-page-actions">
         {!editing && <Button size="default" className="contact-action-button" variant="outline" onClick={() => setEditing(true)}><Pencil size={15}/> Edit Contact</Button>}
-        {editing && <><Button variant="outline" onClick={() => {
+        {editing && <><Button size="default" className="contact-action-button" variant="outline" onClick={() => {
           if (isNew) {
             back();
             return;
