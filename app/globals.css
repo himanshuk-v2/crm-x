@@ -1071,6 +1071,29 @@
 }
 
 
+/* All logs table: match the Contacts table visual treatment. */
+.all-logs-table{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.all-logs-table th,.all-logs-table td{border-right:1px solid color-mix(in srgb,var(--line) 72%,transparent);font-size:13px}
+.all-logs-table th:last-child,.all-logs-table td:last-child{border-right:0}
+.all-logs-table tbody tr{border-bottom:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
+.all-logs-table tbody td{height:44px;max-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.all-logs-table thead th{font-size:11px;letter-spacing:.35px}
+.all-logs-table th:nth-child(1){width:17%}
+.all-logs-table th:nth-child(2){width:19%}
+.all-logs-table th:nth-child(3){width:18%}
+.all-logs-table th:nth-child(4){width:10%}
+.all-logs-table th:nth-child(5){width:28%}
+.all-logs-table th:nth-child(6){width:8%}
+.all-logs-table tbody td{vertical-align:middle}
+.all-logs-table tbody td b{font-size:13px;font-weight:600}
+.all-logs-table .row-action{font-size:12px}
+@media(max-width:760px){
+ .all-logs-table{min-width:900px}
+ .all-logs-table th,.all-logs-table td{font-size:13px}
+ .all-logs-table tbody td{height:42px}
+}
+
+
 /* Sonner notifications: flat rectangular style with no close control or shadow. */
 [data-sonner-toaster] [data-sonner-toast] {
   border-radius: 0 !important;
