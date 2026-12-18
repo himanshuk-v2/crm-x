@@ -499,8 +499,7 @@ const emptyDB = (): DB => JSON.parse(JSON.stringify(seed));
 let cachedWorkspace: DB | null = null;
 // Keep writes ordered even when Next.js remounts CRMApp during route changes.
 let workspaceSaveQueue: Promise<any> = Promise.resolve();
-type PendingWorkspace = { revision: number; savedAt: string; db: DB };
-let pendingWorkspaceRevision = 0;
+type PendingWorkspace = { revision: string; savedAt: string; db: DB };
 const PENDING_WORKSPACE_DB = "crm-x-recovery";
 const PENDING_WORKSPACE_STORE = "pending";
 function openPendingWorkspaceDb(): Promise<IDBDatabase> {
@@ -514,7 +513,7 @@ function openPendingWorkspaceDb(): Promise<IDBDatabase> {
   });
 }
 async function savePendingWorkspace(db: DB): Promise<number> {
-  const revision = ++pendingWorkspaceRevision;
+  const revision = crypto.randomUUID();
   const connection = await openPendingWorkspaceDb();
   await new Promise<void>((resolve, reject) => {
     const transaction = connection.transaction(PENDING_WORKSPACE_STORE, "readwrite");
@@ -535,7 +534,6 @@ async function readPendingWorkspace(): Promise<PendingWorkspace | null> {
     request.onerror = () => reject(request.error || new Error("Could not read local recovery data."));
   });
   connection.close();
-  if (record) pendingWorkspaceRevision = Math.max(pendingWorkspaceRevision, record.revision || 0);
   return record;
 }
 async function clearPendingWorkspace(revision?: number): Promise<void> {
@@ -633,7 +631,8 @@ function App({
     [pipelineActionOpen, setPipelineActionOpen] = useState(false),
     [pipelineEditName, setPipelineEditName] = useState(""),
     [pipelineDeleteOpen, setPipelineDeleteOpen] = useState(false),
-    [pipelineDeleteText, setPipelineDeleteText] = useState("");  const skipAutoSaveRef = useRef<DB | null>(cachedWorkspace);
+    [pipelineDeleteText, setPipelineDeleteText] = useState("");
+  const skipAutoSaveRef = useRef<DB | null>(cachedWorkspace);
   const dbRef = useRef(db);
   const setDb: React.Dispatch<React.SetStateAction<DB>> = (value) => {
     const next = typeof value === 'function' ? (value as (previous: DB) => DB)(dbRef.current) : value;
