@@ -554,6 +554,25 @@ async function clearPendingWorkspace(revision?: number): Promise<void> {
   });
   connection.close();
 }
+let pendingWorkspaceRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingWorkspaceRetryDelay = 5000;
+async function syncPendingWorkspaceToGitHub(): Promise<void> {
+  const pending = await readPendingWorkspace();
+  if (!pending?.db) return;
+  const response = await fetch("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pending.db) });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "GitHub sync failed.");
+  await clearPendingWorkspace(pending.revision);
+  pendingWorkspaceRetryDelay = 5000;
+}
+function schedulePendingWorkspaceRetry(): void {
+  if (typeof window === 'undefined' || pendingWorkspaceRetryTimer) return;
+  pendingWorkspaceRetryTimer = window.setTimeout(async () => {
+    pendingWorkspaceRetryTimer = null;
+    try { await syncPendingWorkspaceToGitHub(); }
+    catch { pendingWorkspaceRetryDelay = Math.min(pendingWorkspaceRetryDelay * 2, 60000); schedulePendingWorkspaceRetry(); }
+  }, pendingWorkspaceRetryDelay);
+}
 function App({
   initialPage = "Pipelines",
   children,
@@ -791,6 +810,8 @@ function App({
     setBackupBusy(true);
     try {
       await workspaceSaveQueue;
+      const recoverySnapshot = { ...emptyDB(), ...importCandidate };
+      await savePendingWorkspace(recoverySnapshot);
       const response = await trackSave(
         fetch("/api/crm-data", {
           method: "PUT",
@@ -810,6 +831,7 @@ function App({
           ? importCandidate.companyNotes
           : [],
       };
+      await clearPendingWorkspace();
       cachedWorkspace = restored;
       skipAutoSaveRef.current = restored;
       setDb(restored);
@@ -853,6 +875,7 @@ function App({
             if (!recoveryResponse.ok) throw new Error(recoveryResult.error || "GitHub recovery sync failed.");
             await clearPendingWorkspace(pending.revision);
           } catch (recoveryError: any) {
+            schedulePendingWorkspaceRetry();
             if (!cancelled) sonnerToast.error("Recovered your unsynced changes on this device. GitHub sync will be retried: " + recoveryError.message);
           }
           return;
@@ -997,11 +1020,13 @@ function App({
     }
     cachedWorkspace = db;
     const saveTask = workspaceSaveQueue.then(async () => {
-      const revision = await savePendingWorkspace(db);
+      const snapshot = dbRef.current;
+      cachedWorkspace = snapshot;
+      const revision = await savePendingWorkspace(snapshot);
       const response = await fetch("/api/crm-data", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(db),
+        body: JSON.stringify(snapshot),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "GitHub save failed");
@@ -1017,6 +1042,7 @@ function App({
     );
     trackSave(saveTask).catch((error) => {
       if (brandNameSavePendingRef.current) brandNameSavePendingRef.current = false;
+      schedulePendingWorkspaceRetry();
       sonnerToast.error("Could not save to GitHub: " + error.message);
     });
   }, [db, ready]);
