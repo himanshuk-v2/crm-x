@@ -5250,14 +5250,4 @@ function download(name: string, content: string, type: string) {
   a.click();
   URL.revokeObjectURL(a.href);
 }
-function downloadContactCsv(contact: any, companyName: string) {
-  const firstName = String(contact.firstName || "");
-  const lastName = String(contact.lastName || "");
-  const phone = contact.phoneNumbers?.[0] || contact.phone || "";
-  const headers = ["Given Name", "Family Name", "Organization Name", "Organization Title", "Phone 1 - Type", "Phone 1 - Value", "E-mail 1 - Type", "E-mail 1 - Value", "Address 1 - Type", "Address 1 - City", "Address 1 - Region"];
-  const values = [firstName, lastName, companyName, contact.designation || contact.title || "", phone ? "Mobile" : "", phone, contact.email ? "Work" : "", contact.email || "", contact.city || contact.state ? "Work" : "", contact.city || "", contact.state || ""];
-  const csvCell = (value: any) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
-  download("contact-" + [firstName, lastName].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9-]+/g, "-") + ".csv", [headers, values].map((row) => row.map(csvCell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
-  sonnerToast.success("Contact CSV downloaded.");
-}
 export default App;
