@@ -523,6 +523,8 @@ function App({
       )[next] || "/pipelines",
     );
   };
+  const [brandNameDraft, setBrandNameDraft] = useState(() => (cachedWorkspace || emptyDB()).brand);
+  const brandNameFocusedRef = useRef(false);
   const [db, setDb] = useState<DB>(() => cachedWorkspace || emptyDB()),
     [ready, setReady] = useState(() => cachedWorkspace !== null),
     [isSaving, setIsSaving] = useState(false),
@@ -707,6 +709,9 @@ function App({
       setBackupBusy(false);
     }
   };
+  useEffect(() => {
+    if (!brandNameFocusedRef.current) setBrandNameDraft(db.brand || "");
+  }, [db.brand]);
   useEffect(() => {
     if (cachedWorkspace) {
       setActivePipeline(cachedWorkspace.pipelines[0]?.name || "");
@@ -2635,10 +2640,17 @@ function App({
                       <Label>
                         Brand name
                         <Input
-                          value={db.brand}
-                          onChange={(e) =>
-                            setDb((d) => ({ ...d, brand: e.target.value }))
-                          }
+                          value={brandNameDraft}
+                          onFocus={() => {
+                            brandNameFocusedRef.current = true;
+                          }}
+                          onChange={(e) => setBrandNameDraft(e.target.value)}
+                          onBlur={() => {
+                            brandNameFocusedRef.current = false;
+                            if (brandNameDraft !== db.brand) {
+                              setDb((d) => ({ ...d, brand: brandNameDraft }));
+                            }
+                          }}
                         />
                       </Label>
                       <div className="accent-picker">
