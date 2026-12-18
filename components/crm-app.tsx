@@ -20,7 +20,6 @@ import {
   Share2,
   MessageCircle,
   Mail as MailIcon,
-  Smartphone as SmartphoneIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -3089,7 +3088,7 @@ function App({
                 }}>
                   <MessageCircle size={17} /> <span><b>WhatsApp</b><small>Share as a saveable contact card</small></span>
                 </button>
-                <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + name) + "&body=" + encodeURIComponent([name, contact.designation || contact.title, companyName, phone ? "Phone: " + phone : "", contact.email ? "Email: " + contact.email : ""].filter(Boolean).join("\\n"))} onClick={() => setShareContactId(null)}>
+                <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + name) + "&body=" + encodeURIComponent([name, contact.designation || contact.title, companyName, phone ? "Phone: " + phone : "", contact.email ? "Email: " + contact.email : ""].filter(Boolean).join("\n"))} onClick={() => setShareContactId(null)}>
                   <MailIcon size={17} /> <span><b>Email</b><small>Share the contact details by email</small></span>
                 </a>
                 <button type="button" onClick={() => {
@@ -5332,7 +5331,7 @@ function downloadContactCsv(contact: any, companyName: string) {
   const headers = ["First Name", "Last Name", "Job Title", "Company", "Phone", "Email", "City", "State"];
   const values = [firstName, lastName, contact.designation || contact.title || "", companyName, phone, contact.email || "", contact.city || "", contact.state || ""];
   const csvCell = (value: any) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
-  download("contact-" + [firstName, lastName].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9-]+/g, "-") + ".csv", [headers, values].map((row) => row.map(csvCell).join(",")).join("\\r\\n"), "text/csv;charset=utf-8");
+  download("contact-" + [firstName, lastName].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9-]+/g, "-") + ".csv", [headers, values].map((row) => row.map(csvCell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
   sonnerToast.success("Contact CSV downloaded.");
 }
 export default App;
