@@ -15,7 +15,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         {children}
-        <Toaster position="bottom-center" richColors closeButton />
+        <Toaster position="bottom-center" richColors />
       </body>
     </html>
   );
