@@ -14,7 +14,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <script dangerouslySetInnerHTML={{ __html: "try { var match = document.cookie.match(/(?:^|; )crm-x-accent=([^;]+)/); if (match) { var accent = decodeURIComponent(match[1]); if (/^#[0-9a-fA-F]{6}$/.test(accent)) document.documentElement.style.setProperty('--crm-accent', accent); } } catch (_) {}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try { var match = document.cookie.match(/(?:^|; )crm-x-accent=([^;]+)/); if (match) { var accent = decodeURIComponent(match[1]); if (/^#[0-9a-fA-F]{6}$/.test(accent)) { var style = document.createElement('style'); style.id = 'crm-accent-bootstrap'; style.textContent = ':root{--crm-accent:' + accent + '}'; document.head.appendChild(style); } } } catch (_) {}" }} />
         {children}
         <Toaster position="bottom-center" richColors />
       </body>
