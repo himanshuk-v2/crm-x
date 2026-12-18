@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, MapPin, Plus, Save, Pencil, X, ExternalLink, Phone, Mail, Linkedin } from "lucide-react";
+import { ArrowLeft, MapPin, Plus, Save, Pencil, X, ExternalLink, Phone, Mail, Linkedin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -92,10 +92,12 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
   const save = async () => {
     if (!form.firstName.trim() || !form.companyId) { toast.error("Please enter a name and select a company."); return; }
     const firstPhone = (form.phoneNumbers[0] || "").trim();
+    const secondPhone = (form.phoneNumbers[1] || "").trim();
+    if (secondPhone && !firstPhone) { toast.error("Add the primary number before adding a second number."); return; }
     const record: ContactRecord = {
       ...(contact || {}), id: contact?.id || "p" + Math.random().toString(36).slice(2, 10),
       firstName: form.firstName.trim(), lastName: form.lastName.trim(),
-      email: form.email.trim(), phone: firstPhone, phoneNumbers: form.phoneNumbers.map((x: string) => x.trim()).filter(Boolean),
+      email: form.email.trim(), phone: firstPhone, phoneNumbers: [firstPhone, secondPhone],
       whatsapp: form.whatsapp, companyId: form.companyId, title: form.designation.trim(),
       designation: form.designation.trim(), address: form.address.trim(),
       locationSource: form.locationSource, locationLink: form.locationSource === "manual" ? form.locationLink.trim() : "",
@@ -131,8 +133,8 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
           <div className="contact-fields two"><Field label="First name *"><Input disabled={!editing} value={form.firstName} onChange={e => set("firstName", e.target.value)} placeholder="First name"/></Field><Field label="Last name"><Input disabled={!editing} value={form.lastName} onChange={e => set("lastName", e.target.value)} placeholder="Last name"/></Field><Field label="Designation"><Input disabled={!editing} value={form.designation} onChange={e => set("designation", e.target.value)} placeholder="e.g. Purchase Manager"/></Field><Field label="Company *"><Select disabled={!editing} value={form.companyId || "__none__"} onValueChange={v => set("companyId", v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select company"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select company</SelectItem>{(db?.companies || []).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></Field></div>
         </Section>
         <Section title="Contact details" description="Phone numbers and email addresses.">
-          <div className="contact-fields"><Field label="Mobile number 1 · Primary"><div className="contact-phone-row">{editing ? <Input value={form.phoneNumbers[0]} onChange={e => setPhone(0, e.target.value)} placeholder="+91 98765 43210"/> : form.phoneNumbers[0] ? <button type="button" className="contact-phone-display" onClick={() => phoneAction(form.phoneNumbers[0])}>{form.phoneNumbers[0]} <Phone size={14}/></button> : <span className="contact-empty-value">Not added</span>}</div><div className="contact-toggle-row"><span>WhatsApp</span><Switch disabled={!editing} checked={!!form.whatsapp[0]} onCheckedChange={v => setWhatsapp(0, v)}/></div></Field>
-          <Field label="Mobile number 2"><div className="contact-phone-row">{editing ? <Input value={form.phoneNumbers[1]} onChange={e => setPhone(1, e.target.value)} placeholder="Optional second number"/> : form.phoneNumbers[1] ? <button type="button" className="contact-phone-display" onClick={() => phoneAction(form.phoneNumbers[1])}>{form.phoneNumbers[1]} <Phone size={14}/></button> : <span className="contact-empty-value">Not added</span>}</div><div className="contact-toggle-row"><span>WhatsApp</span><Switch disabled={!editing} checked={!!form.whatsapp[1]} onCheckedChange={v => setWhatsapp(1, v)}/></div></Field>
+          <div className="contact-fields"><Field label="Mobile number 1 · Primary"><div className="contact-phone-row">{editing ? <Input value={form.phoneNumbers[0]} onChange={e => setPhone(0, e.target.value)} placeholder="+91 98765 43210"/> : form.phoneNumbers[0] ? <><button type="button" className="contact-phone-display" onClick={() => phoneAction(form.phoneNumbers[0])}>{form.phoneNumbers[0]} <Phone size={14}/></button>{form.whatsapp[0] && <a className="contact-whatsapp-link" href={"https://wa.me/" + form.phoneNumbers[0].replace(/[^\\d]/g, "")} target="_blank" rel="noreferrer" aria-label="Open WhatsApp chat"><MessageCircle size={15}/></a>}</> : <span className="contact-empty-value">Not added</span>}</div><div className="contact-toggle-row"><span>WhatsApp</span><Switch disabled={!editing} checked={!!form.whatsapp[0]} onCheckedChange={v => setWhatsapp(0, v)}/></div></Field>
+          <Field label="Mobile number 2"><div className="contact-phone-row">{editing ? <Input value={form.phoneNumbers[1]} onChange={e => setPhone(1, e.target.value)} placeholder="Optional second number"/> : form.phoneNumbers[1] ? <><button type="button" className="contact-phone-display" onClick={() => phoneAction(form.phoneNumbers[1])}>{form.phoneNumbers[1]} <Phone size={14}/></button>{form.whatsapp[1] && <a className="contact-whatsapp-link" href={"https://wa.me/" + form.phoneNumbers[1].replace(/[^\\d]/g, "")} target="_blank" rel="noreferrer" aria-label="Open WhatsApp chat"><MessageCircle size={15}/></a>}</> : <span className="contact-empty-value">Not added</span>}</div><div className="contact-toggle-row"><span>WhatsApp</span><Switch disabled={!editing} checked={!!form.whatsapp[1]} onCheckedChange={v => setWhatsapp(1, v)}/></div></Field>
           <Field label="Email address"><div className="contact-phone-row"><Input disabled={!editing} type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="name@company.com"/>{!editing && form.email && <a className="contact-icon-link" href={"mailto:" + form.email}><Mail size={15}/></a>}</div></Field></div>
         </Section>
         <Section title="Address & location" description="Where this contact is based.">
