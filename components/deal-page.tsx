@@ -113,11 +113,13 @@ export default function DealPage({
   pipelineSlug,
   dealSlug,
   embedded = false,
+  workspaceDb,
   onWorkspaceUpdate,
 }: {
   pipelineSlug: string;
   dealSlug: string;
   embedded?: boolean;
+  workspaceDb?: DB;
   onWorkspaceUpdate?: (next: DB, dealId: string) => Promise<void> | void;
 }) {
   const router = useRouter();
@@ -136,30 +138,46 @@ export default function DealPage({
 
   useEffect(() => {
     let cancelled = false;
+    const applyWorkspace = (workspace: DB) => {
+      const foundPipeline = workspace.pipelines.find(
+        (item) => slugify(item.name) === pipelineSlug,
+      );
+      const foundDeal = workspace.deals.find(
+        (item) =>
+          item.pipelineId === foundPipeline?.id &&
+          slugify(item.name) + "-" + slugify(item.id) === dealSlug,
+      );
+      if (!foundPipeline || !foundDeal) {
+        throw new Error(
+          "This deal could not be found. It may have been renamed or deleted.",
+        );
+      }
+      setDb(workspace);
+      setPipeline(foundPipeline);
+      setDeal(foundDeal);
+      setForm({ ...foundDeal });
+      setLoadError("");
+    };
+
+    // Reuse CRMApp's already-loaded workspace; avoid a duplicate API request.
+    if (workspaceDb) {
+      try {
+        applyWorkspace(workspaceDb);
+      } catch (error: any) {
+        setLoadError(error.message || "Could not open this deal.");
+      }
+      return () => {
+        cancelled = true;
+      };
+    }
+
     (async () => {
       try {
         const response = await fetch("/api/crm-data", { cache: "no-store" });
         const result = await response.json();
         if (!response.ok)
           throw new Error(result.error || "Could not load CRM data.");
-        const workspace = result.db as DB;
-        const foundPipeline = workspace.pipelines.find(
-          (item) => slugify(item.name) === pipelineSlug,
-        );
-        const foundDeal = workspace.deals.find(
-          (item) =>
-            item.pipelineId === foundPipeline?.id &&
-            slugify(item.name) + "-" + slugify(item.id) === dealSlug,
-        );
-        if (!foundPipeline || !foundDeal)
-          throw new Error(
-            "This deal could not be found. It may have been renamed or deleted.",
-          );
-        if (cancelled) return;
-        setDb(workspace);
-        setPipeline(foundPipeline);
-        setDeal(foundDeal);
-        setForm({ ...foundDeal });
+        if (!cancelled) applyWorkspace(result.db as DB);
       } catch (error: any) {
         if (!cancelled) {
           setLoadError(error.message || "Could not open this deal.");
@@ -170,7 +188,7 @@ export default function DealPage({
     return () => {
       cancelled = true;
     };
-  }, [pipelineSlug, dealSlug]);
+  }, [pipelineSlug, dealSlug, workspaceDb]);
 
   useEffect(() => {
     if (!db) return;
