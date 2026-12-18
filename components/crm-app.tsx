@@ -1578,13 +1578,7 @@ function App({
         : exchangeRatesLoading
           ? "Updating exchange rates..."
           : isSaving
-            ? latestSaveEvent?.action === "activity_added"
-              ? "Saving activity..."
-              : latestSaveEvent?.action === "activity_deleted"
-                ? "Deleting activity..."
-                : latestSaveEvent?.entity
-                  ? `${saveActionLabel} ${latestSaveEvent.entity.toLowerCase()}...`
-                  : "Saving changes..."
+            ? "Saving changes..."
             : "";
   const sortedLogs = [...(db.auditLog || [])].sort(
     (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
