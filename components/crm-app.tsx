@@ -527,6 +527,7 @@ function App({
   const [faviconVersion, setFaviconVersion] = useState(0);
   const [faviconExists, setFaviconExists] = useState(true);
   const [faviconUploading, setFaviconUploading] = useState(false);
+  const [headerProgress, setHeaderProgress] = useState<number | null>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
   const brandNameFocusedRef = useRef(false);
   const brandNameSavePendingRef = useRef(false);
@@ -580,14 +581,27 @@ function App({
         reader.onerror = () => reject(new Error("Could not read the selected file."));
         reader.readAsDataURL(file);
       });
-      const response = await fetch("/api/favicon", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data, mimeType: file.type }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Favicon upload failed.");
+      const result = await new Promise<any>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", "/api/favicon");
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) setHeaderProgress(Math.round((event.loaded / event.total) * 100));
+        };
+        xhr.onload = () => {
+          let payload: any = {};
+          try { payload = JSON.parse(xhr.responseText || "{}"); } catch {}
+          if (xhr.status >= 200 && xhr.status < 300) resolve(payload);
+          else reject(new Error(payload.error || "Favicon upload failed."));
+        };
+        xhr.onerror = () => reject(new Error("Favicon upload failed. Please check your connection."));
+        xhr.send(JSON.stringify({ data, mimeType: file.type }));
+      });
       setFaviconVersion(Date.now());
       setFaviconExists(true);
       sonnerToast.success("Favicon updated.");
     } catch (error: any) { sonnerToast.error(error.message || "Could not upload favicon."); }
-    finally { setFaviconUploading(false); if (faviconInputRef.current) faviconInputRef.current.value = ""; }
+    finally { setFaviconUploading(false); setHeaderProgress(null); if (faviconInputRef.current) faviconInputRef.current.value = ""; }
   };
   const [inrRates, setInrRates] = useState<Record<string, number>>({ INR: 1 }),
     [exchangeRatesLoading, setExchangeRatesLoading] = useState(false),
@@ -766,7 +780,26 @@ function App({
     (async () => {
       try {
         const response = await fetch("/api/crm-data", { cache: "no-store" });
-        const result = await response.json();
+        let result: any;
+        const totalBytes = Number(response.headers.get("content-length") || 0);
+        if (response.body && totalBytes > 0) {
+          const reader = response.body.getReader();
+          const chunks: Uint8Array[] = [];
+          let loadedBytes = 0;
+          while (true) {
+            const part = await reader.read();
+            if (part.done) break;
+            chunks.push(part.value);
+            loadedBytes += part.value.length;
+            setHeaderProgress(Math.min(99, Math.round((loadedBytes / totalBytes) * 100)));
+          }
+          const body = new Uint8Array(loadedBytes);
+          let offset = 0;
+          chunks.forEach((chunk) => { body.set(chunk, offset); offset += chunk.length; });
+          result = JSON.parse(new TextDecoder().decode(body));
+        } else {
+          result = await response.json();
+        }
         if (!response.ok)
           throw new Error(
             result.error || "Could not load CRM data from GitHub.",
@@ -834,7 +867,9 @@ function App({
         );
         setActivePipeline(requested?.name || merged.pipelines[0]?.name || "");
         setReady(true);
+        setHeaderProgress(null);
       } catch (error: any) {
+        setHeaderProgress(null);
         if (!cancelled)
           sonnerToast.error(
             "GitHub data could not be loaded: " + error.message,
@@ -1587,9 +1622,18 @@ function App({
         <div className="top-actions">
           {headerStatus && (
             <span className="header-process-status" role="status" aria-live="polite">
-              <span className="header-process-label">{headerStatus}</span>
-              <span className="save-status is-active" aria-hidden="true">
-                <LoaderCircle size={16} strokeWidth={2} />
+              <span className="header-process-topline">
+                <span className="header-process-label">{headerStatus}</span>
+                <span className="save-status is-active" aria-hidden="true">
+                  <LoaderCircle size={16} strokeWidth={2} />
+                </span>
+              </span>
+              <span className="header-progress-meta">
+                <span>{headerProgress === null ? "Progress: In progress" : "Progress"}</span>
+                <span>{headerProgress === null ? "Working" : headerProgress + "%"}</span>
+              </span>
+              <span className={"header-progress-track" + (headerProgress === null ? " is-indeterminate" : "")} aria-hidden="true">
+                {headerProgress === null ? <span /> : <span style={{ width: headerProgress + "%" }} />}
               </span>
             </span>
           )}
