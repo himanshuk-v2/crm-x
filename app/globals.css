@@ -1007,3 +1007,6 @@
 .contact-related-link{color:inherit;text-decoration:none;cursor:pointer}
 .contact-related-link:hover{background:var(--soft)}
 .contact-related-link b:hover{color:var(--accent)}
+
+.contact-field [role="switch"]>span{transform:translateX(0)}
+.contact-field [role="switch"][data-state="checked"]>span{transform:translateX(16px)}
