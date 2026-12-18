@@ -20,18 +20,16 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   "deals": [
     {
       "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
+      "value": 2,
+      "contactIds": [],
+      "productIds": [],
+      "closingDate": "2026-12-31",
       "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx",
+      "currency": "EUR"
     },
     {
       "id": "d3",
@@ -45,7 +43,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "New",
+      "stage": "Contacted",
       "value": 2450000,
       "closingDate": "2027-01-30",
       "owner": "ct0dzf8l",
@@ -55,16 +53,18 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     },
     {
       "stage": "Contacted",
-      "value": 2,
-      "contactIds": [],
-      "productIds": [],
-      "closingDate": "2026-12-31",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
+      "name": "wrfgwerg",
       "pipelineId": "pl-botx",
-      "currency": "EUR"
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "id": "d1",
