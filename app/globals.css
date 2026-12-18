@@ -792,7 +792,7 @@
 @media(max-width:760px){.deal-contact-phone-desktop{display:none}.deal-contact-phone-mobile{display:inline}}
 
 /* Dedicated new-deal page */
-.new-deal-page{width:100%;max-width:1180px;margin:0 auto;padding:4px 0 28px}
+.new-deal-page{width:100%;margin:0 auto;padding:4px 0 28px}
 .new-deal-breadcrumb{display:flex;align-items:center;gap:10px;color:var(--muted-foreground);font-size:11px;margin:0 0 22px}
 .new-deal-breadcrumb b{color:var(--foreground);font-weight:600}
 .new-deal-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
