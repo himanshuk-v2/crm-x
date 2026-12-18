@@ -107,6 +107,14 @@ type Contact = {
   locationSource?: "manual" | "current";
   locationLink?: string;
   locationCoordinates?: string;
+  address?: string;
+  phoneNumbers?: string[];
+  whatsapp?: boolean[];
+  contactType?: string;
+  seniorityLevel?: string;
+  socialProfile?: string;
+  description?: string;
+  birthday?: string;
 };
 type Product = {
   id: string;
@@ -209,6 +217,12 @@ const dealPath = (pipeline: Pipeline, deal: Deal) =>
   slugify(deal.name) +
   "-" +
   slugify(deal.id);
+const contactPath = (contact: Contact, db: DB) => {
+  const companyName = db.companies.find((company) => company.id === contact.companyId)?.name || "";
+  const base = [slugify([contact.firstName, contact.lastName].filter(Boolean).join(" ")), slugify(companyName)].filter(Boolean).join("-");
+  const duplicate = db.contacts.some((item) => item.id !== contact.id && [slugify([item.firstName, item.lastName].filter(Boolean).join(" ")), slugify(db.companies.find((company) => company.id === item.companyId)?.name || "")].filter(Boolean).join("-") === base);
+  return "/contacts/" + (duplicate ? base + "-" + slugify(contact.id) : base);
+};
 const uid = () => Math.random().toString(36).slice(2, 10);
 const seed: DB = {
   pipelines: [
@@ -1019,6 +1033,10 @@ function App({
     ].slice(0, 15);
   }, [query, db]);
   const openCreate = (type: string, stage?: Stage) => {
+    if (type === "Contact") {
+      router.push("/contacts/new");
+      return;
+    }
     if (type === "Deal") {
       const pipeline = currentPipeline || db.pipelines[0];
       if (!pipeline) {
@@ -1405,12 +1423,8 @@ function App({
                       navigate("Companies");
                       setSelectedCompany(r.id);
                     } else if (r.type === "Person") {
-                      navigate("Contacts");
-                      setContactTagFilter("");
-                      setContactRoleFilter("");
-                      setContactsSearch("");
                       const person = db.contacts.find((x) => x.id === r.id);
-                      if (person) setModal({ type: "Contact", item: person });
+                      if (person) router.push(contactPath(person, db));
                     } else if (r.type === "Role") {
                       navigate("Contacts");
                       setContactTagFilter("");
@@ -1520,6 +1534,44 @@ function App({
             React.isValidElement(children) ? (
               React.cloneElement(children as React.ReactElement<any>, {
                 db,
+                onSaveContact: async (contactRecord: Contact) => {
+                  const exists = db.contacts.some((item) => item.id === contactRecord.id);
+                  const next: DB = {
+                    ...db,
+                    contacts: exists
+                      ? db.contacts.map((item) => item.id === contactRecord.id ? contactRecord : item)
+                      : [contactRecord, ...db.contacts],
+                    contactTags: [...new Set([...(db.contactTags || []), ...(contactRecord.tags || [])].map((tag) => tag.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+                    auditLog: [
+                      {
+                        id: uid(),
+                        at: new Date().toISOString(),
+                        entity: "Contact",
+                        action: exists ? "updated" : "created",
+                        recordId: contactRecord.id,
+                        title: [contactRecord.firstName, contactRecord.lastName].filter(Boolean).join(" "),
+                        details: exists ? "Contact details updated." : "Contact created.",
+                        after: { ...contactRecord },
+                      },
+                      ...(db.auditLog || []),
+                    ],
+                  };
+                  const saveTask = workspaceSaveQueue.then(async () => {
+                    const response = await fetch("/api/crm-data", {
+                      method: "PUT",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(next),
+                    });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.error || "GitHub save failed");
+                  });
+                  workspaceSaveQueue = saveTask.then(() => undefined, () => undefined);
+                  await trackSave(saveTask);
+                  skipAutoSaveRef.current = next;
+                  cachedWorkspace = next;
+                  setDb(next);
+                  router.push(contactPath(contactRecord, next));
+                },
                 onCreateDeal: async (deal: Deal) => {
                   const next = {
                     ...db,
@@ -1739,7 +1791,7 @@ function App({
                     </div>
                     <Button
                       className="primary"
-                      onClick={() => openCreate("Contact")}
+                      onClick={() => router.push("/contacts/new")}
                     >
                       ＋ Add contact
                     </Button>
@@ -1792,9 +1844,9 @@ function App({
                                   <span className="person-avatar">
                                     {initials(c.firstName + " " + c.lastName)}
                                   </span>
-                                  <b>
+                                  <button type="button" className="contact-name-link" onClick={() => router.push(contactPath(c, db))}>
                                     {c.firstName} {c.lastName}
-                                  </b>
+                                  </button>
                                 </div>
                               </TableCell>
                               <TableCell>{c.email || "—"}</TableCell>
@@ -1806,9 +1858,7 @@ function App({
                               <TableCell>
                                 <Button
                                   className="row-action"
-                                  onClick={() =>
-                                    setModal({ type: "Contact", item: c })
-                                  }
+                                  onClick={() => router.push(contactPath(c, db))}
                                 >
                                   ···
                                 </Button>
