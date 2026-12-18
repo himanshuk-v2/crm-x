@@ -481,6 +481,7 @@ function App({
     [isSaving, setIsSaving] = useState(false),
     [page, setPage] = useState(initialPage),
     [query, setQuery] = useState(""),
+    [contactsSearch, setContactsSearch] = useState(""),
     [modal, setModal] = useState<{ type: string; item?: any } | null>(null),
     [activePipeline, setActivePipeline] = useState("Bot X"),
     [taskFilter, setTaskFilter] = useState("All tasks"),
@@ -1738,8 +1739,11 @@ function App({
                   <div className="list-toolbar">
                     <span>{db.contacts.length} contacts</span>
                     <Input
-                      placeholder="Filter contacts..."
-                      onChange={(e) => setQuery(e.target.value)}
+                      className="contacts-search"
+                      placeholder="Search contacts..."
+                      value={contactsSearch}
+                      onChange={(e) => setContactsSearch(e.target.value)}
+                      aria-label="Search contacts by name, email, phone, company or job title"
                     />
                   </div>
                   <div className="table-wrap">
@@ -1756,11 +1760,21 @@ function App({
                       </TableHeader>
                       <TableBody>
                         {db.contacts
-                          .filter((c) =>
-                            (c.firstName + " " + c.lastName + " " + c.email)
-                              .toLowerCase()
-                              .includes(query.toLowerCase()),
-                          )
+                          .filter((c) => {
+                            const companyName =
+                              db.companies.find((company) => company.id === c.companyId)?.name || "";
+                            const searchable = [
+                              c.firstName,
+                              c.lastName,
+                              c.email,
+                              c.phone,
+                              companyName,
+                              c.title,
+                            ]
+                              .join(" ")
+                              .toLowerCase();
+                            return searchable.includes(contactsSearch.trim().toLowerCase());
+                          })
                           .map((c) => (
                             <TableRow key={c.id}>
                               <TableCell>
