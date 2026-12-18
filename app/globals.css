@@ -1088,3 +1088,8 @@
 /* Sidebar navigation: keep the icon and label directly adjacent. */
 .sidebar .navitem{gap:0!important}
 .sidebar .navitem>.nav-icon,.sidebar .navitem>.nav-label{margin:0!important}
+
+/* Compact sidebar navigation to preserve vertical workspace space. */
+.sidebar .navitem{height:29px;min-height:29px;padding-top:0;padding-bottom:0;margin:0;line-height:1}
+.sidebar .navitem>.nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
+.sidebar .navitem>.nav-label{line-height:1.2}
