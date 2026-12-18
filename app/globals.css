@@ -777,12 +777,14 @@
   min-width:var(--radix-select-trigger-width)!important;
 }
 
-/* Header save/loading indicator */
-.save-status{display:inline-flex;align-items:center;justify-content:center;width:18px;height:36px;flex:0 0 18px;opacity:0;transition:opacity .24s ease;pointer-events:none;color:var(--muted-foreground)}
-.save-status.is-active{opacity:1}
+/* Header process status and loading indicator */
+.header-process-status{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:230px;color:var(--muted-foreground);font-size:11px;font-weight:550;line-height:1.2;white-space:nowrap}
+.header-process-label{overflow:hidden;text-overflow:ellipsis}
+.save-status{display:inline-flex;align-items:center;justify-content:center;width:18px;height:36px;flex:0 0 18px;color:var(--muted-foreground)}
 .save-status.is-active svg{animation:crm-save-spin .85s linear infinite}
 @keyframes crm-save-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.save-status.is-active svg{animation:none}.save-status{transition:none}}
+@media(max-width:760px){.header-process-status{max-width:145px;font-size:10px;gap:3px}.save-status{width:16px;flex-basis:16px}}
+@media(prefers-reduced-motion:reduce){.save-status.is-active svg{animation:none}}
 
 
 /* Workspace footer shared by every page, including embedded deal pages. */
