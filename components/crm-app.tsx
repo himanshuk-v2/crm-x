@@ -598,6 +598,15 @@ function App({
     [clearDataOpen, setClearDataOpen] = useState(false),
     [clearDataText, setClearDataText] = useState("");
   const importInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const href = "/favicon.ico?v=" + (faviconVersion || Date.now());
+    document.querySelectorAll('link[rel~="icon"]').forEach((link) => link.remove());
+    const icon = document.createElement("link");
+    icon.rel = "icon";
+    icon.href = href;
+    document.head.appendChild(icon);
+  }, [faviconVersion]);
+
   const skipAutoSaveRef = useRef<DB | null>(cachedWorkspace);
   const savePendingRef = useRef(0);
   const trackSave = (task: Promise<any>) => {
