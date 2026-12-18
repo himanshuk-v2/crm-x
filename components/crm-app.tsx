@@ -1889,7 +1889,7 @@ function App({
                       ...(db.auditLog || []),
                     ],
                   };
-                  await savePendingWorkspace(next);
+                  const localRecoveryRevision = await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
                       method: "PUT",
@@ -1905,6 +1905,7 @@ function App({
                     () => undefined,
                   );
                   await trackSave(saveTask);
+                  await clearPendingWorkspace(localRecoveryRevision);
                   skipAutoSaveRef.current = next;
                   cachedWorkspace = next;
                   setDb(next);
