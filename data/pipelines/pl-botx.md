@@ -40,7 +40,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       ],
       "productIds": [],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
+      "stage": "New",
       "currency": "USD",
       "value": 80000,
       "closingDate": "",
