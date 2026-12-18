@@ -38,21 +38,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "EUR"
     },
     {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 120000,
-      "id": "j38fkq8o",
-      "currency": "USD"
-    },
-    {
       "id": "jap4bhv8",
       "name": "Quadruped for Atlas Exports",
       "companyId": "2pl5t19y",
@@ -68,6 +53,21 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "",
       "source": "",
       "notes": ""
+    },
+    {
+      "stage": "New",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 120000,
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "id": "d2",
