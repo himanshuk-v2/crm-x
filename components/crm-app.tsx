@@ -5294,7 +5294,7 @@ function download(name: string, content: string, type: string) {
   URL.revokeObjectURL(a.href);
 }
 function vCardEscape(value: any) {
-  return String(value ?? "").replace(/\\/g, "\\\\\\\\").replace(/\\r?\\n/g, "\\\\n").replace(/([,;])/g, "\\\\$1");
+  return String(value ?? "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
 }
 async function shareContactAsVCard(contact: any, companyName: string) {
   const firstName = String(contact.firstName || "").trim();
@@ -5312,7 +5312,7 @@ async function shareContactAsVCard(contact: any, companyName: string) {
     contact.email ? "EMAIL;TYPE=INTERNET:" + vCardEscape(contact.email) : "",
     contact.city || contact.state ? "ADR;TYPE=WORK:;;;;" + vCardEscape(contact.city) + ";" + vCardEscape(contact.state) + ";" : "",
     "END:VCARD",
-  ].filter(Boolean).join("\\r\\n") + "\\r\\n";
+  ].filter(Boolean).join("\r\n") + "\r\n";
   const file = new File([lines], fullName.replace(/[^a-z0-9-_]+/gi, "-") + ".vcf", { type: "text/vcard" });
   try {
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
