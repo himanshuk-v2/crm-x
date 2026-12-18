@@ -43,7 +43,7 @@ const Field = ({ label, children, className = "" }: any) => (
   <div className={"contact-field " + className}><Label>{label}</Label>{children}</div>
 );
 
-export default function ContactPage({ db, isNew, onSaveContact }: { db: any; isNew?: boolean; onSaveContact: (contact: ContactRecord) => Promise<void> }) {
+export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; isNew?: boolean; onSaveContact?: (contact: ContactRecord) => Promise<void> }) {
   const router = useRouter();
   const params = useParams<{ slug: string }>();
   const contact = useMemo(() => isNew ? null : (db?.contacts || []).find((c: ContactRecord) => contactSlug(c, db) === params?.slug), [db, isNew, params?.slug]);
@@ -104,7 +104,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db: any; isN
       socialProfile: form.socialProfile.trim(), tags: form.tags, description: form.description.trim(), birthday: form.birthday,
     };
     setSaving(true);
-    try { await onSaveContact(record); setEditing(false); }
+    try { if (!onSaveContact) throw new Error("Contact saving is not ready yet."); await onSaveContact(record); setEditing(false); }
     catch (error: any) { toast.error(error?.message || "Could not save contact."); }
     finally { setSaving(false); }
   };
