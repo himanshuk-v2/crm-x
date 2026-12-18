@@ -2354,8 +2354,8 @@ function App({
                       </Select>
                     </div>
                   </div>
-                  <div className="table-wrap">
-                    <Table>
+                  <div className="table-wrap all-logs-table-wrap">
+                    <Table className="all-logs-table">
                       <TableHeader>
                         <TableRow>
                           <TableHead>DATE &amp; TIME</TableHead>
