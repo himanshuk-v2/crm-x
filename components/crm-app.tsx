@@ -1031,9 +1031,10 @@ function App({
   });
   const contactsPageSize = 25;
   const contactsTotalPages = Math.max(1, Math.ceil(filteredContacts.length / contactsPageSize));
+  const safeContactsPage = Math.min(contactsPage, contactsTotalPages);
   const paginatedContacts = filteredContacts.slice(
-    (contactsPage - 1) * contactsPageSize,
-    contactsPage * contactsPageSize,
+    (safeContactsPage - 1) * contactsPageSize,
+    safeContactsPage * contactsPageSize,
   );
   const company = (id: string) => db.companies.find((x) => x.id === id);
   const openDeal = (id: string) => {
@@ -1880,11 +1881,11 @@ function App({
                     </Table>
                   </div>
                   <div className="contacts-pagination">
-                    <span>Showing {filteredContacts.length ? (contactsPage - 1) * contactsPageSize + 1 : 0}–{Math.min(contactsPage * contactsPageSize, filteredContacts.length)} of {filteredContacts.length}</span>
+                    <span>Showing {filteredContacts.length ? (safeContactsPage - 1) * contactsPageSize + 1 : 0}–{Math.min(safeContactsPage * contactsPageSize, filteredContacts.length)} of {filteredContacts.length}</span>
                     <div className="contacts-pagination-actions">
-                      <Button type="button" variant="outline" disabled={contactsPage <= 1} onClick={() => setContactsPage((current) => Math.max(1, current - 1))}>Previous</Button>
-                      <span>Page {Math.min(contactsPage, contactsTotalPages)} of {contactsTotalPages}</span>
-                      <Button type="button" variant="outline" disabled={contactsPage >= contactsTotalPages} onClick={() => setContactsPage((current) => Math.min(contactsTotalPages, current + 1))}>Next</Button>
+                      <Button type="button" variant="outline" disabled={safeContactsPage <= 1} onClick={() => setContactsPage((current) => Math.max(1, current - 1))}>Previous</Button>
+                      <span>Page {safeContactsPage} of {contactsTotalPages}</span>
+                      <Button type="button" variant="outline" disabled={safeContactsPage >= contactsTotalPages} onClick={() => setContactsPage((current) => Math.min(contactsTotalPages, current + 1))}>Next</Button>
                     </div>
                   </div>
                 </>
