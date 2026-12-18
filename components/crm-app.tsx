@@ -3081,28 +3081,23 @@ function App({
             const name = [contact.firstName, contact.lastName].filter(Boolean).join(" ");
             const companyName = company(contact.companyId)?.name || "";
             const phone = contact.phoneNumbers?.[0] || contact.phone || "";
-            const shareText = [
-              name,
-              contact.designation || contact.title,
-              companyName,
-              contact.city,
-              contact.state,
-              phone ? "Phone: " + phone : "",
-              contact.email ? "Email: " + contact.email : "",
-              contact.address,
-            ].filter(Boolean).join("\\n");
-            const encoded = encodeURIComponent(shareText);
             return (
               <div className="contact-share-dialog-options">
-                <a href={"https://wa.me/?text=" + encoded} target="_blank" rel="noreferrer" onClick={() => setShareContactId(null)}>
-                  <MessageCircle size={17} /> <span><b>WhatsApp</b><small>Send contact details in a WhatsApp message</small></span>
+                <button type="button" onClick={async () => {
+                  await shareContactAsVCard(contact, companyName);
+                  setShareContactId(null);
+                }}>
+                  <MessageCircle size={17} /> <span><b>WhatsApp</b><small>Share as a saveable contact card</small></span>
+                </button>
+                <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + name) + "&body=" + encodeURIComponent([name, contact.designation || contact.title, companyName, phone ? "Phone: " + phone : "", contact.email ? "Email: " + contact.email : ""].filter(Boolean).join("\\n"))} onClick={() => setShareContactId(null)}>
+                  <MailIcon size={17} /> <span><b>Email</b><small>Share the contact details by email</small></span>
                 </a>
-                <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + name) + "&body=" + encoded} onClick={() => setShareContactId(null)}>
-                  <MailIcon size={17} /> <span><b>Email</b><small>Share the details by email</small></span>
-                </a>
-                <a href={"sms:?&body=" + encoded} onClick={() => setShareContactId(null)}>
-                  <SmartphoneIcon size={17} /> <span><b>SMS</b><small>Send contact details by text message</small></span>
-                </a>
+                <button type="button" onClick={() => {
+                  downloadContactCsv(contact, companyName);
+                  setShareContactId(null);
+                }}>
+                  <FileText size={17} /> <span><b>Download CSV</b><small>Download a file that can be imported into contact tools</small></span>
+                </button>
               </div>
             );
           })()}
@@ -5297,5 +5292,47 @@ function download(name: string, content: string, type: string) {
   a.download = name;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+function vCardEscape(value: any) {
+  return String(value ?? "").replace(/\\/g, "\\\\\\\\").replace(/\\r?\\n/g, "\\\\n").replace(/([,;])/g, "\\\\$1");
+}
+async function shareContactAsVCard(contact: any, companyName: string) {
+  const firstName = String(contact.firstName || "").trim();
+  const lastName = String(contact.lastName || "").trim();
+  const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Contact";
+  const phone = contact.phoneNumbers?.[0] || contact.phone || "";
+  const lines = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    "N:" + vCardEscape(lastName) + ";" + vCardEscape(firstName) + ";;;",
+    "FN:" + vCardEscape(fullName),
+    contact.designation || contact.title ? "TITLE:" + vCardEscape(contact.designation || contact.title) : "",
+    companyName ? "ORG:" + vCardEscape(companyName) : "",
+    phone ? "TEL;TYPE=CELL:" + vCardEscape(phone) : "",
+    contact.email ? "EMAIL;TYPE=INTERNET:" + vCardEscape(contact.email) : "",
+    contact.city || contact.state ? "ADR;TYPE=WORK:;;;;" + vCardEscape(contact.city) + ";" + vCardEscape(contact.state) + ";" : "",
+    "END:VCARD",
+  ].filter(Boolean).join("\\r\\n") + "\\r\\n";
+  const file = new File([lines], fullName.replace(/[^a-z0-9-_]+/gi, "-") + ".vcf", { type: "text/vcard" });
+  try {
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: fullName, text: "Save this contact" });
+      return;
+    }
+  } catch (error: any) {
+    if (error?.name === "AbortError") return;
+  }
+  download(file.name, lines, "text/vcard;charset=utf-8");
+  sonnerToast.info("Contact card downloaded. Attach the .vcf file in WhatsApp to share it.");
+}
+function downloadContactCsv(contact: any, companyName: string) {
+  const firstName = String(contact.firstName || "");
+  const lastName = String(contact.lastName || "");
+  const phone = contact.phoneNumbers?.[0] || contact.phone || "";
+  const headers = ["First Name", "Last Name", "Job Title", "Company", "Phone", "Email", "City", "State"];
+  const values = [firstName, lastName, contact.designation || contact.title || "", companyName, phone, contact.email || "", contact.city || "", contact.state || ""];
+  const csvCell = (value: any) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+  download("contact-" + [firstName, lastName].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9-]+/g, "-") + ".csv", [headers, values].map((row) => row.map(csvCell).join(",")).join("\\r\\n"), "text/csv;charset=utf-8");
+  sonnerToast.success("Contact CSV downloaded.");
 }
 export default App;
