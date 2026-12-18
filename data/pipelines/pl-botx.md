@@ -55,23 +55,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "pipelineId": "pl-botx"
     },
     {
-      "id": "jap4bhv8",
-      "name": "Quadruped for Atlas Exports",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87"
-      ],
-      "productIds": [],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "currency": "USD",
-      "value": 80000,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
-    },
-    {
       "stage": "Contacted",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
@@ -124,6 +107,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "source": "Referral",
       "notes": "Share reference report and confirm plant layout.",
       "currency": "EUR"
+    },
+    {
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
+      "productIds": [],
+      "pipelineId": "pl-botx",
+      "stage": "Qualified",
+      "currency": "USD",
+      "value": 80000,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
     },
     {
       "id": "d5",
