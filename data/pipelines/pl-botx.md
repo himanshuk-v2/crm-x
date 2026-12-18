@@ -19,6 +19,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
+      "id": "0tt7kmm5",
+      "name": "Faze 3",
+      "companyId": "",
+      "contactIds": [],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "currency": "INR",
+      "value": 0,
+      "closingDate": "2027-01-30",
+      "owner": "",
+      "source": "",
+      "notes": ""
+    },
+    {
       "id": "d1",
       "name": "Bath rug material handling",
       "companyId": "c1",
