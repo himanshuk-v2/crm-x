@@ -1044,7 +1044,7 @@
 .contacts-table th,.contacts-table td{border-right:1px solid color-mix(in srgb,var(--line) 72%,transparent);font-size:13px}
 .contacts-table th:last-child,.contacts-table td:last-child{border-right:0}
 .contacts-table tbody tr{border-bottom:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
-.contacts-table tbody td{height:49px;max-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.contacts-table tbody td{height:44px;max-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .contacts-table thead th{font-size:11px;letter-spacing:.35px}
 .contacts-table th:nth-child(1){width:19%}
 .contacts-table th:nth-child(2){width:16%}
@@ -1062,10 +1062,10 @@
 .contacts-pagination-actions>span{white-space:nowrap;color:var(--text)}
 .contacts-pagination-actions button{height:30px;min-height:30px;padding:0 10px;font-size:12px;border-radius:0}
 @media(max-width:760px){
- .contacts-table{min-width:900px}
+ .contacts-table{min-width:760px}
  .contacts-table th,.contacts-table td{font-size:13px}
- .contacts-table tbody td{height:47px}
- .contacts-table th:nth-child(1),.contacts-table td:nth-child(1){width:240px;min-width:240px}
+ .contacts-table tbody td{height:42px}
+ .contacts-table th:nth-child(1),.contacts-table td:nth-child(1){width:150px;min-width:150px}
  .contacts-pagination{align-items:flex-start;flex-direction:column}
  .contacts-pagination-actions{width:100%;justify-content:space-between}
 }
