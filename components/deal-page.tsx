@@ -454,6 +454,12 @@ export default function DealPage({
   const products = db.products.filter((item) =>
     (editing ? form.productIds || [] : deal.productIds || []).includes(item.id),
   );
+  const contactHref = (contact: any) => {
+    const companyName = db.companies.find((company: any) => company.id === contact.companyId)?.name || "";
+    const base = [slugify([contact.firstName, contact.lastName].filter(Boolean).join(" ")), slugify(companyName)].filter(Boolean).join("-");
+    const duplicate = db.contacts.some((item: any) => item.id !== contact.id && [slugify([item.firstName, item.lastName].filter(Boolean).join(" ")), slugify(db.companies.find((company: any) => company.id === item.companyId)?.name || "")].filter(Boolean).join("-") === base);
+    return "/contacts/" + (duplicate ? base + "-" + slugify(contact.id) : base);
+  };
   const fieldValue = (key: keyof Deal) => String(form[key] ?? "");
   const labelDate = (value: string) =>
     value
@@ -745,9 +751,7 @@ export default function DealPage({
                         {initials(item.firstName + " " + item.lastName)}
                       </span>
                       <div>
-                        <b>
-                          {item.firstName} {item.lastName}
-                        </b>
+                        {editing ? <b>{item.firstName} {item.lastName}</b> : <a className="deal-contact-profile-link" href={contactHref(item)}><b>{item.firstName} {item.lastName}</b></a>}
                         <small className="deal-contact-meta">
                           <span>{item.title || "—"}</span>
                           {item.email && <>
