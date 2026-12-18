@@ -524,6 +524,10 @@ function App({
     );
   };
   const [brandNameDraft, setBrandNameDraft] = useState(() => (cachedWorkspace || emptyDB()).brand);
+  const [faviconVersion, setFaviconVersion] = useState(0);
+  const [faviconExists, setFaviconExists] = useState(true);
+  const [faviconUploading, setFaviconUploading] = useState(false);
+  const faviconInputRef = useRef<HTMLInputElement>(null);
   const brandNameFocusedRef = useRef(false);
   const brandNameSavePendingRef = useRef(false);
   const [db, setDb] = useState<DB>(() => cachedWorkspace || emptyDB()),
@@ -555,6 +559,36 @@ function App({
     [pipelineEditName, setPipelineEditName] = useState(""),
     [pipelineDeleteOpen, setPipelineDeleteOpen] = useState(false),
     [pipelineDeleteText, setPipelineDeleteText] = useState("");
+  const uploadFavicon = async (file: File | null) => {
+    if (!file) return;
+    const allowedTypes = ["image/png", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml"];
+    if (!allowedTypes.includes(file.type)) {
+      sonnerToast.error("Please upload a PNG, ICO or SVG favicon.");
+      if (faviconInputRef.current) faviconInputRef.current.value = "";
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      sonnerToast.error("Favicon must be 1 MB or smaller.");
+      if (faviconInputRef.current) faviconInputRef.current.value = "";
+      return;
+    }
+    setFaviconUploading(true);
+    try {
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => { const value = String(reader.result || ""); resolve(value.slice(value.indexOf(",") + 1)); };
+        reader.onerror = () => reject(new Error("Could not read the selected file."));
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch("/api/favicon", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data, mimeType: file.type }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Favicon upload failed.");
+      setFaviconVersion(Date.now());
+      setFaviconExists(true);
+      sonnerToast.success("Favicon updated.");
+    } catch (error: any) { sonnerToast.error(error.message || "Could not upload favicon."); }
+    finally { setFaviconUploading(false); if (faviconInputRef.current) faviconInputRef.current.value = ""; }
+  };
   const [inrRates, setInrRates] = useState<Record<string, number>>({ INR: 1 }),
     [exchangeRatesLoading, setExchangeRatesLoading] = useState(false),
     [backupBusy, setBackupBusy] = useState(false),
@@ -1456,7 +1490,7 @@ function App({
           ☰
         </Button>
         <Button className="brand" onClick={() => navigate("Pipelines")}>
-          <span className="brandmark">x</span>
+          {faviconExists ? <img className="brandmark-image" src={"/api/favicon?v=" + faviconVersion} alt="" onError={() => setFaviconExists(false)} /> : <span className="brandmark">x</span>}
           <b>{db.brand || "CRM-X"}</b>
         </Button>
         <Input
@@ -2659,6 +2693,15 @@ function App({
                             }
                           }}
                         />
+                      </Label>
+                      <Label className="favicon-upload-field">
+                        Favicon
+                        <div className="favicon-upload-row">
+                          <Input ref={faviconInputRef} type="file" accept=".png,.ico,.svg,image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml" disabled={faviconUploading} onChange={(e) => uploadFavicon(e.target.files?.[0] || null)} />
+                          {faviconExists && <img className="favicon-preview" src={"/api/favicon?v=" + faviconVersion} alt="Current favicon" onError={() => setFaviconExists(false)} />}
+                        </div>
+                        <span className="favicon-upload-hint">PNG, ICO or SVG · Maximum 1 MB</span>
+                        {faviconUploading && <span className="favicon-upload-hint">Uploading favicon…</span>}
                       </Label>
                       <div className="accent-picker">
                         <Label>Accent colour</Label>
