@@ -39,7 +39,22 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "INR"
     },
     {
-      "stage": "New",
+      "stage": "Contacted",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
+    },
+    {
+      "stage": "Contacted",
       "value": 1,
       "contactIds": [
         "p2",
@@ -55,21 +70,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "id": "2pcchhdp",
       "pipelineId": "pl-botx",
       "currency": "EUR"
-    },
-    {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
     },
     {
       "id": "d1",
