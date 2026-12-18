@@ -499,6 +499,61 @@ const emptyDB = (): DB => JSON.parse(JSON.stringify(seed));
 let cachedWorkspace: DB | null = null;
 // Keep writes ordered even when Next.js remounts CRMApp during route changes.
 let workspaceSaveQueue: Promise<any> = Promise.resolve();
+type PendingWorkspace = { revision: number; savedAt: string; db: DB };
+let pendingWorkspaceRevision = 0;
+const PENDING_WORKSPACE_DB = "crm-x-recovery";
+const PENDING_WORKSPACE_STORE = "pending";
+function openPendingWorkspaceDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(PENDING_WORKSPACE_DB, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(PENDING_WORKSPACE_STORE)) request.result.createObjectStore(PENDING_WORKSPACE_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Could not open local recovery storage."));
+  });
+}
+async function savePendingWorkspace(db: DB): Promise<number> {
+  const revision = ++pendingWorkspaceRevision;
+  const connection = await openPendingWorkspaceDb();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = connection.transaction(PENDING_WORKSPACE_STORE, "readwrite");
+    transaction.objectStore(PENDING_WORKSPACE_STORE).put({ revision, savedAt: new Date().toISOString(), db }, "workspace");
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("Could not save the local recovery copy."));
+    transaction.onabort = () => reject(transaction.error || new Error("Local recovery save was interrupted."));
+  });
+  connection.close();
+  return revision;
+}
+async function readPendingWorkspace(): Promise<PendingWorkspace | null> {
+  if (typeof indexedDB === 'undefined') return null;
+  const connection = await openPendingWorkspaceDb();
+  const record = await new Promise<PendingWorkspace | null>((resolve, reject) => {
+    const request = connection.transaction(PENDING_WORKSPACE_STORE, "readonly").objectStore(PENDING_WORKSPACE_STORE).get("workspace");
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error || new Error("Could not read local recovery data."));
+  });
+  connection.close();
+  if (record) pendingWorkspaceRevision = Math.max(pendingWorkspaceRevision, record.revision || 0);
+  return record;
+}
+async function clearPendingWorkspace(revision?: number): Promise<void> {
+  if (typeof indexedDB === 'undefined') return;
+  const connection = await openPendingWorkspaceDb();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = connection.transaction(PENDING_WORKSPACE_STORE, "readwrite");
+    const store = transaction.objectStore(PENDING_WORKSPACE_STORE);
+    if (revision === undefined) store.delete("workspace");
+    else {
+      const request = store.get("workspace");
+      request.onsuccess = () => { if (request.result?.revision === revision) store.delete('workspace'); };
+    }
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("Could not clear synced recovery data."));
+  });
+  connection.close();
+}
 function App({
   initialPage = "Pipelines",
   children,
@@ -531,7 +586,7 @@ function App({
   const faviconInputRef = useRef<HTMLInputElement>(null);
   const brandNameFocusedRef = useRef(false);
   const brandNameSavePendingRef = useRef(false);
-  const [db, setDb] = useState<DB>(() => cachedWorkspace || emptyDB()),
+  const [db, setDbState] = useState<DB>(() => cachedWorkspace || emptyDB()),
     [ready, setReady] = useState(() => cachedWorkspace !== null),
     [isSaving, setIsSaving] = useState(false),
     [page, setPage] = useState(initialPage),
@@ -559,7 +614,16 @@ function App({
     [pipelineActionOpen, setPipelineActionOpen] = useState(false),
     [pipelineEditName, setPipelineEditName] = useState(""),
     [pipelineDeleteOpen, setPipelineDeleteOpen] = useState(false),
-    [pipelineDeleteText, setPipelineDeleteText] = useState("");
+    [pipelineDeleteText, setPipelineDeleteText] = useState("");  const dbRef = useRef(db);
+  const setDb: React.Dispatch<React.SetStateAction<DB>> = (value) => {
+    const next = typeof value === 'function' ? (value as (previous: DB) => DB)(dbRef.current) : value;
+    dbRef.current = next;
+    setDbState(next);
+    void savePendingWorkspace(next).catch((error) => {
+      console.error("CRM-X local recovery save failed:", error);
+      sonnerToast.error("Local recovery could not be saved. Please keep this tab open until GitHub sync completes.");
+    });
+  };
   const uploadFavicon = async (file: File | null) => {
     if (!file) return;
     const allowedTypes = ["image/png", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml"];
@@ -779,6 +843,25 @@ function App({
     let cancelled = false;
     (async () => {
       try {
+        const pending = await readPendingWorkspace();
+        if (cancelled) return;
+        if (pending?.db) {
+          const recovered = { ...emptyDB(), ...pending.db };
+          dbRef.current = recovered;
+          cachedWorkspace = recovered;
+          setDbState(recovered);
+          setActivePipeline(recovered.pipelines[0]?.name || "");
+          setReady(true);
+          try {
+            const recoveryResponse = await fetch("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recovered) });
+            const recoveryResult = await recoveryResponse.json();
+            if (!recoveryResponse.ok) throw new Error(recoveryResult.error || "GitHub recovery sync failed.");
+            await clearPendingWorkspace(pending.revision);
+          } catch (recoveryError: any) {
+            if (!cancelled) sonnerToast.error("Recovered your unsynced changes on this device. GitHub sync will be retried: " + recoveryError.message);
+          }
+          return;
+        }
         const response = await fetch("/api/crm-data", { cache: "no-store" });
         let result: any;
         const totalBytes = Number(response.headers.get("content-length") || 0);
@@ -858,7 +941,8 @@ function App({
         document.documentElement.style.setProperty("--crm-accent", merged.accent || "#16a36a");
         cachedWorkspace = merged;
         skipAutoSaveRef.current = merged;
-        setDb(merged);
+        dbRef.current = merged;
+        setDbState(merged);
         const requestedPipeline = new URLSearchParams(
           window.location.search,
         ).get("pipeline");
@@ -908,10 +992,12 @@ function App({
     if (skipAutoSaveRef.current === db) {
       skipAutoSaveRef.current = null;
       cachedWorkspace = db;
+      void clearPendingWorkspace().catch((error) => console.error("Could not clear synced local recovery:", error));
       return;
     }
     cachedWorkspace = db;
     const saveTask = workspaceSaveQueue.then(async () => {
+      const revision = await savePendingWorkspace(db);
       const response = await fetch("/api/crm-data", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -919,6 +1005,7 @@ function App({
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "GitHub save failed");
+      await clearPendingWorkspace(revision);
       if (brandNameSavePendingRef.current) {
         brandNameSavePendingRef.current = false;
         sonnerToast.success("Brand name updated.");
