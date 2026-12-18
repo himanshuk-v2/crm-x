@@ -1084,3 +1084,7 @@
 [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
   display: none !important;
 }
+
+/* Sidebar navigation: keep the icon and label directly adjacent. */
+.sidebar .navitem{gap:0!important}
+.sidebar .navitem>.nav-icon,.sidebar .navitem>.nav-label{margin:0!important}
