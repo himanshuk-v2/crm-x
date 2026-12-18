@@ -1879,14 +1879,10 @@ function App({
                                 <TableCell>{primaryPhone ? <button type="button" className="contact-table-phone contact-table-truncate" title={primaryPhone} onClick={() => activateContactPhone(primaryPhone)}>{primaryPhone}</button> : "—"}</TableCell>
                                 <TableCell className="contacts-share-column">
                                   <div className="contact-share-wrap">
-                                    <Button type="button" variant="ghost" className="contact-share-button" aria-label={"Share " + contactName} title="Share contact" onClick={(event) => { event.stopPropagation(); setShareContactId(shareContactId === c.id ? null : c.id); }}>
+                                    <Button type="button" variant="ghost" className="contact-share-button" aria-label={"Share " + contactName} title="Share contact" onClick={(event) => { event.stopPropagation(); setShareContactId(c.id); }}>
                                       <Share2 size={17}/>
                                     </Button>
-                                    {shareContactId === c.id && <div className="contact-share-menu" onClick={event => event.stopPropagation()}>
-                                      <a href={"https://wa.me/?text=" + shareEncoded} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a>
-                                      <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + contactName) + "&body=" + shareEncoded}><MailIcon size={15}/> Email</a>
-                                      <a href={"sms:?&body=" + shareEncoded}><SmartphoneIcon size={15}/> SMS</a>
-                                    </div>}
+
                                   </div>
                                 </TableCell>
                               </TableRow>
@@ -3078,6 +3074,51 @@ function App({
           </DialogContent>
         </Dialog>
       )}
+      <Dialog
+        open={!!shareContactId}
+        onOpenChange={(open) => !open && setShareContactId(null)}
+      >
+        <DialogContent className="crm-dialog-content modal contact-share-dialog">
+          <div className="modal-head">
+            <div>
+              <h2>Share contact</h2>
+              <p className="muted">Choose how you want to share this contact.</p>
+            </div>
+            <Button type="button" variant="ghost" onClick={() => setShareContactId(null)}>×</Button>
+          </div>
+          {(() => {
+            const contact = db.contacts.find((item) => item.id === shareContactId);
+            if (!contact) return <p className="muted">Contact not found.</p>;
+            const name = [contact.firstName, contact.lastName].filter(Boolean).join(" ");
+            const companyName = company(contact.companyId)?.name || "";
+            const phone = contact.phoneNumbers?.[0] || contact.phone || "";
+            const shareText = [
+              name,
+              contact.designation || contact.title,
+              companyName,
+              contact.city,
+              contact.state,
+              phone ? "Phone: " + phone : "",
+              contact.email ? "Email: " + contact.email : "",
+              contact.address,
+            ].filter(Boolean).join("\\n");
+            const encoded = encodeURIComponent(shareText);
+            return (
+              <div className="contact-share-dialog-options">
+                <a href={"https://wa.me/?text=" + encoded} target="_blank" rel="noreferrer" onClick={() => setShareContactId(null)}>
+                  <MessageCircle size={17} /> <span><b>WhatsApp</b><small>Send contact details in a WhatsApp message</small></span>
+                </a>
+                <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + name) + "&body=" + encoded} onClick={() => setShareContactId(null)}>
+                  <MailIcon size={17} /> <span><b>Email</b><small>Share the details by email</small></span>
+                </a>
+                <a href={"sms:?&body=" + encoded} onClick={() => setShareContactId(null)}>
+                  <SmartphoneIcon size={17} /> <span><b>SMS</b><small>Send contact details by text message</small></span>
+                </a>
+              </div>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
       <AlertDialog
         open={clearDataOpen}
         onOpenChange={(open) => {
