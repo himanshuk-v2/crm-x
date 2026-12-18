@@ -170,6 +170,7 @@ type DB = {
   companies: Company[];
   companyNotes: CompanyNote[];
   contacts: Contact[];
+  contactTags: string[];
   products: Product[];
   deals: Deal[];
   tasks: Task[];
@@ -253,6 +254,7 @@ const seed: DB = {
       description: "Growing textile manufacturer.",
     },
   ],
+  contactTags: [],
   contacts: [
     {
       id: "p1",
@@ -482,6 +484,8 @@ function App({
     [page, setPage] = useState(initialPage),
     [query, setQuery] = useState(""),
     [contactsSearch, setContactsSearch] = useState(""),
+    [contactTagFilter, setContactTagFilter] = useState(""),
+    [contactRoleFilter, setContactRoleFilter] = useState(""),
     [modal, setModal] = useState<{ type: string; item?: any } | null>(null),
     [activePipeline, setActivePipeline] = useState("Bot X"),
     [taskFilter, setTaskFilter] = useState("All tasks"),
@@ -989,47 +993,25 @@ function App({
   const allSearch = useMemo(() => {
     const q = query.toLowerCase().trim();
     if (!q) return [];
+    const contacts = db.contacts || [];
+    const roles = [...new Set(contacts.map((x) => x.designation || x.title || "").filter(Boolean))];
+    const tags = [...new Set([...(db.contactTags || []), ...contacts.flatMap((x) => x.tags || [])])];
     return [
-      ...db.deals
-        .filter((x) => x.name.toLowerCase().includes(q))
-        .map((x) => ({
-          type: "Deal",
-          name: x.name,
-          sub: company(x.companyId)?.name || "",
-          id: x.id,
-        })),
-      ...db.contacts
-        .filter((x) =>
-          (x.firstName + " " + x.lastName + " " + x.email)
-            .toLowerCase()
-            .includes(q),
-        )
-        .map((x) => ({
-          type: "Contact",
-          name: x.firstName + " " + x.lastName,
-          sub: company(x.companyId)?.name || "",
-          id: x.id,
-        })),
-      ...db.companies
-        .filter((x) => (x.name + " " + x.industry).toLowerCase().includes(q))
-        .map((x) => ({
-          type: "Company",
-          name: x.name,
-          sub: x.industry,
-          id: x.id,
-        })),
-      ...db.products
-        .filter((x) => x.name.toLowerCase().includes(q))
+      ...contacts.filter((x) => [x.firstName, x.lastName, x.email, x.phone, x.designation, x.title, company(x.companyId)?.name, ...(x.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(q))
+        .map((x) => ({ type: "Person", name: [x.firstName, x.lastName].filter(Boolean).join(" "), sub: company(x.companyId)?.name || x.email || "", id: x.id })),
+      ...db.companies.filter((x) => (x.name + " " + x.industry).toLowerCase().includes(q))
+        .map((x) => ({ type: "Company", name: x.name, sub: x.industry, id: x.id })),
+      ...roles.filter((role) => role.toLowerCase().includes(q))
+        .map((role) => ({ type: "Role", name: role, sub: "Contact designation", id: role })),
+      ...tags.filter((tag) => tag.toLowerCase().includes(q))
+        .map((tag) => ({ type: "Tag", name: tag, sub: contacts.filter((x) => (x.tags || []).includes(tag)).length + " contacts", id: tag })),
+      ...db.deals.filter((x) => x.name.toLowerCase().includes(q))
+        .map((x) => ({ type: "Deal", name: x.name, sub: company(x.companyId)?.name || "", id: x.id })),
+      ...db.products.filter((x) => x.name.toLowerCase().includes(q))
         .map((x) => ({ type: "Product", name: x.name, sub: x.code, id: x.id })),
-      ...db.tasks
-        .filter((x) => x.title.toLowerCase().includes(q))
-        .map((x) => ({
-          type: "Task",
-          name: x.title,
-          sub: x.dueDate,
-          id: x.id,
-        })),
-    ].slice(0, 12);
+      ...db.tasks.filter((x) => x.title.toLowerCase().includes(q))
+        .map((x) => ({ type: "Task", name: x.title, sub: x.dueDate, id: x.id })),
+    ].slice(0, 15);
   }, [query, db]);
   const openCreate = (type: string, stage?: Stage) => {
     if (type === "Deal") {
@@ -1200,6 +1182,7 @@ function App({
     const next = {
       ...item,
       id,
+      ...(type === "Contact" ? { tags: Array.isArray(item.tags) ? item.tags : [] } : {}),
       ...(type === "Deal"
         ? {
             pipelineId:
@@ -1213,6 +1196,10 @@ function App({
         ? list.map((x) => (x.id === id ? next : x))
         : [next, ...list],
     );
+    if (type === "Contact") {
+      const mergedTags = [...new Set([...(db.contactTags || []), ...(next.tags || [])].map((tag: string) => tag.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      update("contactTags", mergedTags);
+    }
     setModal(null);
     setToast(type + " saved");
   };
@@ -1412,8 +1399,24 @@ function App({
                     else if (r.type === "Company") {
                       navigate("Companies");
                       setSelectedCompany(r.id);
-                    } else
-                      navigate(r.type === "Contact" ? "Contacts" : "Products");
+                    } else if (r.type === "Person") {
+                      navigate("Contacts");
+                      setContactTagFilter("");
+                      setContactRoleFilter("");
+                      setContactsSearch("");
+                      const person = db.contacts.find((x) => x.id === r.id);
+                      if (person) setModal({ type: "Contact", item: person });
+                    } else if (r.type === "Role") {
+                      navigate("Contacts");
+                      setContactTagFilter("");
+                      setContactRoleFilter(r.name);
+                      setContactsSearch("");
+                    } else if (r.type === "Tag") {
+                      navigate("Contacts");
+                      setContactRoleFilter("");
+                      setContactTagFilter(r.name);
+                      setContactsSearch("");
+                    } else navigate("Products");
                   }}
                 >
                   <span className="result-type">{r.type}</span>
@@ -1726,8 +1729,8 @@ function App({
                   <div className="page-head">
                     <div>
                       <div className="eyebrow">RELATIONSHIPS</div>
-                      <h1>Contacts</h1>
-                      <p>People connected to your customer accounts.</p>
+                      <h1>{contactTagFilter ? "Contacts · " + contactTagFilter : contactRoleFilter ? "Contacts · " + contactRoleFilter : "Contacts"}</h1>
+                      <p>{contactTagFilter ? "People assigned this tag." : contactRoleFilter ? "People with this designation." : "People connected to your customer accounts."}</p>
                     </div>
                     <Button
                       className="primary"
@@ -1737,7 +1740,7 @@ function App({
                     </Button>
                   </div>
                   <div className="list-toolbar">
-                    <span>{db.contacts.length} contacts</span>
+                    <span>{db.contacts.filter((c) => (!contactTagFilter || (c.tags || []).includes(contactTagFilter)) && (!contactRoleFilter || (c.designation || c.title) === contactRoleFilter)).length} contacts</span>
                     <Input
                       className="contacts-search"
                       placeholder="Search contacts..."
@@ -1773,7 +1776,9 @@ function App({
                             ]
                               .join(" ")
                               .toLowerCase();
-                            return searchable.includes(contactsSearch.trim().toLowerCase());
+                            const tagMatch = !contactTagFilter || (c.tags || []).includes(contactTagFilter);
+                            const roleMatch = !contactRoleFilter || (c.designation || c.title) === contactRoleFilter;
+                            return searchable.includes(contactsSearch.trim().toLowerCase()) && tagMatch && roleMatch;
                           })
                           .map((c) => (
                             <TableRow key={c.id}>
@@ -3670,6 +3675,7 @@ function Modal({
   const [pipelineName, setPipelineName] = useState("");
   const [companySearch, setCompanySearch] = useState("");
   const [companyOpen, setCompanyOpen] = useState(false);
+  const [newContactTag, setNewContactTag] = useState("");
   useEffect(() => {
     setForm(
       item
@@ -3686,6 +3692,7 @@ function Modal({
           }
         : {
             ...(type === "Company" ? { production: [], machines: [] } : {}),
+            ...(type === "Contact" ? { tags: [], locationSource: "manual", locationLink: "", locationCoordinates: "" } : {}),
             ...(type === "Deal"
               ? {
                   stage: "New",
@@ -3706,6 +3713,7 @@ function Modal({
           },
     );
     setPipelineName(item?.name || "");
+    setNewContactTag("");
   }, [item, type]);
   const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
   const field = (
@@ -4461,6 +4469,50 @@ function Modal({
                 {field("Phone", "phone", "Phone number")}
                 {field("Job title", "title", "Job title")}
                 {searchableCompany()}
+                <section className="contact-location-section">
+                  <h3>Location</h3>
+                  <p className="muted">Choose one location source. Only one value can be saved.</p>
+                  <div className="contact-location-mobile">
+                    <Label>
+                      Location method
+                      <Select value={form.locationSource || "manual"} onValueChange={(v) => setForm((f: any) => ({ ...f, locationSource: v, locationLink: v === "manual" ? f.locationLink || "" : "", locationCoordinates: v === "current" ? f.locationCoordinates || "" : "" }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="manual">Add location link manually</SelectItem>
+                          <SelectItem value="current">Pick current location</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Label>
+                  </div>
+                  {(form.locationSource || "manual") === "manual" ? field("Map location link", "locationLink", "Paste Google Maps link") : (
+                    <div className="contact-current-location">
+                      <Button type="button" className="outline" onClick={() => {
+                        if (!navigator.geolocation) { sonnerToast.error("Location is not supported on this device."); return; }
+                        navigator.geolocation.getCurrentPosition(
+                          (position) => set("locationCoordinates", position.coords.latitude + "," + position.coords.longitude),
+                          () => sonnerToast.error("Could not access your location. Check browser permission and try again."),
+                          { enableHighAccuracy: true, timeout: 12000 }
+                        );
+                      }}>Pick current location</Button>
+                      {form.locationCoordinates && <a href={"https://www.google.com/maps?q=" + encodeURIComponent(form.locationCoordinates)} target="_blank" rel="noreferrer">{form.locationCoordinates}</a>}
+                    </div>
+                  )}
+                </section>
+                <section className="contact-tags-section">
+                  <h3>Tags</h3>
+                  <div className="contact-tag-options">
+                    {(db.contactTags || []).map((tag: string) => (
+                      <Button key={tag} type="button" className={(form.tags || []).includes(tag) ? "contact-tag-option selected" : "contact-tag-option"} onClick={() => set("tags", (form.tags || []).includes(tag) ? form.tags.filter((x: string) => x !== tag) : [...(form.tags || []), tag])}>{tag}</Button>
+                    ))}
+                    {(form.tags || []).filter((tag: string) => !(db.contactTags || []).includes(tag)).map((tag: string) => (
+                      <Button key={tag} type="button" className="contact-tag-option selected" onClick={() => set("tags", form.tags.filter((x: string) => x !== tag))}>{tag}</Button>
+                    ))}
+                  </div>
+                  <div className="contact-tag-create">
+                    <Input value={newContactTag} onChange={(e) => setNewContactTag(e.target.value)} placeholder="Search or create a tag..." onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const tag = newContactTag.trim(); if (tag && !(form.tags || []).includes(tag)) set("tags", [...(form.tags || []), tag]); setNewContactTag(""); } }} />
+                    <Button type="button" className="outline" onClick={() => { const tag = newContactTag.trim(); if (tag && !(form.tags || []).includes(tag)) set("tags", [...(form.tags || []), tag]); setNewContactTag(""); }}>Add tag</Button>
+                  </div>
+                </section>
               </>
             )}
             {type === "Product" && (
