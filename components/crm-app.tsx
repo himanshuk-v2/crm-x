@@ -525,6 +525,7 @@ function App({
   };
   const [brandNameDraft, setBrandNameDraft] = useState(() => (cachedWorkspace || emptyDB()).brand);
   const brandNameFocusedRef = useRef(false);
+  const brandNameSavePendingRef = useRef(false);
   const [db, setDb] = useState<DB>(() => cachedWorkspace || emptyDB()),
     [ready, setReady] = useState(() => cachedWorkspace !== null),
     [isSaving, setIsSaving] = useState(false),
@@ -840,12 +841,17 @@ function App({
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "GitHub save failed");
+      if (brandNameSavePendingRef.current) {
+        brandNameSavePendingRef.current = false;
+        sonnerToast.success("Brand name updated.");
+      }
     });
     workspaceSaveQueue = saveTask.then(
       () => undefined,
       () => undefined,
     );
     trackSave(saveTask).catch((error) => {
+      if (brandNameSavePendingRef.current) brandNameSavePendingRef.current = false;
       sonnerToast.error("Could not save to GitHub: " + error.message);
     });
   }, [db, ready]);
@@ -2648,6 +2654,7 @@ function App({
                           onBlur={() => {
                             brandNameFocusedRef.current = false;
                             if (brandNameDraft !== db.brand) {
+                              brandNameSavePendingRef.current = true;
                               setDb((d) => ({ ...d, brand: brandNameDraft }));
                             }
                           }}
