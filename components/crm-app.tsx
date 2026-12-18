@@ -811,7 +811,7 @@ function App({
     try {
       await workspaceSaveQueue;
       const recoverySnapshot = { ...emptyDB(), ...importCandidate };
-      await savePendingWorkspace(recoverySnapshot);
+      const recoveryRevision = await savePendingWorkspace(recoverySnapshot);
       const response = await trackSave(
         fetch("/api/crm-data", {
           method: "PUT",
@@ -831,7 +831,7 @@ function App({
           ? importCandidate.companyNotes
           : [],
       };
-      await clearPendingWorkspace();
+      await clearPendingWorkspace(recoveryRevision);
       cachedWorkspace = restored;
       skipAutoSaveRef.current = restored;
       setDb(restored);
@@ -1015,7 +1015,6 @@ function App({
     if (skipAutoSaveRef.current === db) {
       skipAutoSaveRef.current = null;
       cachedWorkspace = db;
-      void clearPendingWorkspace().catch((error) => console.error("Could not clear synced local recovery:", error));
       return;
     }
     cachedWorkspace = db;
@@ -1848,7 +1847,7 @@ function App({
                       ...(db.auditLog || []),
                     ],
                   };
-                  await savePendingWorkspace(next);
+                  const localRecoveryRevision = await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
                       method: "PATCH",
@@ -1863,6 +1862,7 @@ function App({
                   });
                   workspaceSaveQueue = saveTask.then(() => undefined, () => undefined);
                   await trackSave(saveTask);
+                  await clearPendingWorkspace(localRecoveryRevision);
                   skipAutoSaveRef.current = next;
                   cachedWorkspace = next;
                   setDb(next);
