@@ -1,0 +1,160 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { ArrowLeft, MapPin, Plus, Save, Pencil, X, ExternalLink, Copy, Phone, Mail, Linkedin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
+
+type ContactRecord = {
+  id: string; firstName: string; lastName: string; email: string; phone: string;
+  companyId: string; title: string; designation?: string; tags?: string[];
+  locationSource?: "manual" | "current"; locationLink?: string; locationCoordinates?: string;
+  address?: string; phoneNumbers?: string[]; whatsapp?: boolean[]; contactType?: string;
+  seniorityLevel?: string; socialProfile?: string; description?: string; birthday?: string;
+};
+const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const fullName = (c: ContactRecord) => [c.firstName, c.lastName].filter(Boolean).join(" ").trim();
+const contactSlug = (c: ContactRecord, db: any) => {
+  const company = db.companies?.find((x: any) => x.id === c.companyId)?.name || "";
+  const base = [slugify(fullName(c)), slugify(company)].filter(Boolean).join("-");
+  const collisions = (db.contacts || []).filter((x: ContactRecord) => x.id !== c.id && [slugify(fullName(x)), slugify(db.companies?.find((co: any) => co.id === x.companyId)?.name || "")].filter(Boolean).join("-") === base);
+  return collisions.length ? base + "-" + slugify(c.id) : base;
+};
+const emptyForm = () => ({
+  firstName: "", lastName: "", designation: "", companyId: "", address: "",
+  locationSource: "manual" as "manual" | "current", locationLink: "", locationCoordinates: "",
+  phoneNumbers: ["", ""] as string[], whatsapp: [false, false] as boolean[],
+  email: "", contactType: "", seniorityLevel: "", socialProfile: "", tags: [] as string[],
+  description: "", birthday: "",
+});
+const Section = ({ title, description, children, className = "" }: any) => (
+  <section className={"contact-form-section " + className}>
+    <div className="contact-section-heading"><h2>{title}</h2>{description && <p>{description}</p>}</div>
+    {children}
+  </section>
+);
+const Field = ({ label, children, className = "" }: any) => (
+  <div className={"contact-field " + className}><Label>{label}</Label>{children}</div>
+);
+
+export default function ContactPage({ db, isNew, onSaveContact }: { db: any; isNew?: boolean; onSaveContact: (contact: ContactRecord) => Promise<void> }) {
+  const router = useRouter();
+  const params = useParams<{ slug: string }>();
+  const contact = useMemo(() => isNew ? null : (db?.contacts || []).find((c: ContactRecord) => contactSlug(c, db) === params?.slug), [db, isNew, params?.slug]);
+  const [editing, setEditing] = useState(!!isNew);
+  const [saving, setSaving] = useState(false);
+  const [tagSearch, setTagSearch] = useState("");
+  const [form, setForm] = useState<any>(emptyForm());
+
+  useEffect(() => {
+    if (!db) return;
+    if (isNew) {
+      setForm(emptyForm());
+      setEditing(true);
+      return;
+    }
+    if (!contact) return;
+    const numbers = Array.isArray(contact.phoneNumbers) ? contact.phoneNumbers : [contact.phone || "", ""];
+    setForm({
+      ...emptyForm(), ...contact,
+      firstName: contact.firstName || "", lastName: contact.lastName || "",
+      designation: contact.designation || contact.title || "",
+      phoneNumbers: [numbers[0] || contact.phone || "", numbers[1] || ""],
+      whatsapp: Array.isArray(contact.whatsapp) ? [!!contact.whatsapp[0], !!contact.whatsapp[1]] : [false, false],
+      tags: Array.isArray(contact.tags) ? contact.tags : [],
+      locationSource: contact.locationSource || "manual",
+    });
+  }, [db, contact, isNew]);
+
+  const set = (key: string, value: any) => setForm((current: any) => ({ ...current, [key]: value }));
+  const setPhone = (index: number, value: string) => setForm((current: any) => ({ ...current, phoneNumbers: current.phoneNumbers.map((x: string, i: number) => i === index ? value : x) }));
+  const setWhatsapp = (index: number, value: boolean) => setForm((current: any) => ({ ...current, whatsapp: current.whatsapp.map((x: boolean, i: number) => i === index ? value : x) }));
+  const existingTags = [...new Set([...(db?.contactTags || []), ...(db?.contacts || []).flatMap((c: any) => c.tags || [])])].sort();
+  const filteredTags = existingTags.filter((tag: string) => tag.toLowerCase().includes(tagSearch.toLowerCase()));
+  const addTag = (tag: string) => { const value = tag.trim(); if (value && !form.tags.includes(value)) set("tags", [...form.tags, value]); setTagSearch(""); };
+  const mapHref = form.locationSource === "current" && form.locationCoordinates
+    ? "https://www.google.com/maps?q=" + encodeURIComponent(form.locationCoordinates)
+    : form.locationLink;
+  const handleLocation = () => {
+    if (!navigator.geolocation) { toast.error("Location is not available on this device."); return; }
+    navigator.geolocation.getCurrentPosition(
+      (position) => { set("locationCoordinates", position.coords.latitude + "," + position.coords.longitude); set("locationSource", "current"); set("locationLink", ""); },
+      () => toast.error("Could not get your location. Check location permissions."),
+      { enableHighAccuracy: true, timeout: 12000 }
+    );
+  };
+  const save = async () => {
+    if (!form.firstName.trim() || !form.companyId) { toast.error("Please enter a name and select a company."); return; }
+    const firstPhone = (form.phoneNumbers[0] || "").trim();
+    const record: ContactRecord = {
+      ...(contact || {}), id: contact?.id || "p" + Math.random().toString(36).slice(2, 10),
+      firstName: form.firstName.trim(), lastName: form.lastName.trim(),
+      email: form.email.trim(), phone: firstPhone, phoneNumbers: form.phoneNumbers.map((x: string) => x.trim()).filter(Boolean),
+      whatsapp: form.whatsapp, companyId: form.companyId, title: form.designation.trim(),
+      designation: form.designation.trim(), address: form.address.trim(),
+      locationSource: form.locationSource, locationLink: form.locationSource === "manual" ? form.locationLink.trim() : "",
+      locationCoordinates: form.locationSource === "current" ? form.locationCoordinates : "",
+      contactType: form.contactType, seniorityLevel: form.seniorityLevel,
+      socialProfile: form.socialProfile.trim(), tags: form.tags, description: form.description.trim(), birthday: form.birthday,
+    };
+    setSaving(true);
+    try { await onSaveContact(record); setEditing(false); }
+    catch (error: any) { toast.error(error?.message || "Could not save contact."); }
+    finally { setSaving(false); }
+  };
+  const phoneAction = async (value: string) => {
+    if (!value) return;
+    const mobile = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (mobile) window.location.href = "tel:" + value.replace(/[^+\d]/g, "");
+    else { try { await navigator.clipboard.writeText(value); toast.success("Phone number copied."); } catch { toast.error("Could not copy phone number."); } }
+  };
+  const back = () => router.push("/contacts");
+
+  if (!isNew && !contact) return <div className="contact-page"><Button variant="ghost" onClick={back}><ArrowLeft size={16}/> Contacts</Button><h1>Contact not found</h1><p className="muted">This contact may have been removed or its URL may have changed.</p></div>;
+
+  return (
+    <div className="contact-page">
+      <div className="contact-page-top"><Button variant="ghost" onClick={back}><ArrowLeft size={16}/> Contacts</Button><div className="contact-page-actions">
+        {!editing && <Button variant="outline" onClick={() => setEditing(true)}><Pencil size={15}/> Edit contact</Button>}
+        {editing && <><Button variant="outline" onClick={() => isNew ? back() : (setEditing(false), setForm({ ...emptyForm(), ...contact, designation: contact?.designation || contact?.title || "", phoneNumbers: contact?.phoneNumbers || [contact?.phone || "", ""], whatsapp: contact?.whatsapp || [false, false], tags: contact?.tags || [] })}><X size={15}/> Cancel</Button><Button className="primary" disabled={saving} onClick={save}><Save size={15}/>{saving ? "Saving…" : "Save contact"}</Button></>}
+      </div></div>
+      <div className="contact-profile-heading"><div className="contact-profile-avatar">{(form.firstName?.[0] || "?").toUpperCase()}{(form.lastName?.[0] || "").toUpperCase()}</div><div><div className="eyebrow">CONTACT</div><h1>{isNew ? "Create contact" : fullName(contact!)}</h1><p>{isNew ? "Add a person to your CRM workspace." : db.companies?.find((c: any) => c.id === contact?.companyId)?.name || "No company selected"}</p></div></div>
+
+      <div className="contact-page-grid">
+        <Section title="Basic information" description="The person's name, role and company.">
+          <div className="contact-fields two"><Field label="First name *"><Input disabled={!editing} value={form.firstName} onChange={e => set("firstName", e.target.value)} placeholder="First name"/></Field><Field label="Last name"><Input disabled={!editing} value={form.lastName} onChange={e => set("lastName", e.target.value)} placeholder="Last name"/></Field><Field label="Designation"><Input disabled={!editing} value={form.designation} onChange={e => set("designation", e.target.value)} placeholder="e.g. Purchase Manager"/></Field><Field label="Company *"><Select disabled={!editing} value={form.companyId || "__none__"} onValueChange={v => set("companyId", v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select company"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select company</SelectItem>{(db?.companies || []).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></Field></div>
+        </Section>
+        <Section title="Contact details" description="Phone numbers and email addresses.">
+          <div className="contact-fields"><Field label="Mobile number 1 · Primary"><div className="contact-phone-row"><Input disabled={!editing} value={form.phoneNumbers[0]} onChange={e => setPhone(0, e.target.value)} placeholder="+91 98765 43210"/>{!editing && form.phoneNumbers[0] && <Button variant="outline" size="icon" onClick={() => phoneAction(form.phoneNumbers[0])}><Phone size={15}/></Button>}</div><div className="contact-toggle-row"><span>WhatsApp</span><Switch disabled={!editing} checked={!!form.whatsapp[0]} onCheckedChange={v => setWhatsapp(0, v)}/></div></Field>
+          <Field label="Mobile number 2"><div className="contact-phone-row"><Input disabled={!editing} value={form.phoneNumbers[1]} onChange={e => setPhone(1, e.target.value)} placeholder="Optional second number"/>{!editing && form.phoneNumbers[1] && <Button variant="outline" size="icon" onClick={() => phoneAction(form.phoneNumbers[1])}><Phone size={15}/></Button>}</div><div className="contact-toggle-row"><span>WhatsApp</span><Switch disabled={!editing} checked={!!form.whatsapp[1]} onCheckedChange={v => setWhatsapp(1, v)}/></div></Field>
+          <Field label="Email address"><div className="contact-phone-row"><Input disabled={!editing} type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="name@company.com"/>{!editing && form.email && <a className="contact-icon-link" href={"mailto:" + form.email}><Mail size={15}/></a>}</div></Field></div>
+        </Section>
+        <Section title="Address & location" description="Where this contact is based.">
+          <div className="contact-fields"><Field label="Address"><Textarea disabled={!editing} rows={2} value={form.address} onChange={e => set("address", e.target.value)} placeholder="Street, city, state, country"/></Field>
+          <Field label="Location on map">{editing ? <div className="contact-location-edit">
+            <div className="contact-location-options"><Button type="button" variant={form.locationSource === "manual" ? "default" : "outline"} onClick={() => {set("locationSource","manual");set("locationCoordinates","");}}>Add map link</Button><Button type="button" variant={form.locationSource === "current" ? "default" : "outline"} onClick={() => {set("locationSource","current");set("locationLink","");}}>Use current location</Button></div>
+            {form.locationSource === "manual" ? <Input value={form.locationLink} onChange={e => set("locationLink",e.target.value)} placeholder="Paste Google Maps link"/> : <div className="contact-current-location"><Button type="button" variant="outline" onClick={handleLocation}><MapPin size={15}/> Pick current location</Button><span>{form.locationCoordinates || "No coordinates selected"}</span></div>}
+          </div> : mapHref ? <a className="contact-data-link" href={mapHref} target="_blank" rel="noreferrer"><MapPin size={15}/>{form.locationCoordinates || "Open map location"}<ExternalLink size={13}/></a> : <span className="contact-empty-value">Not added</span>}</Field></div>
+        </Section>
+        <Section title="Classification" description="Help organise contacts by influence and seniority.">
+          <div className="contact-fields two"><Field label="Contact type"><Select disabled={!editing} value={form.contactType || "__none__"} onValueChange={v => set("contactType",v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select type"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select type</SelectItem><SelectItem value="Decision Maker">Decision Maker</SelectItem><SelectItem value="Influencer">Influencer</SelectItem></SelectContent></Select></Field><Field label="Seniority level"><Select disabled={!editing} value={form.seniorityLevel || "__none__"} onValueChange={v => set("seniorityLevel",v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select seniority"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select seniority</SelectItem>{["Owner","Director","Head","Manager","Executive"].map(x => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></Field></div>
+        </Section>
+        <Section title="Online profile" description="LinkedIn or another professional profile.">
+          <Field label="LinkedIn / social profile">{editing ? <Input value={form.socialProfile} onChange={e => set("socialProfile",e.target.value)} placeholder="https://linkedin.com/in/..."/> : form.socialProfile ? <a className="contact-data-link" href={/^https?:\/\//i.test(form.socialProfile) ? form.socialProfile : "https://" + form.socialProfile} target="_blank" rel="noreferrer"><Linkedin size={15}/>{form.socialProfile}<ExternalLink size={13}/></a> : <span className="contact-empty-value">Not added</span>}</Field>
+        </Section>
+        <Section title="Tags" description="Reusable tags shared across your contacts.">
+          {editing ? <><div className="contact-tag-list">{form.tags.map((tag: string) => <button type="button" key={tag} className="contact-tag selected" onClick={() => set("tags",form.tags.filter((x: string) => x !== tag))}>{tag} <X size={12}/></button>)}</div><Input value={tagSearch} onChange={e => setTagSearch(e.target.value)} onKeyDown={e => {if(e.key === "Enter"){e.preventDefault();addTag(tagSearch);}}} placeholder="Search or create a tag…"/><div className="contact-tag-list contact-tag-suggestions">{filteredTags.filter((x: string) => !form.tags.includes(x)).map((tag: string) => <button type="button" key={tag} className="contact-tag" onClick={() => addTag(tag)}>{tag}</button>)}{tagSearch.trim() && !existingTags.some((x: string) => x.toLowerCase() === tagSearch.trim().toLowerCase()) && <button type="button" className="contact-tag contact-tag-create" onClick={() => addTag(tagSearch)}><Plus size={12}/> Create “{tagSearch.trim()}”</button>}</div></> : <div className="contact-tag-list">{form.tags.length ? form.tags.map((tag: string) => <span className="contact-tag selected" key={tag}>{tag}</span>) : <span className="contact-empty-value">No tags</span>}</div>}
+        </Section>
+        <Section title="Additional information" description="A few more details to help maintain the relationship.">
+          <div className="contact-fields two"><Field label="Birthday"><Input disabled={!editing} type="date" value={form.birthday || ""} onChange={e => set("birthday",e.target.value)}/></Field><Field label="Description" className="contact-field-wide"><Textarea disabled={!editing} rows={3} value={form.description} onChange={e => set("description",e.target.value)} placeholder="Add useful context about this contact…"/></Field></div>
+        </Section>
+      </div>
+    </div>
+  );
+}
