@@ -19,8 +19,8 @@ import {
   LoaderCircle,
   Share2,
   MessageCircle,
-  Mail,
-  Smartphone,
+  Mail as MailIcon,
+  Smartphone as SmartphoneIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1884,8 +1884,8 @@ function App({
                                     </Button>
                                     {shareContactId === c.id && <div className="contact-share-menu" onClick={event => event.stopPropagation()}>
                                       <a href={"https://wa.me/?text=" + shareEncoded} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a>
-                                      <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + contactName) + "&body=" + shareEncoded}><Mail size={15}/> Email</a>
-                                      <a href={"sms:?&body=" + shareEncoded}><Smartphone size={15}/> SMS</a>
+                                      <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + contactName) + "&body=" + shareEncoded}><MailIcon size={15}/> Email</a>
+                                      <a href={"sms:?&body=" + shareEncoded}><SmartphoneIcon size={15}/> SMS</a>
                                     </div>}
                                   </div>
                                 </TableCell>
