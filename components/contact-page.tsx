@@ -15,7 +15,7 @@ type ContactRecord = {
   id: string; firstName: string; lastName: string; email: string; phone: string;
   companyId: string; title: string; designation?: string; tags?: string[];
   locationSource?: "manual" | "current"; locationLink?: string; locationCoordinates?: string;
-  address?: string; phoneNumbers?: string[]; whatsapp?: boolean[]; contactType?: string;
+  city?: string; state?: string; address?: string; phoneNumbers?: string[]; whatsapp?: boolean[]; contactType?: string;
   seniorityLevel?: string; socialProfile?: string; description?: string; birthday?: string;
 };
 const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -27,7 +27,7 @@ const contactSlug = (c: ContactRecord, db: any) => {
   return collisions.length ? base + "-" + slugify(c.id) : base;
 };
 const emptyForm = () => ({
-  fullName: "", firstName: "", lastName: "", designation: "", companyId: "", address: "",
+  fullName: "", firstName: "", lastName: "", designation: "", companyId: "", city: "", state: "", address: "",
   locationSource: "manual" as "manual" | "current", locationLink: "", locationCoordinates: "",
   phoneNumbers: ["", ""] as string[], whatsapp: [false, false] as boolean[],
   email: "", contactType: "", seniorityLevel: "", socialProfile: "", tags: [] as string[],
@@ -101,7 +101,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
       firstName, lastName,
       email: form.email.trim(), phone: firstPhone, phoneNumbers: [firstPhone, secondPhone],
       whatsapp: form.whatsapp, companyId: form.companyId, title: form.designation.trim(),
-      designation: form.designation.trim(), address: form.address.trim(),
+      designation: form.designation.trim(), city: form.city.trim(), state: form.state.trim(), address: form.address.trim(),
       locationSource: form.locationSource, locationLink: form.locationSource === "manual" ? form.locationLink.trim() : "",
       locationCoordinates: form.locationSource === "current" ? form.locationCoordinates : "",
       contactType: form.contactType, seniorityLevel: form.seniorityLevel,
@@ -155,7 +155,10 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
           <Field label="Email address"><div className="contact-phone-row"><Input disabled={!editing} type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="name@company.com"/>{!editing && form.email && <a className="contact-icon-link" href={"mailto:" + form.email}><Mail size={15}/></a>}</div></Field></div>
         </Section>
         <Section title="Address & location" description="Where this contact is based.">
-          <div className="contact-fields"><Field label="Address"><Textarea disabled={!editing} rows={2} value={form.address} onChange={e => set("address", e.target.value)} placeholder="Street, city, state, country"/></Field>
+          <div className="contact-fields two">
+            <Field label="City"><Input disabled={!editing} value={form.city || ""} onChange={e => set("city", e.target.value)} placeholder="City"/></Field>
+            <Field label="State"><Input disabled={!editing} value={form.state || ""} onChange={e => set("state", e.target.value)} placeholder="State"/></Field>
+            <Field label="Address" className="contact-field-wide"><Textarea disabled={!editing} rows={2} value={form.address} onChange={e => set("address", e.target.value)} placeholder="Street, city, state, country"/></Field>
           <Field label="Location on map">{editing ? <div className="contact-location-edit">
             <div className="contact-location-options"><Button type="button" variant={form.locationSource === "manual" ? "default" : "outline"} onClick={() => {set("locationSource","manual");set("locationCoordinates","");}}>Add map link</Button><Button type="button" variant={form.locationSource === "current" ? "default" : "outline"} onClick={() => {set("locationSource","current");set("locationLink","");}}>Use current location</Button></div>
             {form.locationSource === "manual" ? <Input value={form.locationLink} onChange={e => set("locationLink",e.target.value)} placeholder="Paste Google Maps link"/> : <div className="contact-current-location"><Button type="button" variant="outline" onClick={handleLocation}><MapPin size={15}/> Pick current location</Button><span>{form.locationCoordinates || "No coordinates selected"}</span></div>}

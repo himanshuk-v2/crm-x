@@ -515,7 +515,7 @@ function App({
     [isSaving, setIsSaving] = useState(false),
     [page, setPage] = useState(initialPage),
     [query, setQuery] = useState(""),
-    [contactsSearch, setContactsSearch] = useState(""),
+    [contactsSearch, setContactsSearch] = useState(""),\n    [shareContactId, setShareContactId] = useState<string | null>(null),
     [contactTagFilter, setContactTagFilter] = useState(""),
     [contactRoleFilter, setContactRoleFilter] = useState(""),
     [modal, setModal] = useState<{ type: string; item?: any } | null>(null),
@@ -1029,7 +1029,7 @@ function App({
     const roles = [...new Set(contacts.map((x) => x.designation || x.title || "").filter(Boolean))];
     const tags = [...new Set([...(db.contactTags || []), ...contacts.flatMap((x) => x.tags || [])])];
     return [
-      ...contacts.filter((x) => [x.firstName, x.lastName, x.email, x.phone, ...(x.phoneNumbers || []), x.designation, x.title, x.address, x.contactType, x.seniorityLevel, x.socialProfile, x.description, x.birthday, company(x.companyId)?.name, ...(x.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(q))
+      ...contacts.filter((x) => [x.firstName, x.lastName, x.email, x.phone, ...(x.phoneNumbers || []), x.designation, x.title, x.city, x.state, x.address, x.contactType, x.seniorityLevel, x.socialProfile, x.description, x.birthday, company(x.companyId)?.name, ...(x.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(q))
         .map((x) => ({ type: "Person", name: [x.firstName, x.lastName].filter(Boolean).join(" "), sub: company(x.companyId)?.name || x.email || "", id: x.id })),
       ...db.companies.filter((x) => (x.name + " " + x.industry).toLowerCase().includes(q))
         .map((x) => ({ type: "Company", name: x.name, sub: x.industry, id: x.id })),
@@ -1819,77 +1819,74 @@ function App({
                       placeholder="Search contacts..."
                       value={contactsSearch}
                       onChange={(e) => setContactsSearch(e.target.value)}
-                      aria-label="Search contacts by name, email, phone, company or job title"
+                      aria-label="Search contacts by name, designation, company, city, state, email or phone"
                     />
                   </div>
-                  <div className="table-wrap">
-                    <Table>
+                  <div className="table-wrap contacts-table-wrap">
+                    <Table className="contacts-table">
                       <TableHeader>
                         <TableRow>
                           <TableHead>NAME</TableHead>
-                          <TableHead>EMAIL</TableHead>
-                          <TableHead>PHONE</TableHead>
+                          <TableHead>DESIGNATION</TableHead>
                           <TableHead>COMPANY</TableHead>
-                          <TableHead>JOB TITLE</TableHead>
-                          <TableHead />
+                          <TableHead>CITY</TableHead>
+                          <TableHead>EMAIL ID</TableHead>
+                          <TableHead>PHONE NUMBER</TableHead>
+                          <TableHead className="contacts-share-column" />
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {db.contacts
                           .filter((c) => {
-                            const companyName =
-                              db.companies.find((company) => company.id === c.companyId)?.name || "";
+                            const companyName = db.companies.find((company) => company.id === c.companyId)?.name || "";
                             const searchable = [
-                              c.firstName,
-                              c.lastName,
-                              c.email,
-                              c.phone,
-                              ...(c.phoneNumbers || []),
-                              c.designation,
-                              companyName,
-                              c.title,
-                              c.address,
-                              c.contactType,
-                              c.seniorityLevel,
-                              c.socialProfile,
-                              c.description,
-                              c.birthday,
+                              c.firstName, c.lastName, c.email, c.phone, ...(c.phoneNumbers || []),
+                              c.designation, companyName, c.title, c.city, c.state, c.address,
+                              c.contactType, c.seniorityLevel, c.socialProfile, c.description, c.birthday,
                               ...(c.tags || []),
-                            ]
-                              .join(" ")
-                              .toLowerCase();
+                            ].join(" ").toLowerCase();
                             const tagMatch = !contactTagFilter || (c.tags || []).includes(contactTagFilter);
                             const roleMatch = !contactRoleFilter || (c.designation || c.title) === contactRoleFilter;
                             return searchable.includes(contactsSearch.trim().toLowerCase()) && tagMatch && roleMatch;
                           })
-                          .map((c) => (
-                            <TableRow key={c.id}>
-                              <TableCell>
-                                <div className="person-cell">
-                                  <span className="person-avatar">
-                                    {initials(c.firstName + " " + c.lastName)}
-                                  </span>
-                                  <button type="button" className="contact-name-link" onClick={() => router.push(contactPath(c, db))}>
-                                    {c.firstName} {c.lastName}
-                                  </button>
-                                </div>
-                              </TableCell>
-                              <TableCell>{c.email ? <a className="contact-table-link" href={"mailto:" + c.email}>{c.email}</a> : "—"}</TableCell>
-                              <TableCell>{(c.phoneNumbers?.[0] || c.phone) ? <button type="button" className="contact-table-phone" onClick={() => activateContactPhone(c.phoneNumbers?.[0] || c.phone)}>{c.phoneNumbers?.[0] || c.phone}<small className="contact-primary-indicator">PRIMARY</small></button> : "—"}</TableCell>
-                              <TableCell>
-                                {company(c.companyId)?.name || "—"}
-                              </TableCell>
-                              <TableCell>{c.title || "—"}</TableCell>
-                              <TableCell>
-                                <Button
-                                  className="row-action"
-                                  onClick={() => router.push(contactPath(c, db))}
-                                >
-                                  ···
-                                </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))}
+                          .map((c) => {
+                            const companyName = company(c.companyId)?.name || "";
+                            const primaryPhone = c.phoneNumbers?.[0] || c.phone || "";
+                            const contactName = [c.firstName, c.lastName].filter(Boolean).join(" ");
+                            const shareText = [
+                              contactName,
+                              c.designation || c.title,
+                              companyName,
+                              c.city,
+                              c.state,
+                              primaryPhone ? "Phone: " + primaryPhone : "",
+                              c.email ? "Email: " + c.email : "",
+                              c.address,
+                            ].filter(Boolean).join("\\n");
+                            const shareEncoded = encodeURIComponent(shareText);
+                            return (
+                              <TableRow key={c.id}>
+                                <TableCell><div className="person-cell"><span className="person-avatar">{initials(contactName)}</span><button type="button" className="contact-name-link contact-table-truncate" title={contactName} onClick={() => router.push(contactPath(c, db))}>{contactName}</button></div></TableCell>
+                                <TableCell><span className="contact-table-truncate" title={c.designation || c.title || ""}>{c.designation || c.title || "—"}</span></TableCell>
+                                <TableCell><span className="contact-table-truncate" title={companyName}>{companyName || "—"}</span></TableCell>
+                                <TableCell><span className="contact-table-truncate" title={c.city || ""}>{c.city || "—"}</span></TableCell>
+                                <TableCell>{c.email ? <a className="contact-table-link contact-table-truncate" title={c.email} href={"mailto:" + c.email}>{c.email}</a> : "—"}</TableCell>
+                                <TableCell>{primaryPhone ? <button type="button" className="contact-table-phone contact-table-truncate" title={primaryPhone} onClick={() => activateContactPhone(primaryPhone)}>{primaryPhone}</button> : "—"}</TableCell>
+                                <TableCell className="contacts-share-column">
+                                  <div className="contact-share-wrap">
+                                    <Button type="button" variant="ghost" className="contact-share-button" aria-label={"Share " + contactName} title="Share contact" onClick={(event) => { event.stopPropagation(); setShareContactId(shareContactId === c.id ? null : c.id); }}>
+                                      <Share2 size={17}/>
+                                    </Button>
+                                    {shareContactId === c.id && <div className="contact-share-menu" onClick={event => event.stopPropagation()}>
+                                      <a href={"https://wa.me/?text=" + shareEncoded} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a>
+                                      <a href={"mailto:?subject=" + encodeURIComponent("Contact: " + contactName) + "&body=" + shareEncoded}><Mail size={15}/> Email</a>
+                                      <a href={"sms:?&body=" + shareEncoded}><Smartphone size={15}/> SMS</a>
+                                    </div>}
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })}
                       </TableBody>
                     </Table>
                   </div>
