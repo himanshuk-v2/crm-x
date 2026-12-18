@@ -20,6 +20,21 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   "deals": [
     {
       "stage": "New",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
+    },
+    {
+      "stage": "New",
       "value": 1,
       "contactIds": [
         "p2",
@@ -54,21 +69,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "source": "Referral",
       "notes": "Share reference report and confirm plant layout.",
       "currency": "CNY"
-    },
-    {
-      "stage": "Contacted",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
     },
     {
       "id": "d3",
