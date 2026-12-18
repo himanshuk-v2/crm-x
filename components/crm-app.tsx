@@ -2700,7 +2700,7 @@ function App({
                           <Input ref={faviconInputRef} type="file" accept=".png,.ico,.svg,image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml" disabled={faviconUploading} onChange={(e) => uploadFavicon(e.target.files?.[0] || null)} />
                           {faviconExists && <img className="favicon-preview" src={"/api/favicon?v=" + faviconVersion} alt="Current favicon" onError={() => setFaviconExists(false)} />}
                         </div>
-                        <span className="favicon-upload-hint">PNG, ICO or SVG · Maximum 1 MB</span>
+                        <span className="favicon-upload-hint">PNG, ICO or SVG · Maximum 256 KB</span>
                         {faviconUploading && <span className="favicon-upload-hint">Uploading favicon…</span>}
                       </Label>
                       <div className="accent-picker">
