@@ -20,6 +20,10 @@ import {
   Share2,
   MessageCircle,
   Mail as MailIcon,
+  BriefcaseBusiness,
+  Package,
+  ListTodo,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -4018,37 +4022,42 @@ function Modal({
         </DialogContent>
       </Dialog>
     );
-  if (type === "Quick create")
+  if (type === "Quick create") {
+    const createOptions = [
+      { name: "Deal", description: "Track a sales opportunity", Icon: BriefcaseBusiness },
+      { name: "Contact", description: "Add a person to your network", Icon: ContactRound },
+      { name: "Company", description: "Add a customer or business", Icon: Building2 },
+      { name: "Product", description: "Add a product or service", Icon: Package },
+      { name: "Task", description: "Create a task to follow up", Icon: ListTodo },
+    ];
     return (
       <Dialog open onOpenChange={(open) => !open && onClose()}>
         <DialogContent className="crm-dialog-content modal quick-modal">
-          <div className="modal-head">
-            <h2>Create new</h2>
-            <Button onClick={onClose}>×</Button>
-          </div>
-          {["Deal", "Contact", "Company", "Product", "Task"].map((t) => (
-            <Button className="quick-item" key={t} onClick={() => onCreate(t)}>
-              <span>
-                {
-                  (
-                    {
-                      Deal: "▥",
-                      Contact: "♙",
-                      Company: "▦",
-                      Product: "◇",
-                      Task: "✓",
-                    } as any
-                  )[t]
-                }
-              </span>
-              <b>{t}</b>
-              <small>Create a new {t.toLowerCase()}</small>
-              <span>→</span>
+          <div className="quick-modal-heading">
+            <div>
+              <h2>Create new</h2>
+              <p>Choose what you would like to add.</p>
+            </div>
+            <Button className="quick-modal-close" variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+              <X size={18} />
             </Button>
-          ))}
+          </div>
+          <div className="quick-create-options">
+            {createOptions.map(({ name, description, Icon }) => (
+              <Button className="quick-item" key={name} onClick={() => onCreate(name)}>
+                <span className="quick-item-icon"><Icon size={18} strokeWidth={1.8} /></span>
+                <span className="quick-item-copy">
+                  <b>{name}</b>
+                  <small>{description}</small>
+                </span>
+                <ArrowRight className="quick-item-arrow" size={16} />
+              </Button>
+            ))}
+          </div>
         </DialogContent>
       </Dialog>
     );
+  }
   if (type === "Log details" && item) {
     const label = (key: string) =>
       (
