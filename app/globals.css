@@ -1057,18 +1057,6 @@
 .person-cell .contact-table-truncate{flex:1}
 .contacts-table .person-cell{min-width:0}
 .contacts-table .contact-name-link{font-size:13px}
-.contacts-share-column{text-align:center}
-.contact-share-wrap{position:relative;display:flex;justify-content:center}
-.contact-share-button{width:32px;height:32px;padding:0;color:var(--muted)}
-.contact-share-button:hover{color:var(--accent);background:var(--soft)}
-.contact-share-dialog{max-width:420px}
-.contact-share-dialog-options{display:grid;gap:8px;padding-top:4px}
-.contact-share-dialog-options a,.contact-share-dialog-options button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--line);background:transparent;color:var(--text);text-align:left;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s;font:inherit}
-.contact-share-dialog-options a:hover,.contact-share-dialog-options button:hover{background:var(--soft);border-color:var(--accent)}
-.contact-share-dialog-options a>svg,.contact-share-dialog-options button>svg{flex:none;color:var(--muted)}
-.contact-share-dialog-options a span,.contact-share-dialog-options button span{display:grid;gap:3px}
-.contact-share-dialog-options a b,.contact-share-dialog-options button b{font-size:13px;font-weight:600}
-.contact-share-dialog-options a small,.contact-share-dialog-options button small{font-size:11px;color:var(--muted)}
 @media(max-width:760px){
  .contacts-table{min-width:780px}
  .contacts-table th,.contacts-table td{font-size:13px}
