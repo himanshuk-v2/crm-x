@@ -104,7 +104,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
       socialProfile: form.socialProfile.trim(), tags: form.tags, description: form.description.trim(), birthday: form.birthday,
     };
     setSaving(true);
-    try { if (!onSaveContact) throw new Error("Contact saving is not ready yet."); await onSaveContact(record); setEditing(false); }
+    try { if (!onSaveContact) throw new Error("Contact saving is not ready yet."); await onSaveContact(record); toast.success("Contact saved successfully."); setEditing(false); }
     catch (error: any) { toast.error(error?.message || "Could not save contact."); }
     finally { setSaving(false); }
   };
