@@ -802,7 +802,7 @@ function App({
     root.classList.toggle("dark", db.theme === "dark");
     root.style.setProperty("--primary", db.accent || "#16a36a");
     root.style.setProperty("--ring", db.accent || "#16a36a");
-    root.style.setProperty("--accent", db.accent || "#16a36a");
+    root.style.setProperty("--crm-accent", db.accent || "#16a36a");
     root.style.setProperty(
       "--accent-ui",
       db.theme === "dark" ? "#26312b" : "#edf3ef",
@@ -1428,7 +1428,6 @@ function App({
   return (
     <div
       className={`app ${db.theme}`}
-      style={{ "--accent": db.accent } as React.CSSProperties}
     >
       <header className="topbar">
         <Button className="hamburger" onClick={() => setMobileNav(!mobileNav)}>
@@ -2660,9 +2659,11 @@ function App({
                               type="button"
                               key={color.value}
                               className={`accent-swatch ${db.accent.toLowerCase() === color.value ? "selected" : ""}`}
-                              onClick={() =>
-                                setDb((d) => ({ ...d, accent: color.value }))
-                              }
+                              onClick={() => {
+                                document.cookie = `crm-x-accent=${encodeURIComponent(color.value)}; path=/; max-age=31536000; SameSite=Lax`;
+                                document.documentElement.style.setProperty("--crm-accent", color.value);
+                                setDb((d) => ({ ...d, accent: color.value }));
+                              }}
                               aria-label={color.name}
                               aria-pressed={
                                 db.accent.toLowerCase() === color.value
