@@ -128,6 +128,8 @@
 
 
 /* Zoho Bigin-inspired compact vertical navigation rail. */
+.sidebar .sidebar-nav-divider{width:calc(100% - 28px);height:1px;min-height:1px;margin:10px 14px;background:#e5ecef;flex:none}
+
 .sidebar{width:80px!important;min-width:80px!important;max-width:80px!important;padding:0 0 14px!important;gap:0!important;background:#fbfdff!important;border-right:1px solid #e4ebef!important}
 .sidebar .side-label{display:none!important}
 .sidebar>.navitem{height:80px!important;min-height:80px!important;width:100%!important;margin:0!important;padding:12px 4px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:7px!important;text-align:center!important;border:0!important;border-radius:0!important;background:transparent!important;color:#51596a!important;font-weight:400!important;position:relative; border-bottom: solid black 1px;}
