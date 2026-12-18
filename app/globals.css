@@ -926,3 +926,18 @@
 
 /* Contacts search matches the sizing and typography of the CRM form fields. */
 .app .list-toolbar .contacts-search{width:280px;height:36px;flex:0 1 280px;padding:0 12px;font-size:14px;line-height:20px;background:var(--surface);color:var(--text);border:1px solid var(--line);}
+
+
+/* Contact tag search, shared tag choices and mutually exclusive location sources. */
+.contact-location-section,.contact-tags-section{display:grid;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.contact-location-section h3,.contact-tags-section h3{margin:0;font-size:13px;font-weight:700}
+.contact-location-section>p{margin:0;font-size:11px}
+.contact-location-mobile{display:none}
+.contact-current-location{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.contact-current-location a{font-size:12px;color:var(--primary);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.contact-tag-options{display:flex;gap:7px;flex-wrap:wrap}
+.contact-tag-option{height:30px;padding:0 10px;border:1px solid var(--border);background:transparent;color:var(--foreground);font-size:11px}
+.contact-tag-option.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--foreground)}
+.contact-tag-create{display:flex;gap:8px;align-items:center}
+.contact-tag-create input{min-width:0;flex:1}
+@media(max-width:760px){.contact-location-mobile{display:block}.contact-location-section .contact-current-location{align-items:flex-start;flex-direction:column}.contact-tag-create{align-items:stretch}.contact-tag-create button{flex:none}}
