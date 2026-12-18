@@ -787,7 +787,7 @@
 @keyframes crm-save-spin{to{transform:rotate(360deg)}}
 @keyframes crm-progress-indeterminate{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
 @media(max-width:760px){.header-process-status{min-width:88px;max-width:145px;font-size:9px}.header-progress-percent{font-size:8px}.save-status{width:16px;flex-basis:16px}}
-@media(prefers-reduced-motion:reduce){.save-status.is-active svg,}
+@media(prefers-reduced-motion:reduce){.save-status.is-active svg{animation:none}}
 
 
 /* Workspace footer shared by every page, including embedded deal pages. */
