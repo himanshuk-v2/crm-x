@@ -102,6 +102,11 @@ type Contact = {
   phone: string;
   companyId: string;
   title: string;
+  designation?: string;
+  tags?: string[];
+  locationSource?: "manual" | "current";
+  locationLink?: string;
+  locationCoordinates?: string;
 };
 type Product = {
   id: string;
