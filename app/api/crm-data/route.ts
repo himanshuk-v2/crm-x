@@ -198,3 +198,48 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: error.message || "Unable to save CRM data to GitHub." }, { status: 500 });
   }
 }
+
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = await request.json() as AnyRecord;
+    const contact = body.contact as AnyRecord;
+    if (!contact?.id || !contact?.firstName || !contact?.companyId) {
+      return NextResponse.json({ error: "A contact name and company are required." }, { status: 400 });
+    }
+    const now = new Date();
+    const day = now.toISOString().slice(0, 10);
+    const logPath = `data/logs/${safeId(day)}.md`;
+    const [contacts, settings, dayLogs] = await Promise.all([
+      readFile("data/contacts/contacts.md", []),
+      readFile("data/settings/workspace.md", { brand: "CRM-X", theme: "light", accent: "#16a36a" }),
+      readFile(logPath, [])
+    ]);
+    const existing = contacts.some((item: AnyRecord) => item.id === contact.id);
+    const nextContacts = existing
+      ? contacts.map((item: AnyRecord) => item.id === contact.id ? contact : item)
+      : [contact, ...contacts];
+    const tags = [...new Set([...(settings.contactTags || []), ...(contact.tags || [])].map((tag: string) => tag.trim()).filter(Boolean))].sort((a: string, b: string) => a.localeCompare(b));
+    const event = {
+      id: `log-${Date.now()}-${safeId(contact.id)}`,
+      at: now.toISOString(),
+      entity: "Contact",
+      action: existing ? "updated" : "created",
+      recordId: contact.id,
+      title: [contact.firstName, contact.lastName].filter(Boolean).join(" "),
+      details: existing ? "Contact details updated." : "Contact created.",
+      after: { ...contact }
+    };
+    const files = new Map<string, string>([
+      ["data/contacts/contacts.md", markdown(nextContacts, "Contacts")],
+      ["data/settings/workspace.md", markdown({ ...settings, contactTags: tags }, "Workspace settings")],
+      [logPath, markdown([event, ...dayLogs], `Audit log: ${day}`)]
+    ]);
+    const commitTask = githubWriteQueue.then(() => commitSnapshot(files, new Set()));
+    githubWriteQueue = commitTask.then(() => undefined, () => undefined);
+    const commitSha = await commitTask;
+    return NextResponse.json({ success: true, commitSha, savedAt: now.toISOString(), contacts: nextContacts, contactTags: tags, auditEvent: event });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || "Unable to save contact." }, { status: 500 });
+  }
+}
