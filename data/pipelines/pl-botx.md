@@ -33,6 +33,26 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "id": "j38fkq8o"
     },
     {
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87",
+        "7yte284d"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review.",
+      "currency": "INR"
+    },
+    {
       "id": "d1",
       "name": "Bath rug material handling",
       "companyId": "c1",
@@ -66,26 +86,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "name": "smartmrt",
       "id": "2pcchhdp",
       "pipelineId": "pl-botx"
-    },
-    {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87",
-        "7yte284d"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Proposal",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review.",
-      "currency": "INR"
     },
     {
       "id": "d5",
