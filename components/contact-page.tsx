@@ -122,7 +122,22 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
     <div className="contact-page">
       <div className="contact-page-top"><Button variant="ghost" onClick={back}><ArrowLeft size={16}/> Contacts</Button><div className="contact-page-actions">
         {!editing && <Button variant="outline" onClick={() => setEditing(true)}><Pencil size={15}/> Edit contact</Button>}
-        {editing && <><Button variant="outline" onClick={() => isNew ? back() : (setEditing(false), setForm({ ...emptyForm(), ...contact, designation: contact?.designation || contact?.title || "", phoneNumbers: contact?.phoneNumbers || [contact?.phone || "", ""], whatsapp: contact?.whatsapp || [false, false], tags: contact?.tags || [] })}><X size={15}/> Cancel</Button><Button className="primary" disabled={saving} onClick={save}><Save size={15}/>{saving ? "Saving…" : "Save contact"}</Button></>}
+        {editing && <><Button variant="outline" onClick={() => {
+          if (isNew) {
+            back();
+            return;
+          }
+          setEditing(false);
+          setForm({
+            ...emptyForm(),
+            ...contact,
+            fullName: [contact?.firstName, contact?.lastName].filter(Boolean).join(" "),
+            designation: contact?.designation || contact?.title || "",
+            phoneNumbers: contact?.phoneNumbers || [contact?.phone || "", ""],
+            whatsapp: contact?.whatsapp || [false, false],
+            tags: contact?.tags || [],
+          });
+        }}><X size={15}/> Cancel</Button><Button className="primary" disabled={saving} onClick={save}><Save size={15}/>{saving ? "Saving…" : "Save contact"}</Button></>}
       </div></div>
       <div className="contact-profile-heading"><div className="contact-profile-avatar">{(form.fullName?.trim().split(" ").filter(Boolean).map((part: string) => part[0]).slice(0, 2).join("") || "?").toUpperCase()}</div><div><div className="eyebrow">CONTACT</div><h1>{isNew ? "Create contact" : fullName(contact!)}</h1><p>{isNew ? "Add a person to your CRM workspace." : db.companies?.find((c: any) => c.id === contact?.companyId)?.name || "No company selected"}</p></div></div>
 
