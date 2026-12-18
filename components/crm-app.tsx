@@ -1274,7 +1274,6 @@ function App({
     ["Companies", <Building2 size={29} strokeWidth={1.8} />],
     ["Products", <ShoppingCart size={29} strokeWidth={1.8} />],
     ["Activities", <CalendarCheck size={29} strokeWidth={1.8} />],
-    ["All logs", <ChartNoAxesCombined size={29} strokeWidth={1.8} />],
   ] as const;
   const currentPipeline =
     db.pipelines.find((p) => p.name === activePipeline) || db.pipelines[0];
@@ -1521,28 +1520,31 @@ function App({
               {n === "Activities" && dueTasks > 0 && <em>{dueTasks}</em>}
             </Button>
           ))}
-          <div className="side-bottom">
-            <Button
-              className={page === "Settings" ? "navitem active" : "navitem"}
-              onClick={() => {
-                navigate("Settings");
-                setMobileNav(false);
-              }}
-            >
-              <span className="nav-icon">
-                <Settings2 size={27} strokeWidth={1.8} />
-              </span>
-              <span className="nav-label">Settings</span>
-            </Button>
-            <div className="user-mini">
-              <div className="avatar">H</div>
-              <span>
-                <b>Himanshu</b>
-                <small>Sales workspace</small>
-              </span>
-              <span className="muted">•••</span>
-            </div>
-          </div>
+          <div className="sidebar-nav-divider" />
+          <Button
+            className={page === "All logs" ? "navitem active" : "navitem"}
+            onClick={() => {
+              navigate("All logs");
+              setMobileNav(false);
+              setSelectedCompany(null);
+              setSelectedDeal(null);
+            }}
+          >
+            <span className="nav-icon"><ChartNoAxesCombined size={29} strokeWidth={1.8} /></span>
+            <span className="nav-label">All logs</span>
+          </Button>
+          <Button
+            className={page === "Settings" ? "navitem active" : "navitem"}
+            onClick={() => {
+              navigate("Settings");
+              setMobileNav(false);
+              setSelectedCompany(null);
+              setSelectedDeal(null);
+            }}
+          >
+            <span className="nav-icon"><Settings2 size={29} strokeWidth={1.8} /></span>
+            <span className="nav-label">Settings</span>
+          </Button>
         </aside>
         <main className="main">
           {!ready ? (
