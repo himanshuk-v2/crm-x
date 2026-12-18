@@ -7,17 +7,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   {
     "production": [],
     "machines": [],
-    "name": "Faze 3",
-    "website": "fazethree.com",
-    "phone": "09943099916",
-    "city": "Silvassa",
-    "industry": "Home Textilie",
-    "description": "Home Textile Products",
-    "id": "670vhokj"
-  },
-  {
-    "production": [],
-    "machines": [],
     "name": "Atlas Exports",
     "website": "www.atlasexports.com",
     "phone": "09943099916",
