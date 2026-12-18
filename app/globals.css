@@ -1179,3 +1179,17 @@ h1{font-size:30px!important}
 .favicon-upload-row input[type=file]{min-width:0;flex:1}
 .favicon-preview{width:36px;height:36px;object-fit:contain;border:1px solid var(--line);background:var(--surface);padding:4px}
 .favicon-upload-hint{display:block;color:var(--muted);font-size:11px;font-weight:400}
+
+
+/* Keep workspace navigation fixed beneath the sticky header on tablet and desktop. */
+@media (min-width: 721px) {
+  .workspace { align-items: flex-start; }
+  .workspace > .sidebar {
+    position: sticky !important;
+    top: 66px !important;
+    height: calc(100vh - 66px) !important;
+    align-self: flex-start !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
