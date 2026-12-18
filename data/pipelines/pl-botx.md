@@ -20,7 +20,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   "deals": [
     {
       "stage": "New",
-      "value": 0,
+      "value": 1,
       "contactIds": [
         "p2",
         "p1",
@@ -28,12 +28,13 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "p4"
       ],
       "productIds": [],
-      "closingDate": "2026-12-17",
+      "closingDate": "2026-12-31",
       "companyId": "c1",
       "owner": "himanshu",
       "name": "smartmrt",
       "id": "2pcchhdp",
-      "pipelineId": "pl-botx"
+      "pipelineId": "pl-botx",
+      "currency": "EUR"
     },
     {
       "id": "d2",
@@ -47,27 +48,12 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r3"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
+      "stage": "New",
       "value": 22000000,
       "closingDate": "2027-03-20",
       "owner": "Himanshu",
       "source": "ITME 2026",
       "notes": "16 lines, 416 workstations."
-    },
-    {
-      "stage": "Contacted",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 120000,
-      "id": "j38fkq8o",
-      "currency": "CNY"
     },
     {
       "id": "d1",
@@ -80,13 +66,28 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r1"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
+      "stage": "New",
       "value": 18500000,
       "closingDate": "2027-02-15",
       "owner": "Himanshu",
       "source": "Referral",
       "notes": "Share reference report and confirm plant layout.",
       "currency": "EUR"
+    },
+    {
+      "stage": "New",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 120000,
+      "id": "j38fkq8o",
+      "currency": "CNY"
     },
     {
       "id": "d3",
