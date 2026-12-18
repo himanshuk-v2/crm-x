@@ -55,21 +55,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "EUR"
     },
     {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 120000,
-      "id": "j38fkq8o",
-      "currency": "CNY"
-    },
-    {
       "id": "d2",
       "name": "Garment line automation",
       "companyId": "c3",
@@ -124,6 +109,21 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "source": "Existing customer",
       "notes": "Commercial terms under review.",
       "currency": "INR"
+    },
+    {
+      "stage": "Qualified",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 120000,
+      "id": "j38fkq8o",
+      "currency": "CNY"
     },
     {
       "id": "d5",
