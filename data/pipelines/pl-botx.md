@@ -20,18 +20,52 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   "deals": [
     {
       "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
+      "value": 2,
+      "contactIds": [],
+      "productIds": [],
+      "closingDate": "2026-12-31",
       "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx",
+      "currency": "EUR"
+    },
+    {
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
       "contactIds": [
-        "p1"
+        "bywtem87"
+      ],
+      "productIds": [],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "currency": "USD",
+      "value": 80000,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
+    },
+    {
+      "id": "0tt7kmm5",
+      "name": "Faze 3",
+      "companyId": "670vhokj",
+      "contactIds": [
+        "6ceam210"
       ],
       "productIds": [
-        "r1"
+        "r2"
       ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "currency": "INR",
+      "value": 0,
+      "closingDate": "2027-01-30",
+      "owner": "hp7v7cwj",
+      "source": "Old Customer",
+      "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
       "id": "d3",
@@ -45,7 +79,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "New",
+      "stage": "Contacted",
       "value": 2450000,
       "closingDate": "2027-01-30",
       "owner": "ct0dzf8l",
@@ -55,16 +89,18 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     },
     {
       "stage": "Contacted",
-      "value": 2,
-      "contactIds": [],
-      "productIds": [],
-      "closingDate": "2026-12-31",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
+      "name": "wrfgwerg",
       "pipelineId": "pl-botx",
-      "currency": "EUR"
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "id": "d1",
@@ -103,42 +139,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "ITME 2026",
       "notes": "16 lines, 416 workstations."
-    },
-    {
-      "id": "jap4bhv8",
-      "name": "Quadruped for Atlas Exports",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87"
-      ],
-      "productIds": [],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "currency": "USD",
-      "value": 80000,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
-    },
-    {
-      "id": "0tt7kmm5",
-      "name": "Faze 3",
-      "companyId": "670vhokj",
-      "contactIds": [
-        "6ceam210"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "currency": "INR",
-      "value": 0,
-      "closingDate": "2027-01-30",
-      "owner": "hp7v7cwj",
-      "source": "Old Customer",
-      "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
       "id": "d5",
