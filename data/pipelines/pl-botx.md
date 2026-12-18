@@ -19,23 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "jap4bhv8",
-      "name": "Quadruped for Atlas Exports",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87"
-      ],
-      "productIds": [],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "currency": "USD",
-      "value": 80000,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
-    },
-    {
       "stage": "New",
       "value": 0,
       "contactIds": [
@@ -70,6 +53,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "ITME 2026",
       "notes": "16 lines, 416 workstations."
+    },
+    {
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
+      "productIds": [],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "currency": "USD",
+      "value": 80000,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
     },
     {
       "stage": "Contacted",
