@@ -20,7 +20,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   "deals": [
     {
       "stage": "New",
-      "value": 1,
+      "value": 2,
       "contactIds": [
         "p2",
         "p1",
