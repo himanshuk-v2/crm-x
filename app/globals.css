@@ -1033,3 +1033,5 @@
 .contact-company-choice>input{width:100%;height:37px;border-radius:0;background:var(--surface);border-color:var(--line);font-size:13px}
 .contact-company-choice .deal-search-choice-menu{width:100%;min-width:100%}
 @media(max-width:760px){.contact-page-actions button{font-size:13px;padding-inline:12px}}
+
+.contact-page-actions .contact-action-button{height:36px;min-height:36px;padding:0 14px;font-size:13px;line-height:1;font-weight:600;letter-spacing:normal;box-sizing:border-box}
