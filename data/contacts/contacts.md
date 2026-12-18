@@ -9,9 +9,9 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "firstName": "test",
     "lastName": "",
     "email": "",
-    "phone": "",
+    "phone": "+91 8699812196",
     "phoneNumbers": [
-      "",
+      "+91 8699812196",
       ""
     ],
     "whatsapp": [
