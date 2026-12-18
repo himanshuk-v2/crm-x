@@ -227,6 +227,15 @@ const contactPath = (contact: Contact, db: DB) => {
   const duplicate = db.contacts.some((item) => item.id !== contact.id && [slugify([item.firstName, item.lastName].filter(Boolean).join(" ")), slugify(db.companies.find((company) => company.id === item.companyId)?.name || "")].filter(Boolean).join("-") === base);
   return "/contacts/" + (duplicate ? base + "-" + slugify(contact.id) : base);
 };
+const copyContactEmail = async (email: string) => {
+  if (!email) return;
+  try {
+    await navigator.clipboard.writeText(email);
+    sonnerToast.success("Email ID copied.");
+  } catch {
+    sonnerToast.error("Could not copy email ID.");
+  }
+};
 const activateContactPhone = async (phone: string) => {
   if (!phone) return;
   if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
@@ -1874,7 +1883,7 @@ function App({
                                 <TableCell><span className="contact-table-truncate" title={c.designation || c.title || ""}>{c.designation || c.title || "—"}</span></TableCell>
                                 <TableCell><span className="contact-table-truncate" title={companyName}>{companyName || "—"}</span></TableCell>
                                 <TableCell><span className="contact-table-truncate" title={c.city || ""}>{c.city || "—"}</span></TableCell>
-                                <TableCell>{c.email ? <a className="contact-table-link contact-table-truncate" title={c.email} href={"mailto:" + c.email}>{c.email}</a> : "—"}</TableCell>
+                                <TableCell>{c.email ? <button type="button" className="contact-table-link contact-table-truncate" title="Click to copy email ID" onClick={() => copyContactEmail(c.email)}>{c.email}</button> : "—"}</TableCell>
                                 <TableCell>{primaryPhone ? <button type="button" className="contact-table-phone contact-table-truncate" title={primaryPhone} onClick={() => activateContactPhone(primaryPhone)}>{primaryPhone}</button> : "—"}</TableCell>
                               </TableRow>
                             );
