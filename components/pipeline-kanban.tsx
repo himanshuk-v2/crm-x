@@ -13,7 +13,7 @@ type Deal = {
   value:number;currency?:string;closingDate:string;owner?:string;
 };
 type Items = Record<string,string[]>;
-type StageTotals = Record<string,number>;
+type StageTotals = Record<string,number|null>;
 
 type Props = {
   stages:Stage[];
@@ -21,6 +21,8 @@ type Props = {
   companyName:(id:string)=>string;
   contactInitials:(id:string)=>{label:string;initials:string}|null;
   money:(value:number,currency?:string)=>string;
+  inrRates:Record<string,number>;
+  ratesLoading:boolean;
   isExternalOwner:(owner:string)=>boolean;
   onOpenDeal:(id:string)=>void;
   onEditDeal:(deal:Deal)=>void;
@@ -44,14 +46,18 @@ function SortableDealCard({deal,stage,index,companyName,contactInitials,money,is
   </div>;
 }
 
-function StageColumn({stage,items,deals,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal,onAddDeal,frozenTotal,highlightedDealId}:{stage:Stage;items:string[];deals:Map<string,Deal>;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;isExternalOwner:(owner:string)=>boolean;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void;onAddDeal:(stage:Stage)=>void;frozenTotal:number|null;highlightedDealId:string|null}) {
+function StageColumn({stage,items,deals,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal,onAddDeal,frozenTotal,highlightedDealId,inrRates,ratesLoading}:{stage:Stage;items:string[];deals:Map<string,Deal>;companyName:(id:string)=>string;contactInitials:(id:string)=>{label:string;initials:string}|null;money:(value:number)=>string;isExternalOwner:(owner:string)=>boolean;onOpenDeal:(id:string)=>void;onEditDeal:(deal:Deal)=>void;onAddDeal:(stage:Stage)=>void;frozenTotal:number|null;highlightedDealId:string|null;inrRates:Record<string,number>;ratesLoading:boolean}) {
   const {ref,isDropTarget}=useDroppable({id:stage,type:"column",accept:"deal",data:{stage},collisionPriority:0});
   const stageDeals=items.map(id=>deals.get(id)).filter((deal):deal is Deal=>!!deal);
-  const total=frozenTotal??stageDeals.reduce((sum,deal)=>sum+deal.value,0);
+  const total=frozenTotal!==null?frozenTotal:stageDeals.reduce<number|null>((sum,deal)=>{
+    if(sum===null)return null;
+    const rate=inrRates[(deal.currency||"INR").toUpperCase()];
+    return typeof rate==="number"?sum+(Number(deal.value)||0)*rate:null;
+  },0);
   return <section ref={ref} className={"stage-col"+(isDropTarget?" stage-col-drop-target":"")} data-stage={stage.trim().toLowerCase()}>
     <div className="stage-sticky-header">
       <div className="stage-head"><span className={"stage-dot "+stage.toLowerCase()}/><b>{stage}</b><span className="count">{stageDeals.length}</span><Button onClick={()=>onAddDeal(stage)}>＋</Button></div>
-      <div className="stage-value">{money(total)}</div>
+      <div className="stage-value">{total===null?(ratesLoading?"Loading rates…":"Rate unavailable"):money(total)}</div>
     </div>
     <div className="stage-deals">
       {stageDeals.map((deal,index)=><SortableDealCard key={deal.id} deal={deal} stage={stage} index={index} companyName={companyName} contactInitials={contactInitials} money={money} isExternalOwner={isExternalOwner} onOpenDeal={onOpenDeal} onEditDeal={onEditDeal} highlighted={deal.id===highlightedDealId}/>)}
@@ -60,7 +66,7 @@ function StageColumn({stage,items,deals,companyName,contactInitials,money,isExte
   </section>;
 }
 
-export function PipelineKanban({stages,deals,companyName,contactInitials,money,isExternalOwner,onOpenDeal,onEditDeal,onAddDeal,onCommit}:Props) {
+export function PipelineKanban({stages,deals,companyName,contactInitials,money,inrRates,ratesLoading,isExternalOwner,onOpenDeal,onEditDeal,onAddDeal,onCommit}:Props) {
   const [highlightedDealId,setHighlightedDealId]=useState<string|null>(null);
   useEffect(()=>{const id=new URLSearchParams(window.location.search).get("highlight");if(!id)return;setHighlightedDealId(id);const timer=window.setTimeout(()=>setHighlightedDealId(null),10250);return()=>window.clearTimeout(timer)},[]);
   const initialItems=useMemo(()=>Object.fromEntries(stages.map(stage=>[stage,deals.filter(deal=>deal.stage===stage).map(deal=>deal.id)])) as Items,[stages,deals]);
@@ -82,7 +88,13 @@ export function PipelineKanban({stages,deals,companyName,contactInitials,money,i
       const snapshot=Object.fromEntries(stages.map(stage=>[stage,[...(itemsRef.current[stage]||[])]])) as Items;
       previousItems.current=snapshot;
       dragging.current=true;
-      setFrozenTotals(Object.fromEntries(stages.map(stage=>[stage,(snapshot[stage]||[]).reduce((sum,id)=>sum+(dealMap.get(id)?.value||0),0)])));
+      setFrozenTotals(Object.fromEntries(stages.map(stage=>[stage,(snapshot[stage]||[]).reduce<number|null>((sum,id)=>{
+        if(sum===null)return null;
+        const deal=dealMap.get(id);
+        if(!deal)return sum;
+        const rate=inrRates[(deal.currency||"INR").toUpperCase()];
+        return typeof rate==="number"?sum+(Number(deal.value)||0)*rate:null;
+      },0)])));
     }}
     onDragOver={event=>{
       const next=move(itemsRef.current,event) as Items;
@@ -132,6 +144,6 @@ export function PipelineKanban({stages,deals,companyName,contactInitials,money,i
       setFrozenTotals(null);
     }}
   >
-    <div className="board">{stages.map(stage=><StageColumn key={stage} stage={stage} items={items[stage]||[]} deals={dealMap} companyName={companyName} contactInitials={contactInitials} money={money} isExternalOwner={isExternalOwner} onOpenDeal={onOpenDeal} onEditDeal={onEditDeal} onAddDeal={onAddDeal} frozenTotal={frozenTotals?.[stage]??null} highlightedDealId={highlightedDealId}/>)}</div>
+    <div className="board">{stages.map(stage=><StageColumn key={stage} stage={stage} items={items[stage]||[]} deals={dealMap} companyName={companyName} contactInitials={contactInitials} money={money} isExternalOwner={isExternalOwner} onOpenDeal={onOpenDeal} onEditDeal={onEditDeal} onAddDeal={onAddDeal} frozenTotal={frozenTotals?.[stage]??null} highlightedDealId={highlightedDealId} inrRates={inrRates} ratesLoading={ratesLoading}/>)}</div>
   </DragDropProvider>;
 }
