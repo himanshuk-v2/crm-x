@@ -520,6 +520,7 @@ function App({
     [page, setPage] = useState(initialPage),
     [query, setQuery] = useState(""),
     [contactsSearch, setContactsSearch] = useState(""),
+    [contactsPage, setContactsPage] = useState(1),
     [contactTagFilter, setContactTagFilter] = useState(""),
     [contactRoleFilter, setContactRoleFilter] = useState(""),
     [modal, setModal] = useState<{ type: string; item?: any } | null>(null),
@@ -1016,6 +1017,24 @@ function App({
         ? { ...next, auditLog: [...(d.auditLog || []), ...events] }
         : next;
     });
+  const filteredContacts = db.contacts.filter((c) => {
+    const companyName = db.companies.find((item) => item.id === c.companyId)?.name || "";
+    const searchable = [
+      c.firstName, c.lastName, c.email, c.phone, ...(c.phoneNumbers || []),
+      c.designation, companyName, c.title, c.city, c.state, c.address,
+      c.contactType, c.seniorityLevel, c.socialProfile, c.description, c.birthday,
+      ...(c.tags || []),
+    ].join(" ").toLowerCase();
+    const tagMatch = !contactTagFilter || (c.tags || []).includes(contactTagFilter);
+    const roleMatch = !contactRoleFilter || (c.designation || c.title) === contactRoleFilter;
+    return searchable.includes(contactsSearch.trim().toLowerCase()) && tagMatch && roleMatch;
+  });
+  const contactsPageSize = 25;
+  const contactsTotalPages = Math.max(1, Math.ceil(filteredContacts.length / contactsPageSize));
+  const paginatedContacts = filteredContacts.slice(
+    (contactsPage - 1) * contactsPageSize,
+    contactsPage * contactsPageSize,
+  );
   const company = (id: string) => db.companies.find((x) => x.id === id);
   const openDeal = (id: string) => {
     const deal = db.deals.find((x) => x.id === id);
@@ -1819,12 +1838,12 @@ function App({
                     </Button>
                   </div>
                   <div className="list-toolbar">
-                    <span>{db.contacts.filter((c) => (!contactTagFilter || (c.tags || []).includes(contactTagFilter)) && (!contactRoleFilter || (c.designation || c.title) === contactRoleFilter)).length} contacts</span>
+                    <span>{filteredContacts.length} contacts</span>
                     <Input
                       className="contacts-search"
                       placeholder="Search contacts..."
                       value={contactsSearch}
-                      onChange={(e) => setContactsSearch(e.target.value)}
+                      onChange={(e) => { setContactsSearch(e.target.value); setContactsPage(1); }}
                       aria-label="Search contacts by name, designation, company, city, state, email or phone"
                     />
                   </div>
@@ -1841,19 +1860,7 @@ function App({
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {db.contacts
-                          .filter((c) => {
-                            const companyName = db.companies.find((company) => company.id === c.companyId)?.name || "";
-                            const searchable = [
-                              c.firstName, c.lastName, c.email, c.phone, ...(c.phoneNumbers || []),
-                              c.designation, companyName, c.title, c.city, c.state, c.address,
-                              c.contactType, c.seniorityLevel, c.socialProfile, c.description, c.birthday,
-                              ...(c.tags || []),
-                            ].join(" ").toLowerCase();
-                            const tagMatch = !contactTagFilter || (c.tags || []).includes(contactTagFilter);
-                            const roleMatch = !contactRoleFilter || (c.designation || c.title) === contactRoleFilter;
-                            return searchable.includes(contactsSearch.trim().toLowerCase()) && tagMatch && roleMatch;
-                          })
+                        {paginatedContacts
                           .map((c) => {
                             const companyName = company(c.companyId)?.name || "";
                             const primaryPhone = c.phoneNumbers?.[0] || c.phone || "";
@@ -1871,6 +1878,14 @@ function App({
                           })}
                       </TableBody>
                     </Table>
+                  </div>
+                  <div className="contacts-pagination">
+                    <span>Showing {filteredContacts.length ? (contactsPage - 1) * contactsPageSize + 1 : 0}–{Math.min(contactsPage * contactsPageSize, filteredContacts.length)} of {filteredContacts.length}</span>
+                    <div className="contacts-pagination-actions">
+                      <Button type="button" variant="outline" disabled={contactsPage <= 1} onClick={() => setContactsPage((current) => Math.max(1, current - 1))}>Previous</Button>
+                      <span>Page {Math.min(contactsPage, contactsTotalPages)} of {contactsTotalPages}</span>
+                      <Button type="button" variant="outline" disabled={contactsPage >= contactsTotalPages} onClick={() => setContactsPage((current) => Math.min(contactsTotalPages, current + 1))}>Next</Button>
+                    </div>
                   </div>
                 </>
               )}
