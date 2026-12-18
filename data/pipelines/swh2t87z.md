@@ -1,4 +1,4 @@
-# CRM-X Pipeline: Personal
+# CRM-X Pipeline: Bot X
 
 Records are stored as JSON inside this Markdown document. Edit through CRM-X to preserve the data format.
 
@@ -6,7 +6,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 {
   "pipeline": {
     "id": "swh2t87z",
-    "name": "Personal",
+    "name": "Bot X",
     "stages": [
       "New",
       "Contacted",
@@ -18,6 +18,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     ]
   },
   "deals": [
+    {
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
+      "productIds": [],
+      "pipelineId": "swh2t87z",
+      "stage": "New",
+      "currency": "INR",
+      "value": 0,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
+    },
     {
       "id": "nnc2zs77",
       "name": "adasdfasdf",

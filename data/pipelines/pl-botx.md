@@ -34,7 +34,42 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "closingDate": "2027-02-15",
       "owner": "Himanshu",
       "source": "Referral",
-      "notes": "Share reference report and confirm plant layout."
+      "notes": "Share reference report and confirm plant layout.",
+      "currency": "EUR"
+    },
+    {
+      "stage": "New",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 120000,
+      "id": "j38fkq8o",
+      "currency": "USD"
+    },
+    {
+      "id": "d2",
+      "name": "Garment line automation",
+      "companyId": "c3",
+      "contactIds": [
+        "p2"
+      ],
+      "productIds": [
+        "r1",
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 22000000,
+      "closingDate": "2027-03-20",
+      "owner": "Himanshu",
+      "source": "ITME 2026",
+      "notes": "16 lines, 416 workstations."
     },
     {
       "stage": "New",
@@ -54,20 +89,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "pipelineId": "pl-botx"
     },
     {
-      "stage": "Contacted",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 120000,
-      "id": "j38fkq8o"
-    },
-    {
       "id": "d3",
       "name": "Hansa Mixer Spare Parts",
       "companyId": "2pl5t19y",
@@ -79,7 +100,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Proposal",
+      "stage": "Contacted",
       "value": 2450000,
       "closingDate": "2027-01-30",
       "owner": "ct0dzf8l",
@@ -104,25 +125,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "ct0dzf8l",
       "source": "Referral",
       "notes": "Order confirmed."
-    },
-    {
-      "id": "d2",
-      "name": "Garment line automation",
-      "companyId": "c3",
-      "contactIds": [
-        "p2"
-      ],
-      "productIds": [
-        "r1",
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Won",
-      "value": 22000000,
-      "closingDate": "2027-03-20",
-      "owner": "Himanshu",
-      "source": "ITME 2026",
-      "notes": "16 lines, 416 workstations."
     }
   ]
 }
