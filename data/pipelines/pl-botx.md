@@ -19,26 +19,57 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "0tt7kmm5",
-      "name": "Faze 3",
-      "companyId": "670vhokj",
+      "stage": "New",
+      "value": 2,
+      "contactIds": [],
+      "productIds": [],
+      "closingDate": "2026-12-31",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx",
+      "currency": "EUR"
+    },
+    {
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "2pl5t19y",
       "contactIds": [
-        "6ceam210"
+        "bywtem87",
+        "7yte284d"
       ],
       "productIds": [
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "currency": "INR",
-      "value": 0,
+      "stage": "New",
+      "value": 2450000,
       "closingDate": "2027-01-30",
-      "owner": "hp7v7cwj",
-      "source": "Old Customer",
-      "notes": "Discussion is on eco top mix foam generating machine. "
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review.",
+      "currency": "INR"
     },
     {
-      "stage": "Contacted",
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
+      "productIds": [],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "currency": "USD",
+      "value": 80000,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
+    },
+    {
+      "stage": "New",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
       "companyId": "c1",
@@ -53,54 +84,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "USD"
     },
     {
-      "id": "jap4bhv8",
-      "name": "Quadruped for Atlas Exports",
-      "companyId": "2pl5t19y",
+      "id": "0tt7kmm5",
+      "name": "Faze 3",
+      "companyId": "670vhokj",
       "contactIds": [
-        "bywtem87"
-      ],
-      "productIds": [],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "currency": "USD",
-      "value": 80000,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
-    },
-    {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87",
-        "7yte284d"
+        "6ceam210"
       ],
       "productIds": [
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 2450000,
+      "stage": "New",
+      "currency": "INR",
+      "value": 0,
       "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review.",
-      "currency": "INR"
-    },
-    {
-      "stage": "Contacted",
-      "value": 2,
-      "contactIds": [],
-      "productIds": [],
-      "closingDate": "2026-12-31",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx",
-      "currency": "EUR"
+      "owner": "hp7v7cwj",
+      "source": "Old Customer",
+      "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
       "id": "d5",
