@@ -21,12 +21,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     {
       "stage": "New",
       "value": 2,
-      "contactIds": [
-        "p2",
-        "p1",
-        "p3",
-        "p4"
-      ],
+      "contactIds": [],
       "productIds": [],
       "closingDate": "2026-12-31",
       "companyId": "c1",
