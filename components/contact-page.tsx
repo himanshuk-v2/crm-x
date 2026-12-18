@@ -27,7 +27,7 @@ const contactSlug = (c: ContactRecord, db: any) => {
   return collisions.length ? base + "-" + slugify(c.id) : base;
 };
 const emptyForm = () => ({
-  firstName: "", lastName: "", designation: "", companyId: "", address: "",
+  fullName: "", firstName: "", lastName: "", designation: "", companyId: "", address: "",
   locationSource: "manual" as "manual" | "current", locationLink: "", locationCoordinates: "",
   phoneNumbers: ["", ""] as string[], whatsapp: [false, false] as boolean[],
   email: "", contactType: "", seniorityLevel: "", socialProfile: "", tags: [] as string[],
@@ -57,6 +57,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
     const numbers = Array.isArray(contact.phoneNumbers) ? contact.phoneNumbers : [contact.phone || "", ""];
     setForm({
       ...emptyForm(), ...contact,
+      fullName: [contact.firstName, contact.lastName].filter(Boolean).join(" "),
       firstName: contact.firstName || "", lastName: contact.lastName || "",
       designation: contact.designation || contact.title || "",
       phoneNumbers: [numbers[0] || contact.phone || "", numbers[1] || ""],
@@ -84,13 +85,16 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
     );
   };
   const save = async () => {
-    if (!form.firstName.trim() || !form.companyId) { toast.error("Please enter a name and select a company."); return; }
+    if (!form.fullName.trim() || !form.companyId) { toast.error("Please enter a full name and select a company."); return; }
+    const nameParts = form.fullName.trim().split(/\\s+/);
+    const firstName = nameParts.shift() || "";
+    const lastName = nameParts.join(" ");
     const firstPhone = (form.phoneNumbers[0] || "").trim();
     const secondPhone = (form.phoneNumbers[1] || "").trim();
     if (secondPhone && !firstPhone) { toast.error("Add the primary number before adding a second number."); return; }
     const record: ContactRecord = {
       ...(contact || {}), id: contact?.id || "p" + Math.random().toString(36).slice(2, 10),
-      firstName: form.firstName.trim(), lastName: form.lastName.trim(),
+      firstName, lastName,
       email: form.email.trim(), phone: firstPhone, phoneNumbers: [firstPhone, secondPhone],
       whatsapp: form.whatsapp, companyId: form.companyId, title: form.designation.trim(),
       designation: form.designation.trim(), address: form.address.trim(),
@@ -120,11 +124,11 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
         {!editing && <Button variant="outline" onClick={() => setEditing(true)}><Pencil size={15}/> Edit contact</Button>}
         {editing && <><Button variant="outline" onClick={() => isNew ? back() : (setEditing(false), setForm({ ...emptyForm(), ...contact, designation: contact?.designation || contact?.title || "", phoneNumbers: contact?.phoneNumbers || [contact?.phone || "", ""], whatsapp: contact?.whatsapp || [false, false], tags: contact?.tags || [] })}><X size={15}/> Cancel</Button><Button className="primary" disabled={saving} onClick={save}><Save size={15}/>{saving ? "Saving…" : "Save contact"}</Button></>}
       </div></div>
-      <div className="contact-profile-heading"><div className="contact-profile-avatar">{(form.firstName?.[0] || "?").toUpperCase()}{(form.lastName?.[0] || "").toUpperCase()}</div><div><div className="eyebrow">CONTACT</div><h1>{isNew ? "Create contact" : fullName(contact!)}</h1><p>{isNew ? "Add a person to your CRM workspace." : db.companies?.find((c: any) => c.id === contact?.companyId)?.name || "No company selected"}</p></div></div>
+      <div className="contact-profile-heading"><div className="contact-profile-avatar">{(form.fullName?.trim().split(/\\s+/).map((part: string) => part[0]).slice(0, 2).join("") || "?").toUpperCase()}</div><div><div className="eyebrow">CONTACT</div><h1>{isNew ? "Create contact" : fullName(contact!)}</h1><p>{isNew ? "Add a person to your CRM workspace." : db.companies?.find((c: any) => c.id === contact?.companyId)?.name || "No company selected"}</p></div></div>
 
       <div className="contact-page-grid">
         <Section title="Basic information" description="The person's name, role and company.">
-          <div className="contact-fields two"><Field label="First name *"><Input disabled={!editing} value={form.firstName} onChange={e => set("firstName", e.target.value)} placeholder="First name"/></Field><Field label="Last name"><Input disabled={!editing} value={form.lastName} onChange={e => set("lastName", e.target.value)} placeholder="Last name"/></Field><Field label="Designation"><Input disabled={!editing} value={form.designation} onChange={e => set("designation", e.target.value)} placeholder="e.g. Purchase Manager"/></Field><Field label="Company *"><Select disabled={!editing} value={form.companyId || "__none__"} onValueChange={v => set("companyId", v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select company"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select company</SelectItem>{(db?.companies || []).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></Field></div>
+          <div className="contact-fields two"><Field label="Full name *" className="contact-field-wide"><Input disabled={!editing} value={form.fullName} onChange={e => set("fullName", e.target.value)} placeholder="Full name"/></Field><Field label="Designation"><Input disabled={!editing} value={form.designation} onChange={e => set("designation", e.target.value)} placeholder="e.g. Purchase Manager"/></Field><Field label="Company *"><Select disabled={!editing} value={form.companyId || "__none__"} onValueChange={v => set("companyId", v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select company"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select company</SelectItem>{(db?.companies || []).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></Field></div>
         </Section>
         <Section title="Contact details" description="Phone numbers and email addresses.">
           <div className="contact-fields"><Field label="Mobile number 1 · Primary"><div className="contact-phone-row">{editing ? <Input value={form.phoneNumbers[0]} onChange={e => setPhone(0, e.target.value)} placeholder="+91 98765 43210"/> : form.phoneNumbers[0] ? <><button type="button" className="contact-phone-display" onClick={() => phoneAction(form.phoneNumbers[0])}>{form.phoneNumbers[0]} <Phone size={14}/></button>{form.whatsapp[0] && <a className="contact-whatsapp-link" href={"https://wa.me/" + form.phoneNumbers[0].replace(/[^0-9]/g, "")} target="_blank" rel="noreferrer" aria-label="Open WhatsApp chat"><MessageCircle size={15}/></a>}</> : <span className="contact-empty-value">Not added</span>}</div><div className="contact-toggle-row"><span>WhatsApp</span><Switch disabled={!editing} checked={!!form.whatsapp[0]} onCheckedChange={v => setWhatsapp(0, v)}/></div></Field>
