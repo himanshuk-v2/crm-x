@@ -15,7 +15,7 @@ type ContactRecord = {
   id: string; firstName: string; lastName: string; email: string; phone: string;
   companyId: string; title: string; designation?: string; tags?: string[];
   locationSource?: "manual" | "current"; locationLink?: string; locationCoordinates?: string;
-  address?: string; phoneNumbers?: string[]; whatsapp?: boolean[]; contactType?: string;
+  city?: string; state?: string; address?: string; phoneNumbers?: string[]; whatsapp?: boolean[]; contactType?: string;
   seniorityLevel?: string; socialProfile?: string; description?: string; birthday?: string;
 };
 const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -27,7 +27,7 @@ const contactSlug = (c: ContactRecord, db: any) => {
   return collisions.length ? base + "-" + slugify(c.id) : base;
 };
 const emptyForm = () => ({
-  fullName: "", firstName: "", lastName: "", designation: "", companyId: "", address: "",
+  fullName: "", firstName: "", lastName: "", designation: "", companyId: "", city: "", state: "", address: "",
   locationSource: "manual" as "manual" | "current", locationLink: "", locationCoordinates: "",
   phoneNumbers: ["", ""] as string[], whatsapp: [false, false] as boolean[],
   email: "", contactType: "", seniorityLevel: "", socialProfile: "", tags: [] as string[],
@@ -101,7 +101,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
       firstName, lastName,
       email: form.email.trim(), phone: firstPhone, phoneNumbers: [firstPhone, secondPhone],
       whatsapp: form.whatsapp, companyId: form.companyId, title: form.designation.trim(),
-      designation: form.designation.trim(), address: form.address.trim(),
+      designation: form.designation.trim(), city: form.city.trim(), state: form.state.trim(), address: form.address.trim(),
       locationSource: form.locationSource, locationLink: form.locationSource === "manual" ? form.locationLink.trim() : "",
       locationCoordinates: form.locationSource === "current" ? form.locationCoordinates : "",
       contactType: form.contactType, seniorityLevel: form.seniorityLevel,
