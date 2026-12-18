@@ -512,7 +512,7 @@ function openPendingWorkspaceDb(): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error || new Error("Could not open local recovery storage."));
   });
 }
-async function savePendingWorkspace(db: DB): Promise<number> {
+async function savePendingWorkspace(db: DB): Promise<string> {
   const revision = crypto.randomUUID();
   const connection = await openPendingWorkspaceDb();
   await new Promise<void>((resolve, reject) => {
@@ -536,7 +536,7 @@ async function readPendingWorkspace(): Promise<PendingWorkspace | null> {
   connection.close();
   return record;
 }
-async function clearPendingWorkspace(revision?: number): Promise<void> {
+async function clearPendingWorkspace(revision?: string): Promise<void> {
   if (typeof indexedDB === 'undefined') return;
   const connection = await openPendingWorkspaceDb();
   await new Promise<void>((resolve, reject) => {
@@ -697,11 +697,16 @@ function App({
   const importInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const href = "/favicon.ico?v=" + (faviconVersion || Date.now());
-    document.querySelectorAll('link[rel~="icon"]').forEach((link) => link.remove());
-    const icon = document.createElement("link");
-    icon.rel = "icon";
+    // Only update the link owned by CRM-X. Next.js may manage other icon
+    // links in <head>; removing those manually can desynchronise React's DOM.
+    let icon = document.getElementById("crm-x-dynamic-favicon") as HTMLLinkElement | null;
+    if (!icon) {
+      icon = document.createElement("link");
+      icon.id = "crm-x-dynamic-favicon";
+      icon.rel = "icon";
+      document.head.appendChild(icon);
+    }
     icon.href = href;
-    document.head.appendChild(icon);
   }, [faviconVersion]);
 
   const savePendingRef = useRef(0);
