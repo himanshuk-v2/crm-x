@@ -923,3 +923,6 @@
 .app [class*="drop-shadow"] {
   filter: none !important;
 }
+
+/* Contacts search matches the sizing and typography of the CRM form fields. */
+.app .list-toolbar .contacts-search{width:280px;height:36px;flex:0 1 280px;padding:0 12px;font-size:14px;line-height:20px;background:var(--surface);color:var(--text);border:1px solid var(--line);}
