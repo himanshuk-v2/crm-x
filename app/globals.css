@@ -1000,3 +1000,10 @@
  .contact-field-wide{grid-column:auto}
  .contact-location-options button:nth-child(2){display:inline-flex}
 }
+
+.contact-phone-display{display:inline-flex;align-items:center;gap:8px;padding:7px 0;border:0;background:transparent;color:var(--accent);font-size:13px;font-weight:650;text-align:left}
+.contact-phone-display:hover{text-decoration:underline;text-underline-offset:3px}
+.contact-primary-indicator{display:inline-block;margin-left:6px;color:var(--accent);font-size:9px;font-weight:800;letter-spacing:.45px}
+.contact-related-link{color:inherit;text-decoration:none;cursor:pointer}
+.contact-related-link:hover{background:var(--soft)}
+.contact-related-link b:hover{color:var(--accent)}
