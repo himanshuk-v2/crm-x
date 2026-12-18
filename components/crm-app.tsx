@@ -1840,6 +1840,7 @@ function App({
             React.isValidElement(children) ? (
               React.cloneElement(children as React.ReactElement<any>, {
                 db,
+                workspaceDb: db,
                 onSaveContact: async (contactRecord: Contact) => {
                   const exists = db.contacts.some((item) => item.id === contactRecord.id);
                   const next: DB = {
