@@ -80,7 +80,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
   const addTag = (tag: string) => { const value = tag.trim(); if (value && !form.tags.includes(value)) set("tags", [...form.tags, value]); setTagSearch(""); };
   const mapHref = form.locationSource === "current" && form.locationCoordinates
     ? "https://www.google.com/maps?q=" + encodeURIComponent(form.locationCoordinates)
-    : form.locationLink ? (/^https?:\\/\\//i.test(form.locationLink) ? form.locationLink : "https://" + form.locationLink) : "";
+    : form.locationLink ? (/^https?:\/\//i.test(form.locationLink) ? form.locationLink : "https://" + form.locationLink) : "";
   const handleLocation = () => {
     if (!navigator.geolocation) { toast.error("Location is not available on this device."); return; }
     navigator.geolocation.getCurrentPosition(
