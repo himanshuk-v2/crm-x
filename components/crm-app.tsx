@@ -1571,12 +1571,15 @@ function App({
                   };
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await fetch("/api/crm-data", {
-                      method: "PUT",
+                      method: "PATCH",
                       headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify(next),
+                      body: JSON.stringify({ contact: contactRecord }),
                     });
                     const result = await response.json();
                     if (!response.ok) throw new Error(result.error || "GitHub save failed");
+                    if (Array.isArray(result.contacts)) next.contacts = result.contacts;
+                    if (Array.isArray(result.contactTags)) next.contactTags = result.contactTags;
+                    if (result.auditEvent) next.auditLog = [result.auditEvent, ...(db.auditLog || [])];
                   });
                   workspaceSaveQueue = saveTask.then(() => undefined, () => undefined);
                   await trackSave(saveTask);
