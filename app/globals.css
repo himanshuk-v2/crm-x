@@ -1138,3 +1138,8 @@
 .quick-modal .quick-item:hover .quick-item-arrow{transform:translateX(2px);color:var(--accent)!important}
 .quick-modal button{opacity:1!important}
 
+
+
+/* Consistent, slightly larger page headings across the website. */
+h1{font-size:30px!important}
+@media(max-width:760px){h1{font-size:26px!important}}
