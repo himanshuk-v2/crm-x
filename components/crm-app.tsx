@@ -1029,7 +1029,7 @@ function App({
     const roles = [...new Set(contacts.map((x) => x.designation || x.title || "").filter(Boolean))];
     const tags = [...new Set([...(db.contactTags || []), ...contacts.flatMap((x) => x.tags || [])])];
     return [
-      ...contacts.filter((x) => [x.firstName, x.lastName, x.email, x.phone, ...(x.phoneNumbers || []), x.designation, x.title, company(x.companyId)?.name, ...(x.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(q))
+      ...contacts.filter((x) => [x.firstName, x.lastName, x.email, x.phone, ...(x.phoneNumbers || []), x.designation, x.title, x.address, x.contactType, x.seniorityLevel, x.socialProfile, x.description, x.birthday, company(x.companyId)?.name, ...(x.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(q))
         .map((x) => ({ type: "Person", name: [x.firstName, x.lastName].filter(Boolean).join(" "), sub: company(x.companyId)?.name || x.email || "", id: x.id })),
       ...db.companies.filter((x) => (x.name + " " + x.industry).toLowerCase().includes(q))
         .map((x) => ({ type: "Company", name: x.name, sub: x.industry, id: x.id })),
@@ -1845,6 +1845,12 @@ function App({
                               c.designation,
                               companyName,
                               c.title,
+                              c.address,
+                              c.contactType,
+                              c.seniorityLevel,
+                              c.socialProfile,
+                              c.description,
+                              c.birthday,
                               ...(c.tags || []),
                             ]
                               .join(" ")
