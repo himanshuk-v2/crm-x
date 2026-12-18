@@ -944,7 +944,7 @@
 
 
 /* Dedicated contact create and profile pages. */
-.contact-page{width:min(1120px,100%);margin:0 auto;padding:8px 0 42px;color:var(--text)}
+.contact-page{width:100%;margin:0 auto;padding:8px 0 42px;color:var(--text)}
 .contact-page-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .contact-page-top>button{padding-left:0;color:var(--muted)}
 .contact-page-actions{display:flex;align-items:center;gap:12px}
