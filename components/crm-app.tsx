@@ -714,11 +714,16 @@ function App({
   const trackSave = (task: Promise<any>) => {
     savePendingRef.current += 1;
     setIsSaving(true);
+    setHeaderProgress(0);
     return task.finally(() => {
       savePendingRef.current = Math.max(0, savePendingRef.current - 1);
       if (savePendingRef.current === 0) {
-        setIsSaving(false);
-        setSaveStatusLabel("Saving changes...");
+        setHeaderProgress(100);
+        window.setTimeout(() => {
+          setIsSaving(false);
+          setHeaderProgress(null);
+          setSaveStatusLabel("Saving changes...");
+        }, 350);
       }
     });
   };
@@ -1744,12 +1749,8 @@ function App({
                   <LoaderCircle size={16} strokeWidth={2} />
                 </span>
               </span>
-              <span className="header-progress-meta">
-                <span>{headerProgress === null ? "Progress: In progress" : "Progress"}</span>
-                <span>{headerProgress === null ? "Working" : headerProgress + "%"}</span>
-              </span>
-              <span className={"header-progress-track" + (headerProgress === null ? " is-indeterminate" : "")} aria-hidden="true">
-                {headerProgress === null ? <span /> : <span style={{ width: headerProgress + "%" }} />}
+              <span className="header-progress-percent">
+                {Math.max(0, Math.min(100, headerProgress ?? 0))}%
               </span>
             </span>
           )}
