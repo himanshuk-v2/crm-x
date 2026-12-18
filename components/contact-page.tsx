@@ -50,6 +50,8 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
   const [editing, setEditing] = useState(!!isNew);
   const [saving, setSaving] = useState(false);
   const [tagSearch, setTagSearch] = useState("");
+  const [companyOpen, setCompanyOpen] = useState(false);
+  const [companyQuery, setCompanyQuery] = useState("");
   const [form, setForm] = useState<any>(emptyForm());
 
   useEffect(() => {
@@ -72,6 +74,8 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
   const setWhatsapp = (index: number, value: boolean) => setForm((current: any) => ({ ...current, whatsapp: current.whatsapp.map((x: boolean, i: number) => i === index ? value : x) }));
   const existingTags = [...new Set([...(db?.contactTags || []), ...(db?.contacts || []).flatMap((c: any) => c.tags || [])])].sort();
   const filteredTags = existingTags.filter((tag: string) => tag.toLowerCase().includes(tagSearch.toLowerCase()));
+  const companyOptions = (db?.companies || []).filter((company: any) => company.name.toLowerCase().includes(companyQuery.toLowerCase()));
+  const selectedCompany = (db?.companies || []).find((company: any) => company.id === form.companyId);
   const addTag = (tag: string) => { const value = tag.trim(); if (value && !form.tags.includes(value)) set("tags", [...form.tags, value]); setTagSearch(""); };
   const mapHref = form.locationSource === "current" && form.locationCoordinates
     ? "https://www.google.com/maps?q=" + encodeURIComponent(form.locationCoordinates)
@@ -121,7 +125,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
   return (
     <div className="contact-page">
       <div className="contact-page-top"><Button variant="ghost" onClick={back}><ArrowLeft size={16}/> Contacts</Button><div className="contact-page-actions">
-        {!editing && <Button variant="outline" onClick={() => setEditing(true)}><Pencil size={15}/> Edit contact</Button>}
+        {!editing && <Button variant="outline" onClick={() => setEditing(true)}><Pencil size={15}/> Edit Contact</Button>}
         {editing && <><Button variant="outline" onClick={() => {
           if (isNew) {
             back();
@@ -143,7 +147,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
 
       <div className="contact-page-grid">
         <Section title="Basic information" description="The person's name, role and company.">
-          <div className="contact-fields two"><Field label="Full name *" className="contact-field-wide"><Input disabled={!editing} value={form.fullName} onChange={e => set("fullName", e.target.value)} placeholder="Full name"/></Field><Field label="Designation"><Input disabled={!editing} value={form.designation} onChange={e => set("designation", e.target.value)} placeholder="e.g. Purchase Manager"/></Field><Field label="Company *"><Select disabled={!editing} value={form.companyId || "__none__"} onValueChange={v => set("companyId", v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select company"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select company</SelectItem>{(db?.companies || []).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></Field></div>
+          <div className="contact-fields two"><Field label="Full name *" className="contact-field-wide"><Input disabled={!editing} value={form.fullName} onChange={e => set("fullName", e.target.value)} placeholder="Full name"/></Field><Field label="Designation"><Input disabled={!editing} value={form.designation} onChange={e => set("designation", e.target.value)} placeholder="e.g. Purchase Manager"/></Field><Field label="Company *"><div className="deal-search-choice contact-company-choice"><Input disabled={!editing} value={companyOpen ? companyQuery : (selectedCompany?.name || "")} placeholder="Search and select company" onFocus={() => { if (editing) { setCompanyOpen(true); setCompanyQuery(""); } }} onChange={event => { setCompanyQuery(event.target.value); setCompanyOpen(true); }} onBlur={() => window.setTimeout(() => setCompanyOpen(false), 140)}/>{companyOpen && editing && <div className="deal-search-choice-menu">{companyOptions.length ? companyOptions.map((company: any) => <button type="button" key={company.id} onMouseDown={event => event.preventDefault()} onClick={() => { set("companyId", company.id); setCompanyQuery(""); setCompanyOpen(false); }}><b>{company.name}</b></button>) : <p>No matching companies</p>}</div>}</div></Field></div>
         </Section>
         <Section title="Contact details" description="Phone numbers and email addresses.">
           <div className="contact-fields"><Field label="Mobile number 1 · Primary"><div className="contact-phone-row">{editing ? <Input value={form.phoneNumbers[0]} onChange={e => setPhone(0, e.target.value)} placeholder="+91 98765 43210"/> : form.phoneNumbers[0] ? <><button type="button" className="contact-phone-display" onClick={() => phoneAction(form.phoneNumbers[0])}>{form.phoneNumbers[0]} <Phone size={14}/></button>{form.whatsapp[0] && <a className="contact-whatsapp-link" href={"https://wa.me/" + form.phoneNumbers[0].replace(/[^0-9]/g, "")} target="_blank" rel="noreferrer" aria-label="Open WhatsApp chat"><MessageCircle size={15}/></a>}</> : <span className="contact-empty-value">Not added</span>}</div><div className="contact-toggle-row"><span>WhatsApp</span><Switch disabled={!editing} checked={!!form.whatsapp[0]} onCheckedChange={v => setWhatsapp(0, v)}/></div></Field>
@@ -160,7 +164,7 @@ export default function ContactPage({ db, isNew, onSaveContact }: { db?: any; is
         <Section title="Classification" description="Help organise contacts by influence and seniority.">
           <div className="contact-fields two"><Field label="Contact type"><Select disabled={!editing} value={form.contactType || "__none__"} onValueChange={v => set("contactType",v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select type"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select type</SelectItem><SelectItem value="Decision Maker">Decision Maker</SelectItem><SelectItem value="Influencer">Influencer</SelectItem></SelectContent></Select></Field><Field label="Seniority level"><Select disabled={!editing} value={form.seniorityLevel || "__none__"} onValueChange={v => set("seniorityLevel",v === "__none__" ? "" : v)}><SelectTrigger><SelectValue placeholder="Select seniority"/></SelectTrigger><SelectContent><SelectItem value="__none__">Select seniority</SelectItem>{["Owner","Director","Head","Manager","Executive"].map(x => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></Field></div>
         </Section>
-        <Section title="Online profile" description="LinkedIn or another professional profile.">
+        <Section title="Online profile" description="LinkedIn or another professional profile." className="contact-section-no-divider">
           <Field label="LinkedIn / social profile">{editing ? <Input value={form.socialProfile} onChange={e => set("socialProfile",e.target.value)} placeholder="https://linkedin.com/in/..."/> : form.socialProfile ? <a className="contact-data-link" href={/^https?:\/\//i.test(form.socialProfile) ? form.socialProfile : "https://" + form.socialProfile} target="_blank" rel="noreferrer"><Linkedin size={15}/>{form.socialProfile}<ExternalLink size={13}/></a> : <span className="contact-empty-value">Not added</span>}</Field>
         </Section>
         <Section title="Tags" description="Reusable tags shared across your contacts.">
