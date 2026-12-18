@@ -6,7 +6,7 @@ import { Toaster } from "sonner";
 export const metadata: Metadata = {
   title: "CRM-X | Sales workspace",
   description: "A simple, focused sales CRM.",
-  icons: { icon: "/api/favicon" },
+  icons: { icon: "/favicon.ico" },
 };
 
 export default function RootLayout({
