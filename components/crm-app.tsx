@@ -1016,7 +1016,7 @@ function App({
     const roles = [...new Set(contacts.map((x) => x.designation || x.title || "").filter(Boolean))];
     const tags = [...new Set([...(db.contactTags || []), ...contacts.flatMap((x) => x.tags || [])])];
     return [
-      ...contacts.filter((x) => [x.firstName, x.lastName, x.email, x.phone, x.designation, x.title, company(x.companyId)?.name, ...(x.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(q))
+      ...contacts.filter((x) => [x.firstName, x.lastName, x.email, x.phone, ...(x.phoneNumbers || []), x.designation, x.title, company(x.companyId)?.name, ...(x.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(q))
         .map((x) => ({ type: "Person", name: [x.firstName, x.lastName].filter(Boolean).join(" "), sub: company(x.companyId)?.name || x.email || "", id: x.id })),
       ...db.companies.filter((x) => (x.name + " " + x.industry).toLowerCase().includes(q))
         .map((x) => ({ type: "Company", name: x.name, sub: x.industry, id: x.id })),
@@ -1828,8 +1828,11 @@ function App({
                               c.lastName,
                               c.email,
                               c.phone,
+                              ...(c.phoneNumbers || []),
+                              c.designation,
                               companyName,
                               c.title,
+                              ...(c.tags || []),
                             ]
                               .join(" ")
                               .toLowerCase();
@@ -1850,7 +1853,7 @@ function App({
                                 </div>
                               </TableCell>
                               <TableCell>{c.email || "—"}</TableCell>
-                              <TableCell>{c.phone || "—"}</TableCell>
+                              <TableCell>{(c.phoneNumbers?.[0] || c.phone) ? <span>{c.phoneNumbers?.[0] || c.phone}<small className="contact-primary-indicator">PRIMARY</small></span> : "—"}</TableCell>
                               <TableCell>
                                 {company(c.companyId)?.name || "—"}
                               </TableCell>
@@ -3479,7 +3482,7 @@ function CompanyDetail({
                 <span>{contacts.length}</span>
               </div>
               {contacts.map((p) => (
-                <div className="mini-record" key={p.id}>
+                <a className="mini-record contact-related-link" key={p.id} href={contactPath(p, db)}>
                   <span className="person-avatar">
                     {initials(p.firstName + " " + p.lastName)}
                   </span>
@@ -3491,7 +3494,7 @@ function CompanyDetail({
                       {p.title} · {p.email}
                     </small>
                   </span>
-                </div>
+                </a>
               ))}
             </section>
           </div>
@@ -3667,7 +3670,7 @@ function DealDrawer({
               .map((id) => db.contacts.find((x) => x.id === id))
               .filter(Boolean)
               .map((p) => (
-                <div className="mini-record" key={p!.id}>
+                <a className="mini-record contact-related-link" key={p!.id} href={contactPath(p!, db)}>
                   <span className="person-avatar">
                     {initials(p!.firstName + " " + p!.lastName)}
                   </span>
@@ -3677,7 +3680,7 @@ function DealDrawer({
                     </b>
                     <small>{p!.email}</small>
                   </span>
-                </div>
+                </a>
               ))}
             <h3>Products</h3>
             {deal.productIds
