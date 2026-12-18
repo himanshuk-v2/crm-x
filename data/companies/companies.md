@@ -7,6 +7,16 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   {
     "production": [],
     "machines": [],
+    "name": "KKP India",
+    "website": "www.kkpindia.com",
+    "phone": "09943099916",
+    "city": "Namakkal",
+    "industry": "Home Textile",
+    "id": "ff1s1q4x"
+  },
+  {
+    "production": [],
+    "machines": [],
     "name": "Faze 3",
     "website": "fazethree.com",
     "phone": "09943099916",
