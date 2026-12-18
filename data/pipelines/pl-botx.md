@@ -116,7 +116,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       ],
       "productIds": [],
       "pipelineId": "pl-botx",
-      "stage": "Qualified",
+      "stage": "Contacted",
       "currency": "USD",
       "value": 80000,
       "closingDate": "",
