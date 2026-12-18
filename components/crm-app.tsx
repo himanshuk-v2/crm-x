@@ -715,14 +715,24 @@ function App({
     savePendingRef.current += 1;
     setIsSaving(true);
     setHeaderProgress(0);
-    return task.finally(() => {
+    return task.then(
+      (value) => {
+        setHeaderProgress(100);
+        return value;
+      },
+      (error) => {
+        setHeaderProgress(0);
+        throw error;
+      },
+    ).finally(() => {
       savePendingRef.current = Math.max(0, savePendingRef.current - 1);
       if (savePendingRef.current === 0) {
-        setHeaderProgress(100);
         window.setTimeout(() => {
-          setIsSaving(false);
-          setHeaderProgress(null);
-          setSaveStatusLabel("Saving changes...");
+          if (savePendingRef.current === 0) {
+            setIsSaving(false);
+            setHeaderProgress(null);
+            setSaveStatusLabel("Saving changes...");
+          }
         }, 350);
       }
     });
