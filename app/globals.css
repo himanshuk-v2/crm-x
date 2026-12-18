@@ -1093,3 +1093,7 @@
 .sidebar .navitem{height:29px;min-height:29px;padding-top:0;padding-bottom:0;margin:0;line-height:1}
 .sidebar .navitem>.nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
 .sidebar .navitem>.nav-label{line-height:1.2}
+
+/* Header Create action: bordered, transparent treatment. */
+.app .topbar .add-button{background:transparent!important;border:1px solid var(--accent)!important;color:var(--accent)!important}
+.app .topbar .add-button:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)!important;color:var(--accent)!important}
