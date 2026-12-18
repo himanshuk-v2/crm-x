@@ -19,21 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
-    },
-    {
       "id": "d3",
       "name": "Hansa Mixer Spare Parts",
       "companyId": "2pl5t19y",
@@ -52,6 +37,21 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "source": "Existing customer",
       "notes": "Commercial terms under review.",
       "currency": "INR"
+    },
+    {
+      "stage": "Contacted",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "stage": "Contacted",
