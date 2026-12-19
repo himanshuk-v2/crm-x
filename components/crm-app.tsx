@@ -1602,7 +1602,7 @@ function App({
     (x) => x.status !== "Completed" && x.dueDate <= today,
   ).length;
   const headerDueTasks = headerBootstrap?.dueTasks ?? dueTasks;
-  const headerBrandName = headerBootstrap?.brand ?? db.brand ?? "";
+  const headerBrandName = headerBootstrap?.brand || (ready ? db.brand || "" : "");
   const latestSaveEvent = (db.auditLog || [])[0];
   const saveActionLabel = latestSaveEvent
     ? latestSaveEvent.action === "created"
