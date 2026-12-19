@@ -1795,6 +1795,7 @@ function App({
             className="icon-btn notification-button"
             title="Notifications"
             aria-label={`Notifications${headerDueTasks > 0 ? `, ${headerDueTasks} due` : ""}`}
+            suppressHydrationWarning
             onClick={() => setModal({ type: "Notifications" })}
           >
             <Bell size={20} strokeWidth={1.9} />
