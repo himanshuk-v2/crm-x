@@ -19,56 +19,17 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87",
-        "7yte284d"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Won",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review.",
-      "currency": "INR"
-    },
-    {
-      "id": "jap4bhv8",
-      "name": "Quadruped for Atlas Exports",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87"
-      ],
+      "stage": "New",
+      "value": 2,
+      "contactIds": [],
       "productIds": [],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "currency": "USD",
-      "value": 80000,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
-    },
-    {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
+      "closingDate": "2026-12-31",
       "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx",
+      "currency": "EUR"
     },
     {
       "id": "0tt7kmm5",
@@ -90,17 +51,36 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
-      "stage": "Proposal",
-      "value": 2,
-      "contactIds": [],
-      "productIds": [],
-      "closingDate": "2026-12-31",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
+      "stage": "Contacted",
+      "name": "wrfgwerg",
       "pipelineId": "pl-botx",
-      "currency": "EUR"
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
+    },
+    {
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
+      "productIds": [],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "currency": "USD",
+      "value": 80000,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
     },
     {
       "id": "d5",
@@ -119,6 +99,26 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "ct0dzf8l",
       "source": "Referral",
       "notes": "Order confirmed."
+    },
+    {
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87",
+        "7yte284d"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Won",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review.",
+      "currency": "INR"
     },
     {
       "id": "d2",
