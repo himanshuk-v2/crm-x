@@ -1201,3 +1201,25 @@ h1{font-size:30px!important}
 }
 
 .company-state-select{position:relative}.company-state-menu{position:absolute;z-index:40;top:calc(100% + 4px);left:0;right:0;max-height:230px;overflow:auto;background:var(--surface);border:1px solid var(--line)}.company-state-menu button{display:block;width:100%;padding:9px 11px;text-align:left;background:transparent;color:var(--text);font-size:12px}.company-state-menu button:hover{background:var(--soft)}.company-state-menu p{padding:10px;color:var(--muted);font-size:12px}.company-contact-picker{display:grid;gap:1px;margin-top:10px;max-height:260px;overflow:auto;border:1px solid var(--line)}.company-contact-picker label{display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface);border-bottom:1px solid var(--line);cursor:pointer}.company-contact-picker label:last-child{border-bottom:0}.company-contact-picker input{accent-color:var(--accent)}.company-contact-picker span{display:grid;gap:3px;font-size:12px}.company-contact-picker small{color:var(--muted);font-size:10px}.company-record-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.company-record-heading>span{font-size:12px;color:var(--muted)}.company-record-heading button{display:inline-flex;align-items:center;gap:6px}@media(max-width:700px){.company-record-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Company create and overview layouts share the same responsive two-column structure. */
+.company-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.company-overview-grid>.settings-card{min-width:0;margin:0}
+.company-overview-grid .company-record-overview>h3{margin:0 0 14px;font-size:13px;font-weight:750}
+.company-overview-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.company-overview-fields>label{display:grid;min-width:0;gap:7px;font-size:11px;font-weight:650}
+.company-overview-fields input,.company-overview-fields textarea{min-width:0;width:100%;min-height:37px;border-radius:0;background:var(--surface);border-color:var(--line);font-size:13px}
+.company-overview-fields textarea{resize:vertical}
+.company-overview-full{grid-column:1/-1;min-width:0}
+.company-overview-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.company-overview-actions .contact-page-actions{display:flex;gap:12px}
+.company-overview-grid .company-record-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,.7fr) auto;align-items:end;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.company-overview-grid .company-record-row.machine-row{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) auto}
+.company-overview-grid .company-record-row>label{display:grid;min-width:0;gap:7px;font-size:11px;font-weight:650}
+.company-overview-grid .company-record-row input{min-width:0;width:100%;height:36px;border-radius:0;background:var(--surface);border-color:var(--line);font-size:13px}
+.company-overview-grid .company-record-row button{height:36px}
+.company-overview-grid .company-record-table{display:grid}
+.company-overview-grid .company-record-table-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.company-overview-grid .company-record-table-row b{white-space:nowrap}
+@media(max-width:760px){.company-overview-grid{grid-template-columns:minmax(0,1fr)}.company-overview-fields{grid-template-columns:minmax(0,1fr)}.company-overview-full{grid-column:auto}.company-overview-grid .company-record-row,.company-overview-grid .company-record-row.machine-row{grid-template-columns:minmax(0,1fr)}.company-overview-actions{align-items:flex-start;flex-wrap:wrap}.company-overview-actions .contact-page-actions{gap:8px}}
