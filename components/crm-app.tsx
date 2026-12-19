@@ -3687,6 +3687,7 @@ function CompanyDetail({
   const [tab, setTab] = useState("details");
   const [overviewEditing, setOverviewEditing] = useState(false);
   const [overviewContactSearch, setOverviewContactSearch] = useState("");
+  const [overviewContactOpen, setOverviewContactOpen] = useState(false);
   const [overviewDraft, setOverviewDraft] = useState<any>({...c, tags: c.tags || [], contactIds: db.contacts.filter((p) => p.companyId === id).map((p) => p.id), production: c.production || [], machines: c.machines || []});
   const [noteText, setNoteText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -3908,7 +3909,7 @@ function CompanyDetail({
         <div className="company-overview-edit-wrap">
           <div className="section-title company-overview-actions">
             <h3>Company overview</h3>
-            {!overviewEditing ? <Button className="outline" onClick={() => { setOverviewDraft({...c,tags:c.tags||[],contactIds:db.contacts.filter((p)=>p.companyId===id).map((p)=>p.id),production:c.production||[],machines:c.machines||[]}); setOverviewContactSearch(""); setOverviewEditing(true); }}>Edit company</Button> : <div className="contact-page-actions"><Button className="outline" onClick={() => {setOverviewEditing(false);setOverviewContactSearch("");}}>Cancel</Button><Button className="primary" onClick={() => {
+            {!overviewEditing ? <Button className="outline" onClick={() => { setOverviewDraft({...c,tags:c.tags||[],contactIds:db.contacts.filter((p)=>p.companyId===id).map((p)=>p.id),production:c.production||[],machines:c.machines||[]}); setOverviewContactSearch(""); setOverviewContactOpen(false); setOverviewEditing(true); }}>Edit company</Button> : <div className="contact-page-actions"><Button className="outline" onClick={() => {setOverviewEditing(false);setOverviewContactSearch("");}}>Cancel</Button><Button className="primary" onClick={() => {
               if(!String(overviewDraft.name||"").trim()){sonnerToast.error("Please enter a company name.");return;}
               const invalidP=(overviewDraft.production||[]).some((x:any)=>!String(x.product||"").trim()||(String(x.quantity??"").trim()!==""&&(!Number.isFinite(Number(x.quantity))||Number(x.quantity)<=0)));
               const invalidM=(overviewDraft.machines||[]).some((x:any)=>!String(x.name||"").trim()||(String(x.quantity??"").trim()!==""&&(!Number.isFinite(Number(x.quantity))||Number(x.quantity)<=0)));
@@ -3949,8 +3950,8 @@ function CompanyDetail({
             <section className="settings-card company-record-overview">
               <div className="section-title"><h3>Associated Contacts</h3><span>{(overviewEditing?(overviewDraft.contactIds||[]):contacts.map((p)=>p.id)).length}</span></div>
               {overviewEditing ? <>
-                <Input value={overviewContactSearch} onChange={e=>setOverviewContactSearch(e.target.value)} placeholder="Search contacts by name, email or phone…"/>
-                <div className="company-contact-picker">{db.contacts.filter((p)=>[p.firstName,p.lastName,p.email,p.phone,p.designation,p.title].join(" ").toLowerCase().includes(overviewContactSearch.toLowerCase())).map((p) => <label key={p.id}><input type="checkbox" checked={(overviewDraft.contactIds||[]).includes(p.id)} onChange={(e)=>setOverviewDraft((v:any)=>({...v,contactIds:e.target.checked?[...(v.contactIds||[]),p.id]:(v.contactIds||[]).filter((x:string)=>x!==p.id)}))}/><span><b>{p.firstName} {p.lastName}</b><small>{p.designation||p.title||"—"} · {p.email}</small></span></label>)}</div>
+                <div className="contact-tag-list">{(overviewDraft.contactIds||[]).map((id:string)=>{const p=db.contacts.find((x)=>x.id===id);return p?<button type="button" className="contact-tag selected" key={id} onClick={()=>setOverviewDraft((v:any)=>({...v,contactIds:(v.contactIds||[]).filter((x:string)=>x!==id)}))}>{p.firstName} {p.lastName} ×</button>:null;})}</div>
+                <div className="deal-search-choice"><Input value={overviewContactSearch} onFocus={()=>setOverviewContactOpen(true)} onChange={e=>{setOverviewContactSearch(e.target.value);setOverviewContactOpen(true);}} placeholder="Search contacts by name, email or phone…"/>{overviewContactOpen&&<div className="deal-search-choice-menu">{db.contacts.filter((p)=>!(overviewDraft.contactIds||[]).includes(p.id)&&[p.firstName,p.lastName,p.email,p.phone,p.designation,p.title].join(" ").toLowerCase().includes(overviewContactSearch.toLowerCase())).map((p) => <button type="button" key={p.id} onClick={()=>{setOverviewDraft((v:any)=>({...v,contactIds:[...(v.contactIds||[]),p.id]}));setOverviewContactSearch("");setOverviewContactOpen(false);}}><b>{p.firstName} {p.lastName}</b><small>{p.designation||p.title||"—"} · {p.email}</small></button>)}</div>}</div>
               </> : <>{contacts.map((p) => <a className="mini-record contact-related-link" key={p.id} href={contactPath(p, db)}><span className="person-avatar">{initials(p.firstName+" "+p.lastName)}</span><span><b>{p.firstName} {p.lastName}</b><small>{p.title} · {p.email}</small></span></a>)}{!contacts.length&&<p className="company-record-empty">No contacts linked to this company.</p>}</>}
             </section>
             <section className="settings-card company-record-overview">
