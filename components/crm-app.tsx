@@ -215,7 +215,7 @@ function readHeaderBootstrap(): HeaderBootstrap | null {
     if (!match) return null;
     const value = JSON.parse(decodeURIComponent(match[1]));
     if (typeof value.brand !== "string" || typeof value.dueTasks !== "number") return null;
-    return { brand: value.brand, dueTasks: Math.max(0, value.dueTasks) };
+    return { brand: value.brand === "CRM-X" ? "" : value.brand, dueTasks: Math.max(0, value.dueTasks) };
   } catch { return null; }
 }
 function writeHeaderBootstrap(db: DB): HeaderBootstrap {
