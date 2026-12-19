@@ -20,33 +20,18 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   "deals": [
     {
       "stage": "New",
-      "value": 2,
-      "contactIds": [],
-      "productIds": [],
-      "closingDate": "2026-12-31",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
       "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx",
-      "currency": "EUR"
-    },
-    {
-      "id": "jap4bhv8",
-      "name": "Quadruped for Atlas Exports",
-      "companyId": "2pl5t19y",
       "contactIds": [
-        "bywtem87"
+        "p1"
       ],
-      "productIds": [],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "currency": "USD",
-      "value": 80000,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "id": "0tt7kmm5",
@@ -69,18 +54,33 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     },
     {
       "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
+      "value": 2,
+      "contactIds": [],
+      "productIds": [],
+      "closingDate": "2026-12-31",
       "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx",
+      "currency": "EUR"
+    },
+    {
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
       "contactIds": [
-        "p1"
+        "bywtem87"
       ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
+      "productIds": [],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "currency": "USD",
+      "value": 80000,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
     },
     {
       "id": "d5",
