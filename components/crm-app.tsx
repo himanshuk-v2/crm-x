@@ -2347,12 +2347,6 @@ function App({
                           onChange={(e) => { setCompaniesSearch(e.target.value); setCompaniesPage(1); }}
                           aria-label="Search company records"
                         />
-                        <Button
-                          className="outline"
-                          onClick={() => exportCSV(filteredCompanies, "companies")}
-                        >
-                          Export CSV ↓
-                        </Button>
                       </div>
                       <div className="table-wrap contacts-table-wrap">
                         <Table className="contacts-table">
