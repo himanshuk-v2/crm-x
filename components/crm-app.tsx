@@ -220,7 +220,7 @@ function readHeaderBootstrap(): HeaderBootstrap | null {
 }
 function writeHeaderBootstrap(db: DB): HeaderBootstrap {
   const value = {
-    brand: db.brand || "CRM-X",
+    brand: db.brand || "",
     dueTasks: (db.tasks || []).filter((task) => task.status !== "Completed" && task.dueDate <= today).length,
   };
   if (typeof document !== "undefined") {
@@ -1602,7 +1602,7 @@ function App({
     (x) => x.status !== "Completed" && x.dueDate <= today,
   ).length;
   const headerDueTasks = headerBootstrap?.dueTasks ?? dueTasks;
-  const headerBrandName = headerBootstrap?.brand || db.brand || "CRM-X";
+  const headerBrandName = headerBootstrap?.brand ?? db.brand ?? "";
   const latestSaveEvent = (db.auditLog || [])[0];
   const saveActionLabel = latestSaveEvent
     ? latestSaveEvent.action === "created"
