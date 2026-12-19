@@ -634,6 +634,9 @@ function App({
     [contactsSearch, setContactsSearch] = useState(""),
     [contactsPage, setContactsPage] = useState(1),
     [contactsPageSize, setContactsPageSize] = useState("25"),
+    [companiesSearch, setCompaniesSearch] = useState(""),
+    [companiesPage, setCompaniesPage] = useState(1),
+    [companiesPageSize, setCompaniesPageSize] = useState("25"),
     [contactTagFilter, setContactTagFilter] = useState(""),
     [contactRoleFilter, setContactRoleFilter] = useState(""),
     [modal, setModal] = useState<{ type: string; item?: any } | null>(null),
@@ -1313,6 +1316,17 @@ function App({
   const paginatedContacts = filteredContacts.slice(
     (safeContactsPage - 1) * contactsPageSizeNumber,
     safeContactsPage * contactsPageSizeNumber,
+  );
+  const companiesSearchTerm = companiesSearch.trim().toLowerCase();
+  const filteredCompanies = db.companies.filter((item) =>
+    JSON.stringify(item).toLowerCase().includes(companiesSearchTerm),
+  );
+  const companiesPageSizeNumber = Number(companiesPageSize);
+  const companiesTotalPages = Math.max(1, Math.ceil(filteredCompanies.length / companiesPageSizeNumber));
+  const safeCompaniesPage = Math.min(companiesPage, companiesTotalPages);
+  const paginatedCompanies = filteredCompanies.slice(
+    (safeCompaniesPage - 1) * companiesPageSizeNumber,
+    safeCompaniesPage * companiesPageSizeNumber,
   );
   const company = (id: string) => db.companies.find((x) => x.id === id);
   const openDeal = (id: string) => {
@@ -2325,59 +2339,75 @@ function App({
                         </Button>
                       </div>
                       <div className="list-toolbar">
-                        <span>{db.companies.length} companies</span>
+                        <span>{filteredCompanies.length} companies</span>
+                        <Input
+                          className="contacts-search"
+                          placeholder="Search companies..."
+                          value={companiesSearch}
+                          onChange={(e) => { setCompaniesSearch(e.target.value); setCompaniesPage(1); }}
+                          aria-label="Search company records"
+                        />
                         <Button
                           className="outline"
-                          onClick={() => exportCSV(db.companies, "companies")}
+                          onClick={() => exportCSV(filteredCompanies, "companies")}
                         >
                           Export CSV ↓
                         </Button>
                       </div>
-                      <div className="company-grid">
-                        {db.companies.map((c) => (
-                          <Card
-                            className="company-card"
-                            key={c.id}
-                            onClick={() => setSelectedCompany(c.id)}
+                      <div className="table-wrap contacts-table-wrap">
+                        <Table className="contacts-table">
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>COMPANY</TableHead>
+                              <TableHead>INDUSTRY</TableHead>
+                              <TableHead>CITY</TableHead>
+                              <TableHead>WEBSITE</TableHead>
+                              <TableHead>PHONE NUMBER</TableHead>
+                              <TableHead>CONTACTS</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {paginatedCompanies.map((c) => (
+                              <TableRow key={c.id}>
+                                <TableCell>
+                                  <div className="person-cell">
+                                    <span className="person-avatar">{initials(c.name)}</span>
+                                    <button type="button" className="contact-name-link contact-table-truncate" title={c.name} onClick={() => setSelectedCompany(c.id)}>{c.name}</button>
+                                  </div>
+                                </TableCell>
+                                <TableCell><span className="contact-table-truncate" title={c.industry || ""}>{c.industry || "—"}</span></TableCell>
+                                <TableCell><span className="contact-table-truncate" title={c.city || ""}>{c.city || "—"}</span></TableCell>
+                                <TableCell>{c.website ? <a className="contact-table-link contact-table-truncate" href={/^https?:\/\//i.test(c.website) ? c.website : "https://" + c.website} target="_blank" rel="noreferrer" title={c.website} onClick={(e) => e.stopPropagation()}>{c.website}</a> : "—"}</TableCell>
+                                <TableCell>{c.phone ? <button type="button" className="contact-table-phone contact-table-truncate" title={c.phone} onClick={() => activateContactPhone(c.phone)}>{c.phone}</button> : "—"}</TableCell>
+                                <TableCell>{db.contacts.filter((person) => person.companyId === c.id).length}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                      <div className="contacts-pagination">
+                        <span>Showing {filteredCompanies.length ? (safeCompaniesPage - 1) * companiesPageSizeNumber + 1 : 0}–{Math.min(safeCompaniesPage * companiesPageSizeNumber, filteredCompanies.length)} of {filteredCompanies.length}</span>
+                        <div className="logs-page-size contacts-page-size">
+                          <label htmlFor="companies-page-size">Companies per page</label>
+                          <Select
+                            value={companiesPageSize}
+                            onValueChange={(v) => { setCompaniesPageSize(v); setCompaniesPage(1); }}
                           >
-                            <div className="company-avatar">
-                              {initials(c.name)}
-                            </div>
-                            <div className="company-card-title">
-                              <b>{c.name}</b>
-                              <small>{c.industry}</small>
-                            </div>
-                            <Button
-                              className="row-action"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setModal({ type: "Company", item: c });
-                              }}
-                            >
-                              ···
-                            </Button>
-                            <div className="company-meta">
-                              <span>⌖ {c.city || "Location not set"}</span>
-                              <span>
-                                ♧{" "}
-                                {
-                                  db.contacts.filter(
-                                    (p) => p.companyId === c.id,
-                                  ).length
-                                }{" "}
-                                contacts
-                              </span>
-                              <span>
-                                ▥{" "}
-                                {
-                                  db.deals.filter((d) => d.companyId === c.id)
-                                    .length
-                                }{" "}
-                                deals
-                              </span>
-                            </div>
-                          </Card>
-                        ))}
+                            <SelectTrigger id="companies-page-size" className="logs-size-select">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {["10", "25", "50", "100"].map((v) => (
+                                <SelectItem key={v} value={v}>{v}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="contacts-pagination-actions">
+                          <Button type="button" variant="outline" disabled={safeCompaniesPage <= 1} onClick={() => setCompaniesPage((current) => Math.max(1, current - 1))}>Previous</Button>
+                          <span>Page {safeCompaniesPage} of {companiesTotalPages}</span>
+                          <Button type="button" variant="outline" disabled={safeCompaniesPage >= companiesTotalPages} onClick={() => setCompaniesPage((current) => Math.min(companiesTotalPages, current + 1))}>Next</Button>
+                        </div>
                       </div>
                     </>
                   )}
