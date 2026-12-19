@@ -207,6 +207,27 @@ const stages: Stage[] = [
   "Lost",
 ];
 const today = new Date().toISOString().slice(0, 10);
+type HeaderBootstrap = { brand: string; dueTasks: number };
+function readHeaderBootstrap(): HeaderBootstrap | null {
+  if (typeof document === "undefined") return null;
+  try {
+    const match = document.cookie.match(/(?:^|; )crm-x-header=([^;]+)/);
+    if (!match) return null;
+    const value = JSON.parse(decodeURIComponent(match[1]));
+    if (typeof value.brand !== "string" || typeof value.dueTasks !== "number") return null;
+    return { brand: value.brand, dueTasks: Math.max(0, value.dueTasks) };
+  } catch { return null; }
+}
+function writeHeaderBootstrap(db: DB): HeaderBootstrap {
+  const value = {
+    brand: db.brand || "CRM-X",
+    dueTasks: (db.tasks || []).filter((task) => task.status !== "Completed" && task.dueDate <= today).length,
+  };
+  if (typeof document !== "undefined") {
+    document.cookie = `crm-x-header=${encodeURIComponent(JSON.stringify(value))}; path=/; max-age=31536000; SameSite=Lax`;
+  }
+  return value;
+}
 const slugify = (value: string) =>
   value
     .toLowerCase()
@@ -596,6 +617,7 @@ function App({
     );
   };
   const [brandNameDraft, setBrandNameDraft] = useState(() => (cachedWorkspace || emptyDB()).brand);
+  const [headerBootstrap, setHeaderBootstrap] = useState<HeaderBootstrap | null>(() => readHeaderBootstrap());
   const [faviconVersion, setFaviconVersion] = useState(0);
   const [faviconExists, setFaviconExists] = useState(true);
   const [faviconUploading, setFaviconUploading] = useState(false);
@@ -639,6 +661,7 @@ function App({
     const next = typeof value === 'function' ? (value as (previous: DB) => DB)(dbRef.current) : value;
     dbRef.current = next;
     setDbState(next);
+    setHeaderBootstrap(writeHeaderBootstrap(next));
     if (skipAutoSaveRef.current !== next) void savePendingWorkspace(next).catch((error) => {
       console.error("CRM-X local recovery save failed:", error);
       sonnerToast.error("Local recovery could not be saved. Please keep this tab open until GitHub sync completes.");
@@ -890,6 +913,7 @@ function App({
           dbRef.current = recovered;
           cachedWorkspace = recovered;
           setDbState(recovered);
+          setHeaderBootstrap(writeHeaderBootstrap(recovered));
           setActivePipeline(recovered.pipelines[0]?.name || "");
           setReady(true);
           try {
@@ -988,6 +1012,7 @@ function App({
         cachedWorkspace = merged;
         skipAutoSaveRef.current = merged;
         dbRef.current = merged;
+        setHeaderBootstrap(writeHeaderBootstrap(merged));
         setDbState(merged);
         const requestedPipeline = new URLSearchParams(
           window.location.search,
@@ -1576,6 +1601,8 @@ function App({
   const dueTasks = db.tasks.filter(
     (x) => x.status !== "Completed" && x.dueDate <= today,
   ).length;
+  const headerDueTasks = headerBootstrap?.dueTasks ?? dueTasks;
+  const headerBrandName = headerBootstrap?.brand || db.brand || "CRM-X";
   const latestSaveEvent = (db.auditLog || [])[0];
   const saveActionLabel = latestSaveEvent
     ? latestSaveEvent.action === "created"
@@ -1697,7 +1724,7 @@ function App({
         </Button>
         <Button className="brand" onClick={() => navigate("Pipelines")}>
           {faviconExists ? <img className="brandmark-image" src={"/api/favicon?v=" + faviconVersion} alt="" onError={() => setFaviconExists(false)} /> : <span className="brandmark">x</span>}
-          <b>{db.brand || "CRM-X"}</b>
+          <b suppressHydrationWarning>{headerBrandName}</b>
         </Button>
         <Input
           className="global-search"
@@ -1767,15 +1794,13 @@ function App({
           <Button
             className="icon-btn notification-button"
             title="Notifications"
-            aria-label={`Notifications${dueTasks > 0 ? `, ${dueTasks} due` : ""}`}
+            aria-label={`Notifications${headerDueTasks > 0 ? `, ${headerDueTasks} due` : ""}`}
             onClick={() => setModal({ type: "Notifications" })}
           >
             <Bell size={20} strokeWidth={1.9} />
-            {dueTasks > 0 && (
-              <sup className="notification-count">
-                {dueTasks > 99 ? "99+" : dueTasks}
-              </sup>
-            )}
+            <sup className="notification-count" hidden={headerDueTasks <= 0} suppressHydrationWarning>
+              {headerDueTasks > 99 ? "99+" : headerDueTasks}
+            </sup>
           </Button>
           <Button
             className="add-button"
