@@ -414,7 +414,7 @@
 .company-overview-grid .company-record-overview>h3,
 .company-overview-grid .company-record-overview>.section-title h3{font-size:13px;line-height:1.4;font-weight:750;letter-spacing:0;color:var(--text)}
 .company-overview-grid .company-record-overview>.section-title>span{font-size:11px;line-height:1.5;font-weight:500}
-.company-overview-grid .company-overview-fields{gap:14px}
+.company-overview-grid .company-overview-fields{column-gap:8px;row-gap:14px}
 .company-overview-grid .company-overview-fields>label,
 .company-overview-grid .company-record-row>label{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--text);font-size:11px;line-height:1.4;font-weight:650}
 .company-overview-grid .company-overview-fields input,
@@ -424,7 +424,7 @@
 .company-overview-grid .company-overview-fields textarea,
 .company-overview-grid .company-readonly-field.company-readonly-multiline{height:auto;min-height:68px;line-height:19px}
 .company-overview-grid .company-readonly-field{border:1px solid color-mix(in srgb,var(--line) 58%,transparent);background:var(--soft);color:var(--text)}
-.company-overview-grid .company-record-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.company-overview-grid .company-record-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:14px;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)}
 .company-overview-grid .company-record-row:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
 .company-overview-grid .company-record-row button{align-self:end;min-height:37px;height:37px}
 .company-overview-grid .company-record-overview .section-title>button{height:34px;font-size:11px}
