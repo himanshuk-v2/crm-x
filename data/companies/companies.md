@@ -23,7 +23,13 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     ],
     "contactIds": [],
     "production": [],
-    "machines": [],
+    "machines": [
+      {
+        "id": "ln7wor5d",
+        "name": "Sewing Machines",
+        "quantity": "40"
+      }
+    ],
     "id": "cyqyf41eg"
   },
   {
