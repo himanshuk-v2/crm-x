@@ -1253,7 +1253,7 @@ function App({
                     "updated",
                     fresh,
                     (kind === "production"
-                      ? "Production added: "
+                      ? "Product Mix added: "
                       : "Machine added: ") + rowInfo(row),
                   );
                 else if (JSON.stringify(prior) !== JSON.stringify(row))
@@ -1261,7 +1261,7 @@ function App({
                     "updated",
                     fresh,
                     (kind === "production"
-                      ? "Production updated: "
+                      ? "Product Mix updated: "
                       : "Machine updated: ") + rowInfo(row),
                   );
               });
@@ -1271,7 +1271,7 @@ function App({
                     "updated",
                     fresh,
                     (kind === "production"
-                      ? "Production removed: "
+                      ? "Product Mix removed: "
                       : "Machine removed: ") + rowInfo(row),
                   );
               });
@@ -4731,9 +4731,9 @@ function Modal({
                 <section className="company-record-section">
                   <div className="company-record-heading">
                     <div>
-                      <h3>Production</h3>
+                      <h3>Product Mix</h3>
                       <p className="muted">
-                        Products manufactured and production output.
+                        Products manufactured by this company.
                       </p>
                     </div>
                     <Button
@@ -4776,10 +4776,10 @@ function Modal({
                           />
                         </Label>
                         <Label>
-                          Quantity
+                          Quantity (optional)
                           <Input
                             type="number"
-                            min="0"
+                            min="1"
                             value={entry.quantity ?? ""}
                             placeholder="2000"
                             onChange={(e) =>
