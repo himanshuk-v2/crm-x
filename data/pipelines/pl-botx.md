@@ -19,21 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
-    },
-    {
       "id": "0tt7kmm5",
       "name": "Faze 3",
       "companyId": "670vhokj",
@@ -51,6 +36,21 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "hp7v7cwj",
       "source": "Old Customer",
       "notes": "Discussion is on eco top mix foam generating machine. "
+    },
+    {
+      "stage": "Contacted",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "id": "jap4bhv8",
