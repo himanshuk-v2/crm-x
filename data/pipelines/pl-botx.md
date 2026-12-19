@@ -19,46 +19,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87",
-        "7yte284d"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
       "stage": "New",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review.",
-      "currency": "INR"
-    },
-    {
-      "id": "0tt7kmm5",
-      "name": "Faze 3",
-      "companyId": "670vhokj",
-      "contactIds": [
-        "6ceam210"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Qualified",
-      "currency": "INR",
-      "value": 0,
-      "closingDate": "2027-01-30",
-      "owner": "hp7v7cwj",
-      "source": "Old Customer",
-      "notes": "Discussion is on eco top mix foam generating machine. "
-    },
-    {
-      "stage": "Qualified",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
       "companyId": "c1",
@@ -71,6 +32,45 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "value": 1,
       "id": "j38fkq8o",
       "currency": "USD"
+    },
+    {
+      "id": "0tt7kmm5",
+      "name": "Faze 3",
+      "companyId": "670vhokj",
+      "contactIds": [
+        "6ceam210"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "currency": "INR",
+      "value": 0,
+      "closingDate": "2027-01-30",
+      "owner": "hp7v7cwj",
+      "source": "Old Customer",
+      "notes": "Discussion is on eco top mix foam generating machine. "
+    },
+    {
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87",
+        "7yte284d"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review.",
+      "currency": "INR"
     },
     {
       "id": "jap4bhv8",
