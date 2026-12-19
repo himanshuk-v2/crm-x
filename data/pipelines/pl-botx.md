@@ -19,6 +19,44 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
+      "id": "d1",
+      "name": "Bath rug material handling",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 1,
+      "closingDate": "2027-02-15",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Share reference report and confirm plant layout.",
+      "currency": "CNY"
+    },
+    {
+      "id": "d2",
+      "name": "Garment line automation",
+      "companyId": "c3",
+      "contactIds": [
+        "p2"
+      ],
+      "productIds": [
+        "r1",
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 22000000,
+      "closingDate": "2027-03-20",
+      "owner": "Himanshu",
+      "source": "ITME 2026",
+      "notes": "16 lines, 416 workstations."
+    },
+    {
       "stage": "New",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
@@ -32,6 +70,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "value": 1,
       "id": "j38fkq8o",
       "currency": "USD"
+    },
+    {
+      "id": "jap4bhv8",
+      "name": "Quadruped for Atlas Exports",
+      "companyId": "2pl5t19y",
+      "contactIds": [
+        "bywtem87"
+      ],
+      "productIds": [],
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "currency": "USD",
+      "value": 80000,
+      "closingDate": "",
+      "owner": "",
+      "source": "",
+      "notes": ""
     },
     {
       "id": "0tt7kmm5",
@@ -66,21 +121,24 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "EUR"
     },
     {
-      "id": "jap4bhv8",
-      "name": "Quadruped for Atlas Exports",
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
       "companyId": "2pl5t19y",
       "contactIds": [
-        "bywtem87"
+        "bywtem87",
+        "7yte284d"
       ],
-      "productIds": [],
+      "productIds": [
+        "r2"
+      ],
       "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "currency": "USD",
-      "value": 80000,
-      "closingDate": "",
-      "owner": "",
-      "source": "",
-      "notes": ""
+      "stage": "Negotiation",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review.",
+      "currency": "INR"
     },
     {
       "id": "d5",
@@ -99,64 +157,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "ct0dzf8l",
       "source": "Referral",
       "notes": "Order confirmed."
-    },
-    {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
-      "contactIds": [
-        "bywtem87",
-        "7yte284d"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Won",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review.",
-      "currency": "INR"
-    },
-    {
-      "id": "d2",
-      "name": "Garment line automation",
-      "companyId": "c3",
-      "contactIds": [
-        "p2"
-      ],
-      "productIds": [
-        "r1",
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Won",
-      "value": 22000000,
-      "closingDate": "2027-03-20",
-      "owner": "Himanshu",
-      "source": "ITME 2026",
-      "notes": "16 lines, 416 workstations."
-    },
-    {
-      "id": "d1",
-      "name": "Bath rug material handling",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "Lost",
-      "value": 1,
-      "closingDate": "2027-02-15",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Share reference report and confirm plant layout.",
-      "currency": "CNY"
     }
   ]
 }
