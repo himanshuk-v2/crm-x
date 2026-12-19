@@ -19,19 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "stage": "Contacted",
-      "value": 2,
-      "contactIds": [],
-      "productIds": [],
-      "closingDate": "2026-12-31",
-      "companyId": "c1",
-      "owner": "himanshu",
-      "name": "smartmrt",
-      "id": "2pcchhdp",
-      "pipelineId": "pl-botx",
-      "currency": "EUR"
-    },
-    {
       "id": "0tt7kmm5",
       "name": "Faze 3",
       "companyId": "670vhokj",
@@ -81,6 +68,19 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "",
       "source": "",
       "notes": ""
+    },
+    {
+      "stage": "Contacted",
+      "value": 2,
+      "contactIds": [],
+      "productIds": [],
+      "closingDate": "2026-12-31",
+      "companyId": "c1",
+      "owner": "himanshu",
+      "name": "smartmrt",
+      "id": "2pcchhdp",
+      "pipelineId": "pl-botx",
+      "currency": "EUR"
     },
     {
       "id": "d5",
