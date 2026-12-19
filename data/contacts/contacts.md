@@ -5,6 +5,36 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
+    "id": "p4suemz1a",
+    "firstName": "dasdfasdf",
+    "lastName": "",
+    "email": "",
+    "phone": "",
+    "phoneNumbers": [
+      "",
+      ""
+    ],
+    "whatsapp": [
+      false,
+      false
+    ],
+    "companyId": "2pl5t19y",
+    "title": "",
+    "designation": "",
+    "city": "",
+    "state": "",
+    "address": "",
+    "locationSource": "manual",
+    "locationLink": "",
+    "locationCoordinates": "",
+    "contactType": "",
+    "seniorityLevel": "",
+    "socialProfile": "",
+    "tags": [],
+    "description": "",
+    "birthday": ""
+  },
+  {
     "id": "p8yqbhqm8",
     "firstName": "asdfasdf",
     "lastName": "",
