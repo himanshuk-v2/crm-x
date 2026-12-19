@@ -19,19 +19,24 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
+      "id": "d3",
+      "name": "Hansa Mixer Spare Parts",
+      "companyId": "2pl5t19y",
       "contactIds": [
-        "p1"
+        "bywtem87",
+        "7yte284d"
       ],
       "productIds": [
-        "r1"
+        "r2"
       ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 2450000,
+      "closingDate": "2027-01-30",
+      "owner": "ct0dzf8l",
+      "source": "Existing customer",
+      "notes": "Commercial terms under review.",
+      "currency": "INR"
     },
     {
       "id": "0tt7kmm5",
@@ -44,7 +49,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
         "r2"
       ],
       "pipelineId": "pl-botx",
-      "stage": "New",
+      "stage": "Qualified",
       "currency": "INR",
       "value": 0,
       "closingDate": "2027-01-30",
@@ -53,24 +58,19 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
-      "id": "d3",
-      "name": "Hansa Mixer Spare Parts",
-      "companyId": "2pl5t19y",
+      "stage": "Qualified",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
       "contactIds": [
-        "bywtem87",
-        "7yte284d"
+        "p1"
       ],
       "productIds": [
-        "r2"
+        "r1"
       ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 2450000,
-      "closingDate": "2027-01-30",
-      "owner": "ct0dzf8l",
-      "source": "Existing customer",
-      "notes": "Commercial terms under review.",
-      "currency": "INR"
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "id": "jap4bhv8",
