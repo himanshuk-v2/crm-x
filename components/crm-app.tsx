@@ -86,6 +86,14 @@ type Company = {
   industry: string;
   city: string;
   description: string;
+  email?: string;
+  state?: string;
+  address?: string;
+  locationSource?: "manual" | "current";
+  locationLink?: string;
+  locationCoordinates?: string;
+  tags?: string[];
+  contactIds?: string[];
   production?: ProductionRecord[];
   machines?: MachineRecord[];
 };
@@ -2290,7 +2298,7 @@ function App({
                       }
                       onDeal={(id) => openDeal(id)}
                       onEdit={(c) => setModal({ type: "Company", item: c })}
-                      onUpdateCompany={(companyRecord) => setDb((d) => ({ ...d, companies: d.companies.map((item) => item.id === companyRecord.id ? companyRecord : item), contactTags: [...new Set([...(d.contactTags || []), ...(companyRecord.tags || [])])].sort((a,b)=>a.localeCompare(b)) }))}
+                      onUpdateCompany={(companyRecord) => setDb((d) => ({ ...d, companies: d.companies.map((item) => item.id === companyRecord.id ? companyRecord : item), contacts: d.contacts.map((p) => p.companyId === companyRecord.id || (companyRecord.contactIds || []).includes(p.id) ? { ...p, companyId: (companyRecord.contactIds || []).includes(p.id) ? companyRecord.id : "" } : p), contactTags: [...new Set([...(d.contactTags || []), ...(companyRecord.tags || [])])].sort((a,b)=>a.localeCompare(b)) }))}
                       onAddNote={(note) =>
                         setDb((d) => {
                           const company = d.companies.find(
@@ -3681,7 +3689,7 @@ function CompanyDetail({
   const contacts = db.contacts.filter((p) => p.companyId === id);
   const [tab, setTab] = useState("details");
   const [overviewEditing, setOverviewEditing] = useState(false);
-  const [overviewDraft, setOverviewDraft] = useState<any>({...c, tags: c.tags || [], production: c.production || [], machines: c.machines || []});
+  const [overviewDraft, setOverviewDraft] = useState<any>({...c, tags: c.tags || [], contactIds: db.contacts.filter((p) => p.companyId === id).map((p) => p.id), production: c.production || [], machines: c.machines || []});
   const [noteText, setNoteText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -3905,7 +3913,7 @@ function CompanyDetail({
         <div className="company-overview-edit-wrap">
           <div className="section-title company-overview-actions">
             <h3>Company overview</h3>
-            {!overviewEditing ? <Button className="outline" onClick={() => { setOverviewDraft({...c,tags:c.tags||[],production:c.production||[],machines:c.machines||[]}); setOverviewEditing(true); }}>Edit company</Button> : <div className="contact-page-actions"><Button className="outline" onClick={() => setOverviewEditing(false)}>Cancel</Button><Button className="primary" onClick={() => { const invalidP=(overviewDraft.production||[]).some((x:any)=>!String(x.product||"").trim()||x.quantity===""||Number(x.quantity)<=0); const invalidM=(overviewDraft.machines||[]).some((x:any)=>!String(x.name||"").trim()||x.quantity===""||Number(x.quantity)<=0); if(invalidP||invalidM){sonnerToast.error("Complete or remove every blank production and machine entry.");return;} onUpdateCompany({...overviewDraft,name:String(overviewDraft.name||"").trim(),tags:overviewDraft.tags||[]}); setOverviewEditing(false); }}>Save Changes</Button></div>}
+            {!overviewEditing ? <Button className="outline" onClick={() => { setOverviewDraft({...c,tags:c.tags||[],contactIds:db.contacts.filter((p)=>p.companyId===id).map((p)=>p.id),production:c.production||[],machines:c.machines||[]}); setOverviewEditing(true); }}>Edit company</Button> : <div className="contact-page-actions"><Button className="outline" onClick={() => setOverviewEditing(false)}>Cancel</Button><Button className="primary" onClick={() => { const invalidP=(overviewDraft.production||[]).some((x:any)=>!String(x.product||"").trim()||x.quantity===""||Number(x.quantity)<=0); const invalidM=(overviewDraft.machines||[]).some((x:any)=>!String(x.name||"").trim()||x.quantity===""||Number(x.quantity)<=0); if(invalidP||invalidM){sonnerToast.error("Complete or remove every blank production and machine entry.");return;} onUpdateCompany({...overviewDraft,name:String(overviewDraft.name||"").trim(),tags:overviewDraft.tags||[]}); setOverviewEditing(false); }}>Save Changes</Button></div>}
           </div>
           <div className="profile-columns">
             <section className="settings-card">
@@ -3928,12 +3936,11 @@ function CompanyDetail({
             </section>
             <section className="settings-card">
               <div className="section-title"><h3>Contacts</h3><span>{contacts.length}</span></div>
-              {contacts.map((p) => <a className="mini-record contact-related-link" key={p.id} href={contactPath(p, db)}><span className="person-avatar">{initials(p.firstName+" "+p.lastName)}</span><span><b>{p.firstName} {p.lastName}</b><small>{p.title} · {p.email}</small></span></a>)}
-              {!contacts.length&&<p className="company-record-empty">No contacts linked to this company.</p>}
+              {overviewEditing ? <div className="company-contact-picker">{db.contacts.map((p) => <label key={p.id}><input type="checkbox" checked={(overviewDraft.contactIds||[]).includes(p.id)} onChange={(e)=>setOverviewDraft((v:any)=>({...v,contactIds:e.target.checked?[...(v.contactIds||[]),p.id]:(v.contactIds||[]).filter((x:string)=>x!==p.id)}))}/><span><b>{p.firstName} {p.lastName}</b><small>{p.designation||p.title||"—"} · {p.email}</small></span></label>)}</div> : <>{contacts.map((p) => <a className="mini-record contact-related-link" key={p.id} href={contactPath(p, db)}><span className="person-avatar">{initials(p.firstName+" "+p.lastName)}</span><span><b>{p.firstName} {p.lastName}</b><small>{p.title} · {p.email}</small></span></a>)}{!contacts.length&&<p className="company-record-empty">No contacts linked to this company.</p>}</>}
             </section>
           </div>
-          {(c.production||[]).length>0&&<section className="settings-card company-record-overview"><div className="section-title"><h3>Production</h3><span>{c.production.length} products</span></div><div className="company-record-table"><div className="company-record-table-head"><b>Product</b><b>Production quantity</b></div>{c.production.map((entry,index)=><div className="company-record-table-row" key={entry.id||index}><span>{entry.product}</span><b>{entry.quantity} / {entry.period||"day"}</b></div>)}</div></section>}
-          {(c.machines||[]).length>0&&<section className="settings-card company-record-overview"><div className="section-title"><h3>Present machines</h3><span>{c.machines.length} types</span></div><div className="company-record-table"><div className="company-record-table-head"><b>Machine</b><b>Quantity</b></div>{c.machines.map((entry,index)=><div className="company-record-table-row" key={entry.id||index}><span>{entry.name}</span><b>{entry.quantity}</b></div>)}</div></section>}
+          {(overviewEditing||(c.production||[]).length>0)&&<section className="settings-card company-record-overview"><div className="section-title"><h3>Production</h3><span>{(overviewEditing?overviewDraft.production:c.production||[]).length} products</span>{overviewEditing&&<Button variant="outline" onClick={()=>setOverviewDraft((v:any)=>({...v,production:[...(v.production||[]),{id:uid(),product:"",quantity:"",period:"day"}]}))}>＋ Add product</Button>}</div>{overviewEditing?(overviewDraft.production||[]).map((entry:any,index:number)=><div className="company-record-row" key={entry.id}><Label>Product<Input value={entry.product||""} onChange={e=>setOverviewDraft((v:any)=>({...v,production:v.production.map((x:any,i:number)=>i===index?{...x,product:e.target.value}:x)}))}/></Label><Label>Quantity<Input type="number" min="1" value={entry.quantity??""} onChange={e=>setOverviewDraft((v:any)=>({...v,production:v.production.map((x:any,i:number)=>i===index?{...x,quantity:e.target.value}:x)}))}/></Label><Label>Period<Select value={entry.period||"day"} onValueChange={v=>setOverviewDraft((x:any)=>({...x,production:x.production.map((r:any,i:number)=>i===index?{...r,period:v}:r)}))}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="day">Per day</SelectItem><SelectItem value="week">Per week</SelectItem><SelectItem value="month">Per month</SelectItem><SelectItem value="year">Per year</SelectItem></SelectContent></Select></Label><Button variant="outline" onClick={()=>setOverviewDraft((v:any)=>({...v,production:v.production.filter((_:any,i:number)=>i!==index)}))}>Remove</Button></div>):<div className="company-record-table"><div className="company-record-table-head"><b>Product</b><b>Production quantity</b></div>{c.production.map((entry,index)=><div className="company-record-table-row" key={entry.id||index}><span>{entry.product}</span><b>{entry.quantity} / {entry.period||"day"}</b></div>)}</div>}</section>}
+          {(overviewEditing||(c.machines||[]).length>0)&&<section className="settings-card company-record-overview"><div className="section-title"><h3>Present machines</h3><span>{(overviewEditing?overviewDraft.machines:c.machines||[]).length} types</span>{overviewEditing&&<Button variant="outline" onClick={()=>setOverviewDraft((v:any)=>({...v,machines:[...(v.machines||[]),{id:uid(),name:"",quantity:""}]}))}>＋ Add machine</Button>}</div>{overviewEditing?(overviewDraft.machines||[]).map((entry:any,index:number)=><div className="company-record-row" key={entry.id}><Label>Machine name<Input value={entry.name||""} onChange={e=>setOverviewDraft((v:any)=>({...v,machines:v.machines.map((x:any,i:number)=>i===index?{...x,name:e.target.value}:x)}))}/></Label><Label>Quantity<Input type="number" min="1" value={entry.quantity??""} onChange={e=>setOverviewDraft((v:any)=>({...v,machines:v.machines.map((x:any,i:number)=>i===index?{...x,quantity:e.target.value}:x)}))}/></Label><Button variant="outline" onClick={()=>setOverviewDraft((v:any)=>({...v,machines:v.machines.filter((_:any,i:number)=>i!==index)}))}>Remove</Button></div>):<div className="company-record-table"><div className="company-record-table-head"><b>Machine</b><b>Quantity</b></div>{c.machines.map((entry,index)=><div className="company-record-table-row" key={entry.id||index}><span>{entry.name}</span><b>{entry.quantity}</b></div>)}</div>}</section>}
         </div>
       )}
       {tab === "pipelines" && (
