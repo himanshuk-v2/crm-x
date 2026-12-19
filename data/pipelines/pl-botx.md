@@ -32,25 +32,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "EUR"
     },
     {
-      "id": "d1",
-      "name": "Bath rug material handling",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "value": 1,
-      "closingDate": "2027-02-15",
-      "owner": "Himanshu",
-      "source": "Referral",
-      "notes": "Share reference report and confirm plant layout.",
-      "currency": "CNY"
-    },
-    {
       "id": "0tt7kmm5",
       "name": "Faze 3",
       "companyId": "670vhokj",
@@ -70,6 +51,21 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
+      "stage": "Contacted",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
+    },
+    {
       "id": "jap4bhv8",
       "name": "Quadruped for Atlas Exports",
       "companyId": "2pl5t19y",
@@ -85,21 +81,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "",
       "source": "",
       "notes": ""
-    },
-    {
-      "stage": "Qualified",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
-      "contactIds": [
-        "p1"
-      ],
-      "productIds": [
-        "r1"
-      ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
     },
     {
       "id": "d5",
@@ -157,6 +138,25 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "owner": "Himanshu",
       "source": "ITME 2026",
       "notes": "16 lines, 416 workstations."
+    },
+    {
+      "id": "d1",
+      "name": "Bath rug material handling",
+      "companyId": "c1",
+      "contactIds": [
+        "p1"
+      ],
+      "productIds": [
+        "r1"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Lost",
+      "value": 1,
+      "closingDate": "2027-02-15",
+      "owner": "Himanshu",
+      "source": "Referral",
+      "notes": "Share reference report and confirm plant layout.",
+      "currency": "CNY"
     }
   ]
 }
