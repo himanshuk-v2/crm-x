@@ -910,6 +910,21 @@ function App({
         if (cancelled) return;
         if (pending?.db) {
           const recovered = { ...emptyDB(), ...pending.db };
+          // Older recovery snapshots may not contain the saved workspace brand.
+          // Preserve the current GitHub brand rather than letting a stale local
+          // snapshot blank the header during the first render after refresh.
+          if (!recovered.brand?.trim() || recovered.brand.trim() === "CRM-X") {
+            try {
+              const latestResponse = await fetch("/api/crm-data", { cache: "no-store" });
+              const latestResult = await latestResponse.json();
+              const latestBrand = latestResult?.db?.brand;
+              if (latestResponse.ok && typeof latestBrand === "string" && latestBrand.trim() && latestBrand.trim() !== "CRM-X") {
+                recovered.brand = latestBrand;
+              }
+            } catch (brandLoadError) {
+              console.warn("Could not refresh workspace brand from GitHub:", brandLoadError);
+            }
+          }
           dbRef.current = recovered;
           cachedWorkspace = recovered;
           setDbState(recovered);
