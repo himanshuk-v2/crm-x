@@ -19,25 +19,6 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "id": "d2",
-      "name": "Garment line automation",
-      "companyId": "c3",
-      "contactIds": [
-        "p2"
-      ],
-      "productIds": [
-        "r1",
-        "r3"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "value": 22000000,
-      "closingDate": "2027-03-20",
-      "owner": "Himanshu",
-      "source": "ITME 2026",
-      "notes": "16 lines, 416 workstations."
-    },
-    {
       "stage": "New",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
@@ -100,6 +81,25 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "id": "2pcchhdp",
       "pipelineId": "pl-botx",
       "currency": "EUR"
+    },
+    {
+      "id": "d2",
+      "name": "Garment line automation",
+      "companyId": "c3",
+      "contactIds": [
+        "p2"
+      ],
+      "productIds": [
+        "r1",
+        "r3"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "value": 22000000,
+      "closingDate": "2027-03-20",
+      "owner": "Himanshu",
+      "source": "ITME 2026",
+      "notes": "16 lines, 416 workstations."
     },
     {
       "id": "d1",
