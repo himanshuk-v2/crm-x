@@ -1939,6 +1939,36 @@ function App({
                   setDb(next);
                   router.push(contactPath(contactRecord, next));
                 },
+                onSaveCompany: async (companyRecord: Company) => {
+                  const exists = db.companies.some((item) => item.id === companyRecord.id);
+                  const linkedContactIds = Array.isArray(companyRecord.contactIds) ? companyRecord.contactIds : [];
+                  const next: DB = {
+                    ...db,
+                    companies: exists
+                      ? db.companies.map((item) => item.id === companyRecord.id ? companyRecord : item)
+                      : [companyRecord, ...db.companies],
+                    contacts: db.contacts.map((item) => linkedContactIds.includes(item.id) ? { ...item, companyId: companyRecord.id } : item),
+                    contactTags: [...new Set([...(db.contactTags || []), ...(companyRecord.tags || [])].map((tag) => tag.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+                    auditLog: [{
+                      id: uid(), at: new Date().toISOString(), entity: "Company",
+                      action: exists ? "updated" : "created", recordId: companyRecord.id,
+                      title: companyRecord.name, details: exists ? "Company details updated." : "Company created.",
+                      after: { ...companyRecord },
+                    }, ...(db.auditLog || [])],
+                  };
+                  const revision = await savePendingWorkspace(next);
+                  const saveTask = workspaceSaveQueue.then(async () => {
+                    const response = await fetch("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.error || "GitHub save failed");
+                  });
+                  workspaceSaveQueue = saveTask.then(() => undefined, () => undefined);
+                  await trackSave(saveTask);
+                  await clearPendingWorkspace(revision);
+                  skipAutoSaveRef.current = next;
+                  cachedWorkspace = next;
+                  setDb(next);
+                },
                 onCreateDeal: async (deal: Deal) => {
                   setSaveStatusLabel("Updating Deal...");
                   const next = {
