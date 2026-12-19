@@ -2297,7 +2297,6 @@ function App({
                         })
                       }
                       onDeal={(id) => openDeal(id)}
-                      onEdit={(c) => setModal({ type: "Company", item: c })}
                       onUpdateCompany={(companyRecord) => setDb((d) => ({ ...d, companies: d.companies.map((item) => item.id === companyRecord.id ? companyRecord : item), contacts: d.contacts.map((p) => p.companyId === companyRecord.id || (companyRecord.contactIds || []).includes(p.id) ? { ...p, companyId: (companyRecord.contactIds || []).includes(p.id) ? companyRecord.id : "" } : p), contactTags: [...new Set([...(d.contactTags || []), ...(companyRecord.tags || [])])].sort((a,b)=>a.localeCompare(b)) }))}
                       onAddNote={(note) =>
                         setDb((d) => {
@@ -3669,7 +3668,6 @@ function CompanyDetail({
   onBack,
   onTask,
   onDeal,
-  onEdit,
   onUpdateCompany,
   onAddNote,
   onDeleteNote,
@@ -3679,7 +3677,6 @@ function CompanyDetail({
   onBack: () => void;
   onTask: () => void;
   onDeal: (id: string) => void;
-  onEdit: (c: Company) => void;
   onUpdateCompany: (c: Company) => void;
   onAddNote: (note: CompanyNote) => void;
   onDeleteNote: (id: string) => void;
@@ -3766,9 +3763,6 @@ function CompanyDetail({
           </p>
         </div>
         <div className="push" />
-        <Button className="outline" onClick={() => onEdit(c)}>
-          Edit company
-        </Button>
         <Button className="primary" onClick={onTask}>
           ＋ Create task
         </Button>
