@@ -5,6 +5,28 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
+    "name": "Melvin International",
+    "website": "https://melvininternational.com/",
+    "phone": "+91 94431 21548",
+    "email": "info@melvininternational.com",
+    "industry": "Home Textile",
+    "city": "Karur",
+    "state": "Tamil Nadu",
+    "address": "NO. 1/80-1 to 1/80-4, Chettipalayam Road, Andankovil East, Vennamalai Post, Karur, TN - 639006",
+    "locationSource": "manual",
+    "locationLink": "https://www.google.com/maps?cid=15152877825316000646&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAF",
+    "locationCoordinates": "",
+    "description": "",
+    "tags": [
+      "Pivottex",
+      "Methods Pro-X 4.0"
+    ],
+    "contactIds": [],
+    "production": [],
+    "machines": [],
+    "id": "cyqyf41eg"
+  },
+  {
     "production": [
       {
         "id": "5j0wdvqh",
