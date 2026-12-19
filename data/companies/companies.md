@@ -14,8 +14,8 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "state": "Tamil Nadu",
     "address": "NO. 1/80-1 to 1/80-4, Chettipalayam Road, Andankovil East, Vennamalai Post, Karur, TN - 639006",
     "locationSource": "manual",
-    "locationLink": "https://www.google.com/maps?cid=15152877825316000646&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAF",
-    "locationCoordinates": "",
+    "locationLink": "maps.google.com",
+    "locationCoordinates": "30.43500182788504,76.77918500414751",
     "description": "",
     "tags": [
       "Pivottex",
