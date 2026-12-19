@@ -19,7 +19,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
   },
   "deals": [
     {
-      "stage": "New",
+      "stage": "Contacted",
       "value": 2,
       "contactIds": [],
       "productIds": [],
@@ -32,7 +32,26 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "EUR"
     },
     {
-      "stage": "New",
+      "id": "0tt7kmm5",
+      "name": "Faze 3",
+      "companyId": "670vhokj",
+      "contactIds": [
+        "6ceam210"
+      ],
+      "productIds": [
+        "r2"
+      ],
+      "pipelineId": "pl-botx",
+      "stage": "Contacted",
+      "currency": "INR",
+      "value": 0,
+      "closingDate": "2027-01-30",
+      "owner": "hp7v7cwj",
+      "source": "Old Customer",
+      "notes": "Discussion is on eco top mix foam generating machine. "
+    },
+    {
+      "stage": "Contacted",
       "name": "wrfgwerg",
       "pipelineId": "pl-botx",
       "companyId": "c1",
@@ -55,32 +74,13 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       ],
       "productIds": [],
       "pipelineId": "pl-botx",
-      "stage": "New",
+      "stage": "Contacted",
       "currency": "USD",
       "value": 80000,
       "closingDate": "",
       "owner": "",
       "source": "",
       "notes": ""
-    },
-    {
-      "id": "0tt7kmm5",
-      "name": "Faze 3",
-      "companyId": "670vhokj",
-      "contactIds": [
-        "6ceam210"
-      ],
-      "productIds": [
-        "r2"
-      ],
-      "pipelineId": "pl-botx",
-      "stage": "New",
-      "currency": "INR",
-      "value": 0,
-      "closingDate": "2027-01-30",
-      "owner": "hp7v7cwj",
-      "source": "Old Customer",
-      "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
       "id": "d5",
