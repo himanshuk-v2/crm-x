@@ -402,6 +402,11 @@
 .company-overview-grid .company-record-row button{height:36px}
 .company-overview-grid .company-record-table-row{padding:11px 0;font-size:12px}
 @media(max-width:760px){.company-overview-grid{column-count:1}.company-overview-grid .company-overview-fields{grid-template-columns:minmax(0,1fr)}.company-overview-grid .company-overview-full{grid-column:auto}}
+/* Read-only company overview fields retain the editable form geometry. */
+.company-overview-grid .company-readonly-field{display:flex;align-items:center;box-sizing:border-box;width:100%;min-width:0;min-height:37px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--line) 58%,transparent);border-radius:0;background:var(--soft);color:var(--text);font-size:13px;font-weight:400;line-height:19px;overflow-wrap:anywhere}
+.company-overview-grid .company-readonly-multiline{min-height:68px;align-items:flex-start;white-space:pre-wrap}
+.company-overview-grid .company-readonly-tags{min-height:37px}
+.company-overview-grid .company-record-row .company-readonly-field{background:var(--soft);border-color:color-mix(in srgb,var(--line) 58%,transparent)}
 /* Keep All Logs detail modal typography readable and theme-consistent.
    Radix portals sit outside .app, so define colors on the modal itself. */
 :root .log-detail-modal {
