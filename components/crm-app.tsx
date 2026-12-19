@@ -1366,6 +1366,10 @@ function App({
       router.push("/contacts/new");
       return;
     }
+    if (type === "Company") {
+      router.push("/companies/new");
+      return;
+    }
     if (type === "Deal") {
       const pipeline = currentPipeline || db.pipelines[0];
       if (!pipeline) {
@@ -1534,7 +1538,7 @@ function App({
     const next = {
       ...item,
       id,
-      ...(type === "Contact" ? { tags: Array.isArray(item.tags) ? item.tags : [] } : {}),
+      ...(type === "Contact" || type === "Company" ? { tags: Array.isArray(item.tags) ? item.tags : [] } : {}),
       ...(type === "Deal"
         ? {
             pipelineId:
@@ -1548,7 +1552,7 @@ function App({
         ? list.map((x) => (x.id === id ? next : x))
         : [next, ...list],
     );
-    if (type === "Contact") {
+    if (type === "Contact" || type === "Company") {
       const mergedTags = [...new Set([...(db.contactTags || []), ...(next.tags || [])].map((tag: string) => tag.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
       update("contactTags", mergedTags);
     }
