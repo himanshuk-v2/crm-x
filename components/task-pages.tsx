@@ -94,6 +94,7 @@ export function TaskFormPage({ db, task, taskSlug, isNew = false, onSaveTask, on
     setSaving(true);
     onSaveTask({ ...form, title: form.title.trim(), id: form.id || "task-" + Math.random().toString(36).slice(2, 10) });
   };
+  if (!isNew && !activeTask) return <div className="task-page"><button className="task-back" onClick={() => router.push("/activities")}><ArrowLeft size={15}/> Activities</button><h1>Task not found</h1><p className="muted">This task may have been deleted or its name may have changed.</p></div>;
   return <div className="task-page">
     <button className="task-back" onClick={() => router.push("/activities")}><ArrowLeft size={15}/> Activities</button>
     <div className="task-page-heading"><div><div className="eyebrow">{isNew ? "CREATE ACTIVITY" : "UPDATE ACTIVITY"}</div><h1>{isNew ? "New task" : "Edit task"}</h1><p>{isNew ? "Add a task and link it to the right company and contacts." : "Update the task details and linked records."}</p></div></div>
