@@ -21,6 +21,7 @@ import {
   Package,
   ListTodo,
   ArrowRight,
+  Flag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -250,6 +251,11 @@ const dealPath = (pipeline: Pipeline, deal: Deal) =>
   slugify(deal.name) +
   "-" +
   slugify(deal.id);
+const taskPath = (task: Task, db: DB) => {
+  const base = slugify(task.title) || "task";
+  const duplicate = db.tasks.some((item) => item.id !== task.id && slugify(item.title) === base);
+  return "/" + (duplicate ? base + "-" + slugify(task.id) : base);
+};
 const contactPath = (contact: Contact, db: DB) => {
   const companyName = db.companies.find((company) => company.id === contact.companyId)?.name || "";
   const base = [slugify([contact.firstName, contact.lastName].filter(Boolean).join(" ")), slugify(companyName)].filter(Boolean).join("-");
@@ -649,7 +655,7 @@ function App({
     [contactRoleFilter, setContactRoleFilter] = useState(""),
     [modal, setModal] = useState<{ type: string; item?: any } | null>(null),
     [activePipeline, setActivePipeline] = useState("Bot X"),
-    [taskFilter, setTaskFilter] = useState("All tasks"),
+    [taskFilter, setTaskFilter] = useState("Overdue"),
     [selectedCompany, setSelectedCompany] = useState<string | null>(null),
     [selectedDeal, setSelectedDeal] = useState<string | null>(null),
     [toast, setToast] = useState(""),
@@ -1370,6 +1376,10 @@ function App({
     ].slice(0, 15);
   }, [query, db]);
   const openCreate = (type: string, stage?: Stage) => {
+    if (type === "Task") {
+      router.push("/new-tasks");
+      return;
+    }
     if (type === "Contact") {
       router.push("/contacts/new");
       return;
@@ -1784,7 +1794,10 @@ function App({
                     setQuery("");
                     if (r.type === "Deal") {
                       openDeal(r.id);
-                    } else if (r.type === "Task") navigate("Activities");
+                    } else if (r.type === "Task") {
+                      const task = db.tasks.find((item) => item.id === r.id);
+                      if (task) router.push(taskPath(task, db));
+                    }
                     else if (r.type === "Company") {
                       navigate("Companies");
                       setSelectedCompany(r.id);
@@ -2057,6 +2070,14 @@ function App({
                     (p) => p.id === updatedDeal?.pipelineId,
                   );
                   if (updatedPipeline) setActivePipeline(updatedPipeline.name);
+                },
+                onSaveTask: (task: Task) => {
+                  save("Task", task);
+                  router.push(taskPath(task, db));
+                },
+                onDeleteTask: (id: string) => {
+                  remove("Task", id);
+                  router.push("/activities");
                 },
               })
             ) : (
@@ -2507,43 +2528,17 @@ function App({
                     </Button>
                   </div>
                   <div className="task-stats">
-                    <Button
-                      className={taskFilter === "All tasks" ? "selected" : ""}
-                      onClick={() => setTaskFilter("All tasks")}
-                    >
-                      <span>Total tasks</span>
-                      <b>{db.tasks.length}</b>
+                    <Button className={taskFilter === "Overdue" ? "selected" : ""} onClick={() => setTaskFilter("Overdue")}>
+                      <span>Overdue</span><b>{db.tasks.filter((t) => t.status !== "Completed" && t.dueDate < today).length}</b>
                     </Button>
-                    <Button
-                      className={taskFilter === "Completed" ? "selected" : ""}
-                      onClick={() => setTaskFilter("Completed")}
-                    >
-                      <span>Completed</span>
-                      <b>
-                        {
-                          db.tasks.filter((t) => t.status === "Completed")
-                            .length
-                        }
-                      </b>
+                    <Button className={taskFilter === "Open" ? "selected" : ""} onClick={() => setTaskFilter("Open")}>
+                      <span>Open</span><b>{db.tasks.filter((t) => t.status !== "Completed").length}</b>
                     </Button>
-                    <Button
-                      className={taskFilter === "Overdue" ? "selected" : ""}
-                      onClick={() => setTaskFilter("Overdue")}
-                    >
-                      <span>Overdue</span>
-                      <b>{dueTasks}</b>
+                    <Button className={taskFilter === "All tasks" ? "selected" : ""} onClick={() => setTaskFilter("All tasks")}>
+                      <span>Total</span><b>{db.tasks.length}</b>
                     </Button>
-                    <Button
-                      className={taskFilter === "Open" ? "selected" : ""}
-                      onClick={() => setTaskFilter("Open")}
-                    >
-                      <span>Open</span>
-                      <b>
-                        {
-                          db.tasks.filter((t) => t.status !== "Completed")
-                            .length
-                        }
-                      </b>
+                    <Button className={taskFilter === "Completed" ? "selected" : ""} onClick={() => setTaskFilter("Completed")}>
+                      <span>Completed</span><b>{db.tasks.filter((t) => t.status === "Completed").length}</b>
                     </Button>
                   </div>
                   <div className="list-toolbar">
@@ -2582,7 +2577,7 @@ function App({
                         {filteredTasks.map((t) => (
                           <TableRow key={t.id}>
                             <TableCell>
-                              <b>{t.title}</b>
+                              <button type="button" className="task-title-link" onClick={() => router.push(taskPath(t, db))}>{t.title}</button>
                             </TableCell>
                             <TableCell>{t.dueDate}</TableCell>
                             <TableCell>
@@ -2622,14 +2617,7 @@ function App({
                               </Select>
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant="outline"
-                                className={
-                                  "priority " + t.priority.toLowerCase()
-                                }
-                              >
-                                {t.priority}
-                              </Badge>
+                              <span className={"task-priority-flag " + t.priority.toLowerCase()} title={t.priority + " priority"} aria-label={t.priority + " priority"}><Flag size={17} fill="currentColor" strokeWidth={1.5}/></span>
                             </TableCell>
                             <TableCell>
                               {company(t.companyId)?.name || "—"}
@@ -2644,9 +2632,7 @@ function App({
                             <TableCell>
                               <Button
                                 className="row-action"
-                                onClick={() =>
-                                  setModal({ type: "Task", item: t })
-                                }
+                                onClick={() => router.push("/edit-task/" + taskPath(t, db).slice(1))}
                               >
                                 ···
                               </Button>
