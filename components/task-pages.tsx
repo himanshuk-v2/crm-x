@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarDays, Flag, Pencil, Search, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, Flag, Pencil, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -65,12 +65,13 @@ function SearchDropdown({ label, value, options, placeholder, searchPlaceholder,
   </Label>;
 }
 
-export function TaskFormPage({ db, task, isNew = false, onSaveTask, onDeleteTask }: {
-  db: Workspace; task?: TaskRecord; isNew?: boolean;
+export function TaskFormPage({ db, task, taskSlug, isNew = false, onSaveTask, onDeleteTask }: {
+  db: Workspace; task?: TaskRecord; taskSlug?: string; isNew?: boolean;
   onSaveTask: (task: TaskRecord) => void; onDeleteTask: (id: string) => void;
 }) {
   const router = useRouter();
-  const [form, setForm] = useState<TaskRecord>(() => task ? { ...task, contactIds: [...(task.contactIds || [])], productIds: [...(task.productIds || [])] } : {
+  const activeTask = task || db.tasks.find(item => slugify(item.title) === taskSlug || taskSlug === slugify(item.title) + "-" + slugify(item.id));
+  const [form, setForm] = useState<TaskRecord>(() => activeTask ? { ...activeTask, contactIds: [...(activeTask.contactIds || [])], productIds: [...(activeTask.productIds || [])] } : {
     id: "", title: "", dueDate: new Date().toISOString().slice(0, 10), status: "Not started",
     priority: "Normal", companyId: "", contactIds: [], productIds: [], notes: ""
   });
@@ -121,7 +122,7 @@ export function TaskFormPage({ db, task, isNew = false, onSaveTask, onDeleteTask
         <Label className="task-field">Task notes<Textarea value={form.notes || ""} onChange={event => set("notes", event.target.value)} placeholder="Add notes..." /></Label>
       </section>
       <div className="task-form-actions">
-        {!isNew && <Button type="button" className="danger-text" onClick={() => onDeleteTask(form.id)}>Delete task</Button>}
+        {!isNew && <Button type="button" className="danger-text" onClick={() => { if (window.confirm("Delete this task? This cannot be undone.")) onDeleteTask(form.id); }}>Delete task</Button>}
         <div className="push"/>
         <Button type="button" className="outline" onClick={() => router.push("/activities")}>Cancel</Button>
         <Button type="button" className="primary" disabled={saving || !form.title.trim()} onClick={submit}>{saving ? "Saving..." : isNew ? "Create task" : "Save changes"}</Button>
@@ -130,7 +131,7 @@ export function TaskFormPage({ db, task, isNew = false, onSaveTask, onDeleteTask
   </div>;
 }
 
-export function TaskDetailPage({ db, taskSlug, onDeleteTask }: { db: Workspace; taskSlug: string; onDeleteTask: (id: string) => void }) {
+export function TaskDetailPage({ db, taskSlug }: { db: Workspace; taskSlug: string }) {
   const router = useRouter();
   const task = db.tasks.find(item => slugify(item.title) === taskSlug || taskSlug === slugify(item.title) + "-" + slugify(item.id));
   if (!task) return <div className="task-page"><button className="task-back" onClick={() => router.push("/activities")}><ArrowLeft size={15}/> Activities</button><h1>Task not found</h1><p className="muted">This task may have been deleted or its name may have changed.</p></div>;
@@ -140,7 +141,7 @@ export function TaskDetailPage({ db, taskSlug, onDeleteTask }: { db: Workspace; 
   const priorityClass = task.priority.toLowerCase();
   return <div className="task-page">
     <button className="task-back" onClick={() => router.push("/activities")}><ArrowLeft size={15}/> Activities</button>
-    <div className="task-detail-heading"><div><div className="eyebrow">TASK DETAILS</div><h1>{task.title}</h1><p>{company?.name || "No company linked"}</p></div><div className="task-detail-actions"><Button className="outline" onClick={() => onDeleteTask(task.id)}><X size={15}/> Delete</Button><Button className="primary" onClick={() => router.push("/edit-task/" + taskSlug)}><Pencil size={15}/> Edit Task</Button></div></div>
+    <div className="task-detail-heading"><div><div className="eyebrow">TASK DETAILS</div><h1>{task.title}</h1><p>{company?.name || "No company linked"}</p></div><div className="task-detail-actions"><Button className="primary" onClick={() => router.push("/edit-task/" + taskSlug)}><Pencil size={15}/> Edit Task</Button></div></div>
     <div className="task-detail-card">
       <div className="task-detail-status"><span className={"task-detail-state " + task.status.toLowerCase().replace(" ", "-")}>{task.status}</span><span className={"task-detail-priority " + priorityClass}><Flag size={15} fill="currentColor"/> {task.priority} priority</span></div>
       <div className="task-detail-grid">
