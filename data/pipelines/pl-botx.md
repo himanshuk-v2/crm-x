@@ -38,19 +38,23 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "currency": "CNY"
     },
     {
-      "stage": "New",
-      "name": "wrfgwerg",
-      "pipelineId": "pl-botx",
-      "companyId": "c1",
+      "id": "d2",
+      "name": "Garment line automation",
+      "companyId": "c3",
       "contactIds": [
-        "p1"
+        "p2"
       ],
       "productIds": [
-        "r1"
+        "r1",
+        "r3"
       ],
-      "value": 1,
-      "id": "j38fkq8o",
-      "currency": "USD"
+      "pipelineId": "pl-botx",
+      "stage": "New",
+      "value": 22000000,
+      "closingDate": "2027-03-20",
+      "owner": "Himanshu",
+      "source": "ITME 2026",
+      "notes": "16 lines, 416 workstations."
     },
     {
       "stage": "New",
@@ -102,23 +106,19 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
       "notes": "Discussion is on eco top mix foam generating machine. "
     },
     {
-      "id": "d2",
-      "name": "Garment line automation",
-      "companyId": "c3",
+      "stage": "Qualified",
+      "name": "wrfgwerg",
+      "pipelineId": "pl-botx",
+      "companyId": "c1",
       "contactIds": [
-        "p2"
+        "p1"
       ],
       "productIds": [
-        "r1",
-        "r3"
+        "r1"
       ],
-      "pipelineId": "pl-botx",
-      "stage": "Contacted",
-      "value": 22000000,
-      "closingDate": "2027-03-20",
-      "owner": "Himanshu",
-      "source": "ITME 2026",
-      "notes": "16 lines, 416 workstations."
+      "value": 1,
+      "id": "j38fkq8o",
+      "currency": "USD"
     },
     {
       "id": "d3",
