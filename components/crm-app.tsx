@@ -254,7 +254,8 @@ const dealPath = (pipeline: Pipeline, deal: Deal) =>
 const taskPath = (task: Task, db: DB) => {
   const base = slugify(task.title) || "task";
   const duplicate = db.tasks.some((item) => item.id !== task.id && slugify(item.title) === base);
-  return "/" + (duplicate ? base + "-" + slugify(task.id) : base);
+  const reserved = ["activities", "all-logs", "companies", "contacts", "edit-task", "new-tasks", "pipelines", "products", "settings"];
+  return "/" + (duplicate || reserved.includes(base) ? base + "-" + slugify(task.id) : base);
 };
 const contactPath = (contact: Contact, db: DB) => {
   const companyName = db.companies.find((company) => company.id === contact.companyId)?.name || "";
