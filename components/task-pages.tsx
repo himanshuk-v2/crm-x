@@ -113,9 +113,7 @@ export function TaskFormPage({ db, task, taskSlug, isNew = false, onSaveTask, on
         <div className="task-form-grid">
           <SearchDropdown label="Company" value={form.companyId} options={companies} placeholder="Select company" searchPlaceholder="Search companies..." onChange={chooseCompany}/>
           <SearchDropdown label="Contacts" value={form.contactIds} options={contactOptions} placeholder="Select contacts" searchPlaceholder="Search contacts..." multiple onChange={chooseContacts}/>
-          <Label className="task-field task-field-full">Products
-            <div className="task-product-options">{db.products.map(product => <button type="button" key={product.id} className={form.productIds.includes(product.id) ? "task-product-option selected" : "task-product-option"} onClick={() => set("productIds", form.productIds.includes(product.id) ? form.productIds.filter(id => id !== product.id) : [...form.productIds, product.id])}><span>{product.name}</span><span>{form.productIds.includes(product.id) ? "✓" : "＋"}</span></button>)}</div>
-          </Label>
+          <SearchDropdown label="Products" value={form.productIds} options={db.products.map(product => ({ value: product.id, label: product.name }))} placeholder="Select products" searchPlaceholder="Search products..." multiple onChange={ids => set("productIds", ids)}/>
         </div>
       </section>
       <section className="task-form-section">
