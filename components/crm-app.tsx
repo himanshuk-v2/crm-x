@@ -22,6 +22,7 @@ import {
   ListTodo,
   ArrowRight,
   Flag,
+  FolderOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,6 +63,7 @@ import { exportSalesControlChart } from "@/lib/sales-control-chart";
 import { toast as sonnerToast } from "sonner";
 import { ConfirmAction } from "@/components/confirm-action";
 import { PipelineKanban } from "@/components/pipeline-kanban";
+import { chooseLocalFolder, localCrmDataRequest, readLocalWorkspace, restoreLocalFolder, reconnectLocalFolder, writeLocalWorkspace } from "@/lib/local-folder-storage";
 import PageSkeleton from "@/components/page-skeleton";
 
 type Stage =
@@ -593,7 +595,7 @@ let pendingWorkspaceRetryDelay = 5000;
 async function syncPendingWorkspaceToGitHub(): Promise<void> {
   const pending = await readPendingWorkspace();
   if (!pending?.db) return;
-  const response = await fetch("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pending.db) });
+  const response = await localCrmDataRequest("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pending.db) });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "GitHub sync failed.");
   await clearPendingWorkspace(pending.revision);
@@ -641,7 +643,11 @@ function App({
   const brandNameFocusedRef = useRef(false);
   const brandNameSavePendingRef = useRef(false);
   const [saveStatusLabel, setSaveStatusLabel] = useState("Saving changes...");
-  const [db, setDbState] = useState<DB>(() => cachedWorkspace || emptyDB()),
+  const [localFolderHandle, setLocalFolderHandle] = useState<any>(null),
+    [localFolderReady, setLocalFolderReady] = useState(false),
+    [localFolderBusy, setLocalFolderBusy] = useState(false),
+    [localFolderError, setLocalFolderError] = useState(""),
+    [db, setDbState] = useState<DB>(() => cachedWorkspace || emptyDB()),
     [ready, setReady] = useState(() => cachedWorkspace !== null),
     [isSaving, setIsSaving] = useState(false),
     [page, setPage] = useState(initialPage),
@@ -680,9 +686,9 @@ function App({
     dbRef.current = next;
     setDbState(next);
     setHeaderBootstrap(writeHeaderBootstrap(next));
-    if (skipAutoSaveRef.current !== next) void savePendingWorkspace(next).catch((error) => {
+    if (skipAutoSaveRef.current !== next) void writeLocalWorkspace(next).then(() => savePendingWorkspace(next)).catch((error) => {
       console.error("CRM-X local recovery save failed:", error);
-      sonnerToast.error("Local recovery could not be saved. Please keep this tab open until GitHub sync completes.");
+      sonnerToast.error("Local folder write failed. Your changes may not be saved; reconnect the folder.");
     });
   };
   const uploadFavicon = async (file: File | null) => {
@@ -737,6 +743,48 @@ function App({
     [clearDataOpen, setClearDataOpen] = useState(false),
     [clearDataText, setClearDataText] = useState("");
   const importInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const restored = await restoreLocalFolder();
+        if (cancelled) return;
+        setLocalFolderHandle(restored.handle);
+        if (restored.permission) setLocalFolderReady(true);
+        else if (restored.handle) setLocalFolderError("Reconnect access to your selected CRM-X folder to continue.");
+      } catch (error: any) {
+        if (!cancelled) setLocalFolderError(error?.message || "Could not restore local folder access.");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+  const selectLocalFolder = async () => {
+    setLocalFolderBusy(true);
+    setLocalFolderError("");
+    try {
+      const handle = await chooseLocalFolder();
+      setLocalFolderHandle(handle);
+      setLocalFolderReady(true);
+      sonnerToast.success("Local storage is ready.");
+    } catch (error: any) {
+      if (error?.name !== "AbortError") setLocalFolderError(error?.message || "Could not connect the selected folder.");
+    } finally {
+      setLocalFolderBusy(false);
+    }
+  };
+  const reconnectSelectedFolder = async () => {
+    setLocalFolderBusy(true);
+    setLocalFolderError("");
+    try {
+      const ok = await reconnectLocalFolder(localFolderHandle);
+      if (!ok) throw new Error("Folder access was not granted. Select the folder again.");
+      setLocalFolderReady(true);
+    } catch (error: any) {
+      setLocalFolderError(error?.message || "Could not reconnect the folder.");
+    } finally {
+      setLocalFolderBusy(false);
+    }
+  };
   useEffect(() => {
     const href = "/favicon.ico?v=" + (faviconVersion || Date.now());
     // Only update the link owned by CRM-X. Next.js may manage other icon
@@ -922,8 +970,19 @@ function App({
   }, [db.brand]);
   useEffect(() => {
     let cancelled = false;
+    if (!localFolderReady) return () => { cancelled = true; };
     (async () => {
       try {
+        const folderData = await readLocalWorkspace(localFolderHandle);
+        if (folderData?.data || folderData) {
+          const saved = folderData?.data || folderData;
+          const merged = { ...emptyDB(), ...saved, companyNotes: Array.isArray(saved.companyNotes) ? saved.companyNotes : [] };
+          if (!Array.isArray(merged.pipelines) || !merged.pipelines.length) merged.pipelines = [{ id: "pl-botx", name: "Bot X", stages: [...stages] }];
+          merged.deals = (merged.deals || []).map((d: Deal) => ({ ...d, pipelineId: d.pipelineId || merged.pipelines[0]?.id || "pl-botx" }));
+          cachedWorkspace = merged; skipAutoSaveRef.current = merged; dbRef.current = merged; setDbState(merged);
+          setHeaderBootstrap(writeHeaderBootstrap(merged)); setActivePipeline(merged.pipelines[0]?.name || ""); setReady(true);
+          return;
+        }
         const pending = await readPendingWorkspace();
         if (cancelled) return;
         if (pending?.db) {
@@ -1067,7 +1126,7 @@ function App({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [localFolderReady]);
   useEffect(() => {
     if (!ready) return;
     const requestedPipeline = new URLSearchParams(window.location.search).get(
@@ -1765,6 +1824,29 @@ function App({
           : t.status !== "Completed"),
   );
   const selected = db.deals.find((x) => x.id === selectedDeal);
+
+  if (!localFolderReady) {
+    const unsupported = typeof window !== "undefined" && !("showDirectoryPicker" in window);
+    return (
+      <main className="min-h-screen flex items-center justify-center px-5 py-10" style={{ background: "var(--background)", color: "var(--foreground)" }}>
+        <section className="w-full max-w-md space-y-6">
+          <div className="space-y-2 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border"><FolderOpen size={27} /></div>
+            <p className="text-xs tracking-[0.18em] text-muted-foreground">CRM-X · FIRST-TIME SETUP</p>
+            <h1 className="text-2xl font-semibold tracking-tight">Choose your local storage</h1>
+            <p className="text-sm text-muted-foreground">CRM-X keeps a readable copy of your workspace on this computer. Select a folder to continue.</p>
+          </div>
+          {localFolderError ? <div className="rounded-md border p-3 text-sm">{localFolderError}</div> : null}
+          {unsupported ? <div className="rounded-md border p-3 text-sm">This browser does not support direct local-folder access. Open CRM-X in a recent version of Chrome or Edge on desktop.</div> : null}
+          <Button className="w-full" disabled={localFolderBusy || unsupported} onClick={localFolderHandle ? reconnectSelectedFolder : selectLocalFolder}>
+            {localFolderBusy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <FolderOpen className="mr-2 h-4 w-4" />}
+            {localFolderHandle ? "Reconnect selected folder" : "Select local folder"}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">Local folder access is required. CRM-X will not open without it.</p>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <div
@@ -2841,6 +2923,18 @@ function App({
                     </div>
                   </div>
                   <div className="settings-layout">
+                    <Card className="settings-card">
+                      <h3>Local Storage</h3>
+                      <p>CRM-X always maintains a readable copy of your workspace in this folder, whether or not a database is connected.</p>
+                      <div className="flex items-center justify-between gap-3 rounded-md border p-3">
+                        <div className="min-w-0">
+                          <b className="block truncate">{localFolderHandle?.name || "Local folder connected"}</b>
+                          <span className="text-xs text-muted-foreground">Required · Read and write access</span>
+                        </div>
+                        <Badge variant="outline">Active</Badge>
+                      </div>
+                      <Button className="outline" onClick={selectLocalFolder} disabled={localFolderBusy}>Change local folder</Button>
+                    </Card>
                     <Card className="settings-card users-settings-card">
                       <h3>Users</h3>
                       <p>
