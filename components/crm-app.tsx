@@ -763,6 +763,7 @@ function App({
     setLocalFolderError("");
     try {
       const handle = await chooseLocalFolder();
+      if (ready) await writeLocalWorkspace(db, handle);
       setLocalFolderHandle(handle);
       setLocalFolderReady(true);
       sonnerToast.success("Local storage is ready.");
@@ -980,6 +981,7 @@ function App({
           if (!Array.isArray(merged.pipelines) || !merged.pipelines.length) merged.pipelines = [{ id: "pl-botx", name: "Bot X", stages: [...stages] }];
           merged.deals = (merged.deals || []).map((d: Deal) => ({ ...d, pipelineId: d.pipelineId || merged.pipelines[0]?.id || "pl-botx" }));
           cachedWorkspace = merged; skipAutoSaveRef.current = merged; dbRef.current = merged; setDbState(merged);
+          await writeLocalWorkspace(merged, localFolderHandle);
           setHeaderBootstrap(writeHeaderBootstrap(merged)); setActivePipeline(merged.pipelines[0]?.name || ""); setReady(true);
           return;
         }
@@ -999,7 +1001,7 @@ function App({
                 recovered.brand = latestBrand;
               }
             } catch (brandLoadError) {
-              console.warn("Could not refresh workspace brand from GitHub:", brandLoadError);
+              console.warn("Could not refresh workspace brand from local recovery data:", brandLoadError);
             }
           }
           dbRef.current = recovered;
@@ -1011,15 +1013,16 @@ function App({
           try {
             const recoveryResponse = await localCrmDataRequest("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recovered) });
             const recoveryResult = await recoveryResponse.json();
-            if (!recoveryResponse.ok) throw new Error(recoveryResult.error || "GitHub recovery sync failed.");
+            if (!recoveryResponse.ok) throw new Error(recoveryResult.error || "Local folder recovery failed.");
             await clearPendingWorkspace(pending.revision);
           } catch (recoveryError: any) {
             schedulePendingWorkspaceRetry();
-            if (!cancelled) sonnerToast.error("Recovered your unsynced changes on this device. GitHub sync will be retried: " + recoveryError.message);
+            if (!cancelled) sonnerToast.error("Recovered your unsynced changes on this device. Local folder sync will be retried: " + recoveryError.message);
           }
           return;
         }
         if (cachedWorkspace) {
+          await writeLocalWorkspace(cachedWorkspace, localFolderHandle);
           setActivePipeline(cachedWorkspace.pipelines[0]?.name || "");
           setReady(true);
           return;
@@ -1047,7 +1050,7 @@ function App({
         }
         if (!response.ok)
           throw new Error(
-            result.error || "Could not load CRM data from GitHub.",
+            result.error || "Could not load CRM data from the selected folder.",
           );
         if (cancelled) return;
         let saved = result.db || {};
@@ -1078,7 +1081,7 @@ function App({
               localStorage.removeItem("crmx-active-pipeline");
             } catch (migrationError: any) {
               throw new Error(
-                "Could not migrate existing browser data to GitHub: " +
+                "Could not migrate existing browser data to the selected folder: " +
                   migrationError.message,
               );
             }
@@ -1168,7 +1171,7 @@ function App({
         body: JSON.stringify(snapshot),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "GitHub save failed");
+      if (!response.ok) throw new Error(result.error || "Local folder save failed");
       await clearPendingWorkspace(revision);
       if (brandNameSavePendingRef.current) {
         brandNameSavePendingRef.current = false;
@@ -2034,7 +2037,7 @@ function App({
                       body: JSON.stringify({ contact: contactRecord }),
                     });
                     const result = await response.json();
-                    if (!response.ok) throw new Error(result.error || "GitHub save failed");
+                    if (!response.ok) throw new Error(result.error || "Local folder save failed");
                     if (Array.isArray(result.contacts)) next.contacts = result.contacts;
                     if (Array.isArray(result.contactTags)) next.contactTags = result.contactTags;
                     if (result.auditEvent) next.auditLog = [result.auditEvent, ...(db.auditLog || [])];
@@ -2068,7 +2071,7 @@ function App({
                   const saveTask = workspaceSaveQueue.then(async () => {
                     const response = await localCrmDataRequest("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
                     const result = await response.json();
-                    if (!response.ok) throw new Error(result.error || "GitHub save failed");
+                    if (!response.ok) throw new Error(result.error || "Local folder save failed");
                   });
                   workspaceSaveQueue = saveTask.then(() => undefined, () => undefined);
                   await trackSave(saveTask);
@@ -2108,7 +2111,7 @@ function App({
                     });
                     const result = await response.json();
                     if (!response.ok)
-                      throw new Error(result.error || "GitHub save failed");
+                      throw new Error(result.error || "Local folder save failed");
                   });
                   workspaceSaveQueue = saveTask.then(
                     () => undefined,
@@ -2136,7 +2139,7 @@ function App({
                     });
                     const result = await response.json();
                     if (!response.ok)
-                      throw new Error(result.error || "GitHub save failed");
+                      throw new Error(result.error || "Local folder save failed");
                   });
                   workspaceSaveQueue = saveTask.then(
                     () => undefined,
