@@ -164,3 +164,16 @@ export async function localCrmDataRequest(input: string, init: RequestInit = {})
 export function getActiveLocalFolderName() {
   return activeDirectory?.name || "";
 }
+
+export async function verifyLocalFolderAccess(handle: any): Promise<boolean> {
+  if (!handle) return false;
+  try {
+    const permission = await handle.queryPermission({ mode: "readwrite" });
+    if (permission !== "granted") return false;
+    await handle.getFileHandle("README.md");
+    activeDirectory = handle;
+    return true;
+  } catch {
+    return false;
+  }
+}
