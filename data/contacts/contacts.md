@@ -164,13 +164,34 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "id": "6ceam210"
   },
   {
-    "firstName": "Mr. Gopinathan",
+    "firstName": "Mr.",
     "email": "fg.mg@atlas.com",
     "phone": "09943099916",
-    "lastName": ".",
+    "lastName": "Gopinathan",
     "title": "Factory Manager",
     "companyId": "2pl5t19y",
-    "id": "7yte284d"
+    "id": "7yte284d",
+    "phoneNumbers": [
+      "09943099916",
+      ""
+    ],
+    "whatsapp": [
+      false,
+      false
+    ],
+    "designation": "Factory Manager",
+    "city": "",
+    "state": "",
+    "address": "",
+    "locationSource": "manual",
+    "locationLink": "",
+    "locationCoordinates": "",
+    "contactType": "",
+    "seniorityLevel": "",
+    "socialProfile": "",
+    "tags": [],
+    "description": "",
+    "birthday": ""
   },
   {
     "firstName": "Shriman",
