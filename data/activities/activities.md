@@ -5,7 +5,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
-    "status": "In progress",
+    "status": "Deferred",
     "priority": "High",
     "contactIds": [
       "7yte284d",
@@ -39,7 +39,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "id": "t2",
     "title": "Share revised technical proposal",
     "dueDate": "2026-12-12",
-    "status": "Not started",
+    "status": "In progress",
     "priority": "Normal",
     "companyId": "c3",
     "contactIds": [
@@ -54,7 +54,7 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "id": "t3",
     "title": "Review packing and documentation charges",
     "dueDate": "2026-11-29",
-    "status": "Not started",
+    "status": "Completed",
     "priority": "Normal",
     "companyId": "c2",
     "contactIds": [
