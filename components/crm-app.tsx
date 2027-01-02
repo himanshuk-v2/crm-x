@@ -2618,7 +2618,7 @@ function App({
                               </Select>
                             </TableCell>
                             <TableCell>
-                              <span className={"task-priority-flag " + t.priority.toLowerCase()} title={t.priority + " priority"} aria-label={t.priority + " priority"}><Flag size={17} fill="currentColor" strokeWidth={1.5}/></span>
+                              <span className={"task-priority-flag " + t.priority.toLowerCase()} title={t.priority + " priority"} aria-label={t.priority + " priority"} />
                             </TableCell>
                             <TableCell>
                               {company(t.companyId)?.name || "—"}
