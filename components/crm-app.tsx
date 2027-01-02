@@ -1049,31 +1049,17 @@ function App({
           setReady(true);
           return;
         }
-        const response = await localCrmDataRequest("/api/crm-data", { cache: "no-store" });
-        let result: any;
-        const totalBytes = Number(response.headers.get("content-length") || 0);
-        if (response.body && totalBytes > 0) {
-          const reader = response.body.getReader();
-          const chunks: Uint8Array[] = [];
-          let loadedBytes = 0;
-          while (true) {
-            const part = await reader.read();
-            if (part.done) break;
-            chunks.push(part.value);
-            loadedBytes += part.value.length;
-            setHeaderProgress(Math.min(99, Math.round((loadedBytes / totalBytes) * 100)));
-          }
-          const body = new Uint8Array(loadedBytes);
-          let offset = 0;
-          chunks.forEach((chunk) => { body.set(chunk, offset); offset += chunk.length; });
-          result = JSON.parse(new TextDecoder().decode(body));
-        } else {
-          result = await response.json();
+        // One-time migration path: when the selected folder is empty, try to import
+        // the user's existing GitHub-backed workspace before starting a fresh local one.
+        let result: any = { db: null };
+        try {
+          const legacyResponse = await fetch("/api/crm-data", { cache: "no-store" });
+          const legacyResult = await legacyResponse.json();
+          if (legacyResponse.ok && legacyResult?.db) result = legacyResult;
+          else if (!legacyResponse.ok) sonnerToast.message("No existing server data was imported. CRM-X will start with local workspace data.");
+        } catch (migrationLookupError) {
+          console.warn("Existing server data could not be reached for one-time migration:", migrationLookupError);
         }
-        if (!response.ok)
-          throw new Error(
-            result.error || "Could not load CRM data from the selected folder.",
-          );
         if (cancelled) return;
         let saved = result.db || {};
         const remoteHasData =
