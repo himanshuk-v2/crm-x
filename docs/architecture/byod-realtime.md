@@ -29,7 +29,7 @@ The initial migration creates:
 - `crm_claim_workspace_owner()`: lets the first authenticated user claim an empty workspace.
 - Realtime publication for the state table.
 
-The snapshot is a compatibility bridge so the existing large client UI can be migrated without rewriting every screen at once. It uses a revision number for optimistic concurrency. It is not the final normalized schema: once the application is stable, high-volume entities and attachments can be split into relational tables and Supabase Storage.
+The snapshot is a compatibility bridge so the existing large client UI can be migrated without rewriting every screen at once. It includes a revision number intended for optimistic concurrency; the API must enforce compare-and-swap updates before this is considered multi-user safe. It is not the final normalized schema: once the application is stable, high-volume entities and attachments can be split into relational tables and Supabase Storage.
 
 ## Why keep a snapshot first?
 
@@ -55,6 +55,7 @@ The current CRM-X client holds one typed workspace object and saves it through a
 - Validate the configured project URL and use HTTPS.
 - Tenant users and roles live in the tenant project's Supabase Auth and membership table.
 - The first-owner claim is only permitted while the membership table is empty.
+- The bootstrap migration currently grants the same snapshot read/write access to every authenticated workspace member. Role-specific restrictions and invitation flows must be implemented before enabling untrusted multi-user access.
 
 ## Migration plan
 
