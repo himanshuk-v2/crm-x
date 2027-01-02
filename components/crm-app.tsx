@@ -63,7 +63,7 @@ import { exportSalesControlChart } from "@/lib/sales-control-chart";
 import { toast as sonnerToast } from "sonner";
 import { ConfirmAction } from "@/components/confirm-action";
 import { PipelineKanban } from "@/components/pipeline-kanban";
-import { chooseLocalFolder, localCrmDataRequest, readLocalWorkspace, restoreLocalFolder, reconnectLocalFolder, writeLocalWorkspace } from "@/lib/local-folder-storage";
+import { chooseLocalFolder, localCrmDataRequest, readLocalWorkspace, restoreLocalFolder, reconnectLocalFolder, verifyLocalFolderAccess, writeLocalWorkspace } from "@/lib/local-folder-storage";
 import PageSkeleton from "@/components/page-skeleton";
 
 type Stage =
@@ -687,8 +687,10 @@ function App({
     setDbState(next);
     setHeaderBootstrap(writeHeaderBootstrap(next));
     if (skipAutoSaveRef.current !== next) void writeLocalWorkspace(next).then(() => savePendingWorkspace(next)).catch((error) => {
-      console.error("CRM-X local recovery save failed:", error);
-      sonnerToast.error("Local folder write failed. Your changes may not be saved; reconnect the folder.");
+      console.error("CRM-X local folder save failed:", error);
+      setLocalFolderReady(false);
+      setLocalFolderError("CRM-X could not write to the selected folder. Reconnect it to continue.");
+      sonnerToast.error("Local folder write failed. Reconnect the folder.");
     });
   };
   const uploadFavicon = async (file: File | null) => {
@@ -758,6 +760,26 @@ function App({
     })();
     return () => { cancelled = true; };
   }, []);
+  useEffect(() => {
+    if (!localFolderReady || !localFolderHandle) return;
+    let checking = false;
+    const verify = async () => {
+      if (checking) return;
+      checking = true;
+      const accessible = await verifyLocalFolderAccess(localFolderHandle);
+      if (!accessible) {
+        setLocalFolderReady(false);
+        setLocalFolderError("Your local CRM-X folder is unavailable or its permission was revoked. Reconnect it to continue.");
+      }
+      checking = false;
+    };
+    window.addEventListener("focus", verify);
+    document.addEventListener("visibilitychange", verify);
+    return () => {
+      window.removeEventListener("focus", verify);
+      document.removeEventListener("visibilitychange", verify);
+    };
+  }, [localFolderReady, localFolderHandle]);
   const selectLocalFolder = async () => {
     setLocalFolderBusy(true);
     setLocalFolderError("");
