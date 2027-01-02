@@ -65,12 +65,19 @@ function SearchDropdown({ label, value, options, placeholder, searchPlaceholder,
   </Label>;
 }
 
-export function TaskFormPage({ db, task, taskSlug, isNew = false, onSaveTask, onDeleteTask }: {
+export function TaskFormPage(props: {
   db?: Workspace; task?: TaskRecord; taskSlug?: string; isNew?: boolean;
   onSaveTask?: (task: TaskRecord) => void; onDeleteTask?: (id: string) => void;
 }) {
+  if (!props.db || !props.onSaveTask || !props.onDeleteTask) return null;
+  return <TaskFormPageReady {...props} db={props.db} onSaveTask={props.onSaveTask} onDeleteTask={props.onDeleteTask} />;
+}
+
+function TaskFormPageReady({ db, task, taskSlug, isNew = false, onSaveTask, onDeleteTask }: {
+  db: Workspace; task?: TaskRecord; taskSlug?: string; isNew?: boolean;
+  onSaveTask: (task: TaskRecord) => void; onDeleteTask: (id: string) => void;
+}) {
   const router = useRouter();
-  if (!db || !onSaveTask || !onDeleteTask) return null;
   const activeTask = task || db.tasks.find(item => slugify(item.title) === taskSlug || taskSlug === slugify(item.title) + "-" + slugify(item.id));
   const [form, setForm] = useState<TaskRecord>(() => activeTask ? { ...activeTask, contactIds: [...(activeTask.contactIds || [])], productIds: [...(activeTask.productIds || [])] } : {
     id: "", title: "", dueDate: new Date().toISOString().slice(0, 10), status: "Not started",
