@@ -5,21 +5,20 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
 ```json
 [
   {
-    "status": "Not started",
+    "status": "In progress",
     "priority": "High",
     "contactIds": [
-      "7yte284d"
+      "7yte284d",
+      "bywtem87"
     ],
     "productIds": [
-      "r2",
-      "r3",
-      "r1"
+      "r2"
     ],
-    "dueDate": "2026-12-16",
+    "dueDate": "2026-12-26",
     "companyId": "2pl5t19y",
-    "title": "tftf",
+    "title": "Take follow up from Mr. Gopinathan - Atlas",
     "id": "jmvgin1m",
-    "notes": "Test notes."
+    "notes": "Automation for Atlas Exports."
   },
   {
     "id": "t1",
