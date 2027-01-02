@@ -8,15 +8,18 @@ Records are stored as JSON inside this Markdown document. Edit through CRM-X to 
     "status": "Not started",
     "priority": "High",
     "contactIds": [
-      "p4"
+      "7yte284d"
     ],
     "productIds": [
+      "r2",
+      "r3",
       "r1"
     ],
     "dueDate": "2026-12-16",
-    "companyId": "c1",
+    "companyId": "2pl5t19y",
     "title": "tftf",
-    "id": "jmvgin1m"
+    "id": "jmvgin1m",
+    "notes": "Test notes."
   },
   {
     "id": "t1",
