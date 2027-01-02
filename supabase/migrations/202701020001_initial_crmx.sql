@@ -19,41 +19,44 @@ create table if not exists public.crm_workspace_state (
 alter table public.crm_workspace_members enable row level security;
 alter table public.crm_workspace_state enable row level security;
 
+-- SECURITY DEFINER avoids recursive RLS evaluation when policies check membership.
+create or replace function public.crm_is_workspace_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.crm_workspace_members
+    where user_id = (select auth.uid())
+  );
+$;
+
+revoke all on function public.crm_is_workspace_member() from public;
+grant execute on function public.crm_is_workspace_member() to authenticated;
+
 create policy "Members can read workspace membership"
   on public.crm_workspace_members for select
   to authenticated
-  using (exists (
-    select 1 from public.crm_workspace_members self
-    where self.user_id = (select auth.uid())
-  ));
+  using ((select public.crm_is_workspace_member()));
 
 create policy "Members can read workspace state"
   on public.crm_workspace_state for select
   to authenticated
-  using (exists (
-    select 1 from public.crm_workspace_members self
-    where self.user_id = (select auth.uid())
-  ));
+  using ((select public.crm_is_workspace_member()));
 
 create policy "Members can insert workspace state"
   on public.crm_workspace_state for insert
   to authenticated
-  with check (exists (
-    select 1 from public.crm_workspace_members self
-    where self.user_id = (select auth.uid())
-  ));
+  with check ((select public.crm_is_workspace_member()));
 
 create policy "Members can update workspace state"
   on public.crm_workspace_state for update
   to authenticated
-  using (exists (
-    select 1 from public.crm_workspace_members self
-    where self.user_id = (select auth.uid())
-  ))
-  with check (exists (
-    select 1 from public.crm_workspace_members self
-    where self.user_id = (select auth.uid())
-  ));
+  using ((select public.crm_is_workspace_member()))
+  with check ((select public.crm_is_workspace_member()));
 
 create or replace function public.crm_claim_workspace_owner()
 returns void
@@ -64,6 +67,8 @@ as $$
 declare
   caller_id uuid := auth.uid();
 begin
+  perform pg_advisory_xact_lock(hashtext('crm-x-workspace-owner-claim'));
+
   if caller_id is null then
     raise exception 'Authentication required';
   end if;
