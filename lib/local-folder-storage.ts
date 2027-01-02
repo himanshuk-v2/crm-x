@@ -81,7 +81,7 @@ async function initializeFolder(root: any) {
   for (const name of ["Pipelines", "Contacts", "Companies", "Products", "Activities", "All Logs", "Settings", "Attachments"]) {
     await getDir(root, name);
   }
-  await writeText(root, "README.md", "# CRM-X Local Data\\n\\nThis folder contains your human-readable CRM-X workspace data. Keep this folder backed up. Do not rename its internal folders while CRM-X is using it.\\n");
+  await writeText(root, "README.md", "# CRM-X Local Data\n\nThis folder contains your human-readable CRM-X workspace data. Keep this folder backed up. Do not rename its internal folders while CRM-X is using it.\n");
 }
 
 function safeName(value: unknown) {
@@ -90,14 +90,17 @@ function safeName(value: unknown) {
 
 async function writeRecords(root: any, folder: string, records: any[]) {
   const dir = await getDir(root, folder);
-  const keep = new Set<string>();
   for (const record of records || []) {
     if (!record || typeof record !== "object") continue;
     const id = safeName(record.id);
     const name = safeName(record.name || record.title || [record.firstName, record.lastName].filter(Boolean).join("-") || id);
     const filename = id + "-" + name + ".json";
-    keep.add(filename);
-    await writeText(dir, filename, JSON.stringify(record, null, 2) + "\\n");
+    await writeText(dir, filename, JSON.stringify(record, null, 2) + "\n");
+  }
+  for await (const [entryName] of (dir as any).entries()) {
+    if (entryName.endsWith(".json") && !records.some((record: any) => entryName === safeName(record.id) + "-" + safeName(record.name || record.title || [record.firstName, record.lastName].filter(Boolean).join("-") || record.id) + ".json")) {
+      await dir.removeEntry(entryName);
+    }
   }
 }
 
@@ -117,7 +120,7 @@ export async function readLocalWorkspace(handle = activeDirectory): Promise<any 
 export async function writeLocalWorkspace(db: any, handle = activeDirectory) {
   if (!handle) throw new Error("Your CRM-X local folder is not connected.");
   await initializeFolder(handle);
-  await writeText(handle, "workspace.json", JSON.stringify({ format: "CRM-X-WORKSPACE", version: 1, updatedAt: new Date().toISOString(), data: db }, null, 2) + "\\n");
+  await writeText(handle, "workspace.json", JSON.stringify({ format: "CRM-X-WORKSPACE", version: 1, updatedAt: new Date().toISOString(), data: db }, null, 2) + "\n");
   await writeRecords(handle, "Pipelines", db.pipelines || []);
   const pipelineDir = await getDir(handle, "Pipelines");
   await writeRecords(pipelineDir, "Deals", db.deals || []);
@@ -128,9 +131,9 @@ export async function writeLocalWorkspace(db: any, handle = activeDirectory) {
   await writeRecords(activities, "Tasks", db.tasks || []);
   await writeRecords(handle, "All Logs", [...(db.auditLog || []), ...(db.companyNotes || [])]);
   const settings = await getDir(handle, "Settings");
-  await writeText(settings, "workspace.json", JSON.stringify({ brand: db.brand, theme: db.theme, accent: db.accent }, null, 2) + "\\n");
-  await writeText(settings, "users.json", JSON.stringify(db.users || [], null, 2) + "\\n");
-  await writeText(settings, "preferences.json", JSON.stringify({ contactTags: db.contactTags || [] }, null, 2) + "\\n");
+  await writeText(settings, "workspace.json", JSON.stringify({ brand: db.brand, theme: db.theme, accent: db.accent }, null, 2) + "\n");
+  await writeText(settings, "users.json", JSON.stringify(db.users || [], null, 2) + "\n");
+  await writeText(settings, "preferences.json", JSON.stringify({ contactTags: db.contactTags || [] }, null, 2) + "\n");
 }
 
 export async function localCrmDataRequest(input: string, init: RequestInit = {}): Promise<Response> {
