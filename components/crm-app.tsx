@@ -3223,7 +3223,7 @@ function App({
                     <Card className="settings-card">
                       <h3>Data & backup</h3>
                       <p>
-                        Your CRM-X workspace is saved in your connected GitHub
+                        Your CRM-X workspace is stored in your selected local folder as readable files.
                         repository.
                       </p>
                       <div className="backup-groups">
