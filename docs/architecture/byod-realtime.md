@@ -85,3 +85,23 @@ The current CRM-X client holds one typed workspace object and saves it through a
 - A user cannot read or modify another tenant's records.
 - The original CRM-X modules, backup export/import and workspace settings continue to work.
 - A disconnected device catches up after reconnecting.
+
+
+## Mandatory local-folder storage (implementation milestone)
+
+CRM-X now requires every browser user to select a local data folder before entering the workspace. The browser folder handle is persisted in IndexedDB and permission is checked again on focus/visibility changes. If access is unavailable or a write fails, the application returns to the locked onboarding/reconnection screen.
+
+The initial local storage adapter is implemented in `lib/local-folder-storage.ts`. It writes a complete readable `workspace.json` snapshot plus per-record JSON files into:
+
+- `Pipelines/` (including `Deals/`)
+- `Contacts/`
+- `Companies/`
+- `Products/`
+- `Activities/Tasks/`
+- `All Logs/`
+- `Settings/`
+- `Attachments/` (reserved for attachment extraction)
+
+The local folder is currently the active operational data store in this branch. The database adapter and bidirectional database/local-file synchronization remain subsequent work; this milestone does not yet claim database mode is complete. Existing attachment payloads are still embedded in their CRM records, and moving binary files into `Attachments/` with relative references remains outstanding.
+
+Direct folder access uses the File System Access API and therefore requires a supported secure browser context (currently intended for Chrome/Edge desktop). The application deliberately stays locked where this API is unavailable rather than silently falling back to browser-only storage.
