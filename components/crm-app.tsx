@@ -830,7 +830,7 @@ function App({
     setBackupBusy(true);
     try {
       await workspaceSaveQueue;
-      const response = await fetch("/api/crm-data", { cache: "no-store" });
+      const response = await localCrmDataRequest("/api/crm-data", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok)
         throw new Error(result.error || "Could not read the latest CRM data.");
@@ -925,7 +925,7 @@ function App({
       const recoverySnapshot = { ...emptyDB(), ...importCandidate };
       const recoveryRevision = await savePendingWorkspace(recoverySnapshot);
       const response = await trackSave(
-        fetch("/api/crm-data", {
+        localCrmDataRequest("/api/crm-data", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(importCandidate),
@@ -992,7 +992,7 @@ function App({
           // snapshot blank the header during the first render after refresh.
           if (!recovered.brand?.trim() || recovered.brand.trim() === "CRM-X") {
             try {
-              const latestResponse = await fetch("/api/crm-data", { cache: "no-store" });
+              const latestResponse = await localCrmDataRequest("/api/crm-data", { cache: "no-store" });
               const latestResult = await latestResponse.json();
               const latestBrand = latestResult?.db?.brand;
               if (latestResponse.ok && typeof latestBrand === "string" && latestBrand.trim() && latestBrand.trim() !== "CRM-X") {
@@ -1009,7 +1009,7 @@ function App({
           setActivePipeline(recovered.pipelines[0]?.name || "");
           setReady(true);
           try {
-            const recoveryResponse = await fetch("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recovered) });
+            const recoveryResponse = await localCrmDataRequest("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recovered) });
             const recoveryResult = await recoveryResponse.json();
             if (!recoveryResponse.ok) throw new Error(recoveryResult.error || "GitHub recovery sync failed.");
             await clearPendingWorkspace(pending.revision);
@@ -1024,7 +1024,7 @@ function App({
           setReady(true);
           return;
         }
-        const response = await fetch("/api/crm-data", { cache: "no-store" });
+        const response = await localCrmDataRequest("/api/crm-data", { cache: "no-store" });
         let result: any;
         const totalBytes = Number(response.headers.get("content-length") || 0);
         if (response.body && totalBytes > 0) {
@@ -1064,7 +1064,7 @@ function App({
             try {
               const oldData = JSON.parse(legacy);
               saved = { ...emptyDB(), ...oldData };
-              const migration = await fetch("/api/crm-data", {
+              const migration = await localCrmDataRequest("/api/crm-data", {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(saved),
@@ -1162,7 +1162,7 @@ function App({
       const snapshot = dbRef.current;
       cachedWorkspace = snapshot;
       const revision = await savePendingWorkspace(snapshot);
-      const response = await fetch("/api/crm-data", {
+      const response = await localCrmDataRequest("/api/crm-data", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(snapshot),
@@ -2028,7 +2028,7 @@ function App({
                   };
                   const localRecoveryRevision = await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
-                    const response = await fetch("/api/crm-data", {
+                    const response = await localCrmDataRequest("/api/crm-data", {
                       method: "PATCH",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ contact: contactRecord }),
@@ -2066,7 +2066,7 @@ function App({
                   };
                   const revision = await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
-                    const response = await fetch("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+                    const response = await localCrmDataRequest("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
                     const result = await response.json();
                     if (!response.ok) throw new Error(result.error || "GitHub save failed");
                   });
@@ -2101,7 +2101,7 @@ function App({
                   };
                   const localRecoveryRevision = await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
-                    const response = await fetch("/api/crm-data", {
+                    const response = await localCrmDataRequest("/api/crm-data", {
                       method: "PUT",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify(next),
@@ -2129,7 +2129,7 @@ function App({
                   setSaveStatusLabel("Updating Deal...");
                   await savePendingWorkspace(next);
                   const saveTask = workspaceSaveQueue.then(async () => {
-                    const response = await fetch("/api/crm-data", {
+                    const response = await localCrmDataRequest("/api/crm-data", {
                       method: "PUT",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify(next),
@@ -3553,7 +3553,7 @@ function App({
                     setBackupBusy(true);
                     try {
                       await workspaceSaveQueue;
-                      const response = await fetch("/api/crm-data", { cache: "no-store" });
+                      const response = await localCrmDataRequest("/api/crm-data", { cache: "no-store" });
                       const result = await response.json();
                       if (!response.ok) {
                         throw new Error(result.error || "Could not read the latest CRM data.");
