@@ -66,10 +66,11 @@ function SearchDropdown({ label, value, options, placeholder, searchPlaceholder,
 }
 
 export function TaskFormPage({ db, task, taskSlug, isNew = false, onSaveTask, onDeleteTask }: {
-  db: Workspace; task?: TaskRecord; taskSlug?: string; isNew?: boolean;
-  onSaveTask: (task: TaskRecord) => void; onDeleteTask: (id: string) => void;
+  db?: Workspace; task?: TaskRecord; taskSlug?: string; isNew?: boolean;
+  onSaveTask?: (task: TaskRecord) => void; onDeleteTask?: (id: string) => void;
 }) {
   const router = useRouter();
+  if (!db || !onSaveTask || !onDeleteTask) return null;
   const activeTask = task || db.tasks.find(item => slugify(item.title) === taskSlug || taskSlug === slugify(item.title) + "-" + slugify(item.id));
   const [form, setForm] = useState<TaskRecord>(() => activeTask ? { ...activeTask, contactIds: [...(activeTask.contactIds || [])], productIds: [...(activeTask.productIds || [])] } : {
     id: "", title: "", dueDate: new Date().toISOString().slice(0, 10), status: "Not started",
@@ -130,8 +131,9 @@ export function TaskFormPage({ db, task, taskSlug, isNew = false, onSaveTask, on
   </div>;
 }
 
-export function TaskDetailPage({ db, taskSlug }: { db: Workspace; taskSlug: string }) {
+export function TaskDetailPage({ db, taskSlug }: { db?: Workspace; taskSlug: string }) {
   const router = useRouter();
+  if (!db) return null;
   const task = db.tasks.find(item => slugify(item.title) === taskSlug || taskSlug === slugify(item.title) + "-" + slugify(item.id));
   if (!task) return <div className="task-page"><button className="task-back" onClick={() => router.push("/activities")}><ArrowLeft size={15}/> Activities</button><h1>Task not found</h1><p className="muted">This task may have been deleted or its name may have changed.</p></div>;
   const company = db.companies.find(item => item.id === task.companyId);
