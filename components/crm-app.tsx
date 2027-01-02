@@ -115,6 +115,8 @@ type Contact = {
   phone: string;
   companyId: string;
   title: string;
+  city?: string;
+  state?: string;
   designation?: string;
   tags?: string[];
   locationSource?: "manual" | "current";
@@ -588,7 +590,7 @@ async function clearPendingWorkspace(revision?: string): Promise<void> {
   });
   connection.close();
 }
-let pendingWorkspaceRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingWorkspaceRetryTimer: number | null = null;
 let pendingWorkspaceRetryDelay = 5000;
 async function syncPendingWorkspaceToGitHub(): Promise<void> {
   const pending = await readPendingWorkspace();
@@ -3537,6 +3539,7 @@ function App({
                   companies: [],
                   companyNotes: [],
                   contacts: [],
+                  contactTags: [],
                   products: [],
                   tasks: [],
                   auditLog: [],
