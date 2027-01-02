@@ -605,7 +605,7 @@ function schedulePendingWorkspaceRetry(): void {
   if (typeof window === 'undefined' || pendingWorkspaceRetryTimer) return;
   pendingWorkspaceRetryTimer = window.setTimeout(async () => {
     pendingWorkspaceRetryTimer = null;
-    try { await syncPendingWorkspaceToGitHub(); }
+    try { await syncPendingWorkspaceToLocalFolder(); }
     catch { pendingWorkspaceRetryDelay = Math.min(pendingWorkspaceRetryDelay * 2, 60000); schedulePendingWorkspaceRetry(); }
   }, pendingWorkspaceRetryDelay);
 }
@@ -1124,6 +1124,7 @@ function App({
           ...d,
           pipelineId: d.pipelineId || merged.pipelines[0]?.id || "pl-botx",
         }));
+        await writeLocalWorkspace(merged, localFolderHandle);
         document.cookie = `crm-x-accent=${encodeURIComponent(merged.accent || "#16a36a")}; path=/; max-age=31536000; SameSite=Lax`;
         document.documentElement.style.setProperty("--crm-accent", merged.accent || "#16a36a");
         cachedWorkspace = merged;
