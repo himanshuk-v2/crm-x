@@ -533,7 +533,7 @@ const initials = (s: string) =>
     .toUpperCase();
 const emptyDB = (): DB => JSON.parse(JSON.stringify(seed));
 // Keep the loaded workspace in memory while Next.js switches between CRM routes.
-// This is not browser storage; a full refresh still loads the latest Markdown data from GitHub.
+// This is not browser storage; a full refresh still loads the latest workspace data from the selected local folder.
 let cachedWorkspace: DB | null = null;
 // Keep writes ordered even when Next.js remounts CRMApp during route changes.
 let workspaceSaveQueue: Promise<any> = Promise.resolve();
@@ -592,12 +592,12 @@ async function clearPendingWorkspace(revision?: string): Promise<void> {
 }
 let pendingWorkspaceRetryTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingWorkspaceRetryDelay = 5000;
-async function syncPendingWorkspaceToGitHub(): Promise<void> {
+async function syncPendingWorkspaceToLocalFolder(): Promise<void> {
   const pending = await readPendingWorkspace();
   if (!pending?.db) return;
   const response = await localCrmDataRequest("/api/crm-data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pending.db) });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "GitHub sync failed.");
+  if (!response.ok) throw new Error(result.error || "Local folder sync failed.");
   await clearPendingWorkspace(pending.revision);
   pendingWorkspaceRetryDelay = 5000;
 }
@@ -957,7 +957,7 @@ function App({
       const result = await response.json();
       if (!response.ok)
         throw new Error(
-          result.error || "GitHub could not save the imported backup.",
+          result.error || "The selected local folder could not save the imported backup.",
         );
       const restored = {
         ...emptyDB(),
@@ -1012,7 +1012,7 @@ function App({
         if (pending?.db) {
           const recovered = { ...emptyDB(), ...pending.db };
           // Older recovery snapshots may not contain the saved workspace brand.
-          // Preserve the current GitHub brand rather than letting a stale local
+          // Preserve the current local workspace brand rather than letting a stale local
           // snapshot blank the header during the first render after refresh.
           if (!recovered.brand?.trim() || recovered.brand.trim() === "CRM-X") {
             try {
@@ -1144,7 +1144,7 @@ function App({
         setHeaderProgress(null);
         if (!cancelled)
           sonnerToast.error(
-            "GitHub data could not be loaded: " + error.message,
+            "Local CRM data could not be loaded: " + error.message,
           );
       }
     })();
@@ -1207,7 +1207,9 @@ function App({
     trackSave(saveTask).catch((error) => {
       if (brandNameSavePendingRef.current) brandNameSavePendingRef.current = false;
       schedulePendingWorkspaceRetry();
-      sonnerToast.error("Could not save to GitHub: " + error.message);
+      setLocalFolderReady(false);
+      setLocalFolderError("CRM-X could not save to the selected folder. Reconnect it to continue.");
+      sonnerToast.error("Could not save to the local folder: " + error.message);
     });
   }, [db, ready]);
   useEffect(() => {
