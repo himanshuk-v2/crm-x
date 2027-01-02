@@ -2621,14 +2621,22 @@ function App({
                               <span className={"task-priority-flag " + t.priority.toLowerCase()} title={t.priority + " priority"} aria-label={t.priority + " priority"} />
                             </TableCell>
                             <TableCell>
-                              {company(t.companyId)?.name || "—"}
+                              {company(t.companyId) ? (
+                                <button type="button" className="contact-name-link" onClick={() => { setSelectedCompany(t.companyId); setPage("Companies"); }}>
+                                  {company(t.companyId)!.name}
+                                </button>
+                              ) : "—"}
                             </TableCell>
                             <TableCell>
                               {t.contactIds
                                 .map((id) => contact(id))
                                 .filter(Boolean)
-                                .map((c) => c!.firstName + " " + c!.lastName)
-                                .join(", ") || "—"}
+                                .map((c) => (
+                                  <button key={c!.id} type="button" className="contact-name-link" onClick={() => router.push(contactPath(c!, db))}>
+                                    {c!.firstName + " " + c!.lastName}
+                                  </button>
+                                ))
+                                .reduce((items, button, index) => index === 0 ? [button] : [...items, ", ", button], [] as React.ReactNode[]) || "—"}
                             </TableCell>
                             <TableCell>
                               <Button
